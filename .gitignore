@@ -1,0 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets: real settings and keys never go in git.
+# .env.example is the one exception, because it holds names only.
+.env
+.env.*
+!.env.example
