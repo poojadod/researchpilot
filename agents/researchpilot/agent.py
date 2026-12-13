@@ -1,12 +1,14 @@
-"""Step 2.2: the first ResearchPilot agent.
+"""The ResearchPilot agent: for now, one agent with our paper tools.
 
-One LlmAgent with no tools, talking to a Bedrock model through LiteLLM. Its only job
-is to prove the whole chain works:
+One LlmAgent talking to a Bedrock model through LiteLLM, with the four tools from our
+MCP servers (see tools.py):
 
-    adk web  ->  LlmAgent  ->  LiteLlm  ->  Amazon Bedrock  ->  the answer in your browser
+    adk web  ->  LlmAgent  ->  LiteLlm  ->  Amazon Bedrock
+                    |
+                    +-- tool calls over stdio -> our arXiv and Semantic Scholar servers
 
-Later steps grow this file into the full pipeline: the MCP tools (2.3), then the
-planner, the parallel search agents and the writer (2.5-2.7).
+Later steps grow this file into the full pipeline: the planner, the parallel search
+agents and the writer.
 
 Run the web UI from the project root, then open http://localhost:8000:
     uv run --env-file .env adk web agents
@@ -18,18 +20,28 @@ from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.genai import types
 
+from .tools import arxiv_tools, scholar_tools
+
 # The most tokens one reply may use. gpt-oss "thinks" before it answers, and that
 # thinking counts toward this cap too. 1,024 tokens cost at most about $0.0006 on
 # gpt-oss-120b, so a runaway reply can't get expensive.
 MAX_REPLY_TOKENS = 1024
 
+# A working instruction for testing the tools. The real prompts for the planner,
+# search agents and writer come later, and you write them.
 INSTRUCTION = """\
 You are ResearchPilot, an assistant for questions about computer science research.
 
-You have no tools yet, so you cannot search for papers or read them.
-Answer from what you already know, in at most 150 words.
-Do not name specific papers, authors or years, because you can't check them yet.
-If the user asks for sources, say that paper search arrives in a later version.
+You have four tools:
+- search_arxiv and search_scholar find papers on a topic.
+- get_arxiv_papers and get_scholar_papers look up papers by their ids.
+
+For any question about research, search before you answer.
+Search with a few key words, not a whole sentence: every word must match.
+Answer in at most 200 words.
+Cite a paper only by an id that a tool returned in this conversation, written in
+parentheses exactly as the tool gave it. Never cite a paper from memory.
+If the tools find nothing useful, say so.
 """
 
 
@@ -59,9 +71,11 @@ root_agent = LlmAgent(
     # This first agent borrows the planner's model; each agent gets its own role later.
     model=bedrock_model("PLANNER_MODEL"),
     # Read by a parent agent deciding whom to hand a question to (not used yet).
-    description="Answers research questions. It has no tools yet, so it can't look papers up.",
+    description="Answers research questions, citing papers found on arXiv and Semantic Scholar.",
     # The system prompt: sent to the model at the start of every turn.
     instruction=INSTRUCTION,
+    # Both toolsets: ADK lists their four tools to the model and runs the calls it asks for.
+    tools=[arxiv_tools, scholar_tools],
     # ADK names it max_output_tokens; LiteLLM passes it to Bedrock as maxTokens.
     generate_content_config=types.GenerateContentConfig(max_output_tokens=MAX_REPLY_TOKENS),
 )
