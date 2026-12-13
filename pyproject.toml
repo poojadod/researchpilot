@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "a2a-sdk[http-server]>=1.4.0",
-    "arxiv>=4.1.0",
     "bedrock-agentcore[a2a-v1]>=1.30.0",
     "boto3>=1.44.18",
     "claude-agent-sdk>=0.2.189",
@@ -28,3 +27,12 @@ dev = [
     "respx>=0.23.1",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+# Tests import our code as `servers.…` from the project folder, because the project
+# isn't installed as a package (D3).
+pythonpath = ["."]
+testpaths = ["tests"]
+# Run `async def` tests without marking each one.
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

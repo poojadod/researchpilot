@@ -1,0 +1,229 @@
+"""Tests for servers/scholar_client.py: ids, JSON to Paper, lookups, retries and the cache. All offline.
+
+The Semantic Scholar replies here are small and hand-written, with made-up abstracts,
+because real Semantic Scholar abstracts must not go into the public repo.
+"""
+
+import json
+
+import httpx
+import pytest
+import respx
+
+from servers.cache import PaperCache
+
+# _retry_delay is imported here, before conftest's no_waiting replaces it inside the
+# module for the other tests, so these tests check the real function.
+from servers.scholar_client import (
+    MAX_RETRIES,
+    ScholarClient,
+    _retry_delay,
+    _to_paper,
+    lookup_id,
+)
+
+SEARCH = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/search"}
+BATCH = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/batch"}
+
+# A paper with an arXiv id, a DOI and a CorpusId: its id should be the arXiv one.
+ATTENTION = {
+    "paperId": "204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+    "externalIds": {"ArXiv": "1706.03762", "DOI": "10.48550/arXiv.1706.03762", "CorpusId": 13756489},
+    "url": "https://www.semanticscholar.org/paper/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+    "title": "Attention is All you Need",
+    "venue": "Neural Information Processing Systems",
+    "year": 2017,
+    "citationCount": 208964,
+    "authors": [{"authorId": "1", "name": "Ashish Vaswani"}, {"authorId": "2", "name": "Noam Shazeer"}],
+    "abstract": "A made-up abstract for testing.",
+}
+
+# A journal paper with no arXiv id, an empty venue, no abstract and no url.
+JOURNAL_PAPER = {
+    "paperId": "abc123",
+    "externalIds": {"DOI": "10.1000/ABC.123", "CorpusId": 42},
+    "url": None,
+    "title": "A Journal Paper",
+    "venue": "",
+    "year": None,
+    "citationCount": 3,
+    "authors": [],
+    "abstract": None,
+}
+
+
+# --- lookup_id: ids in the form the batch endpoint understands ---------------------------
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("1706.03762v7", "arXiv:1706.03762"),
+        ("https://arxiv.org/abs/1706.03762", "arXiv:1706.03762"),
+        ("https://doi.org/10.1000/ABC", "DOI:10.1000/abc"),
+        ("10.1000/abc", "DOI:10.1000/abc"),
+        ("corpusid:13756489", "CorpusId:13756489"),
+        # Semantic Scholar's own ids and junk are sent unchanged; the API answers null for junk.
+        ("204e3073870fae3d05bcbc2f6a8e263d9b72e776", "204e3073870fae3d05bcbc2f6a8e263d9b72e776"),
+        ("nonsense-id", "nonsense-id"),
+    ],
+)
+def test_lookup_id(raw: str, expected: str) -> None:
+    assert lookup_id(raw) == expected
+
+
+# --- _retry_delay: how long to wait before a retry ----------------------------------------
+
+
+def test_retry_delay_follows_a_retry_after_header() -> None:
+    assert _retry_delay(httpx.Response(429, headers={"Retry-After": "3"}), attempt=0) == 3.0
+
+
+def test_retry_delay_caps_a_long_retry_after_at_30_seconds() -> None:
+    assert _retry_delay(httpx.Response(429, headers={"Retry-After": "600"}), attempt=0) == 30.0
+
+
+@pytest.mark.parametrize(("attempt", "base"), [(0, 1.0), (1, 2.0), (2, 4.0), (3, 8.0)])
+def test_retry_delay_doubles_each_time_plus_jitter(attempt: int, base: float) -> None:
+    delay = _retry_delay(httpx.Response(429), attempt)
+    assert base <= delay <= base + 0.5
+
+
+# --- _to_paper: Semantic Scholar's JSON becomes a Paper -------------------------------------
+
+
+def test_to_paper_reads_every_field() -> None:
+    paper = _to_paper(ATTENTION)
+    assert paper is not None
+    assert paper.id == "arXiv:1706.03762"  # the arXiv id wins over the DOI and CorpusId
+    assert paper.authors == ["Ashish Vaswani", "Noam Shazeer"]
+    assert paper.year == 2017
+    assert paper.venue == "Neural Information Processing Systems"
+    assert paper.abstract == "A made-up abstract for testing."
+    assert paper.citation_count == 208964
+    assert paper.source == "semantic_scholar"
+
+
+def test_to_paper_fills_gaps_sensibly() -> None:
+    paper = _to_paper(JOURNAL_PAPER)
+    assert paper is not None
+    assert paper.id == "DOI:10.1000/abc.123"  # no arXiv id, so the DOI, lower-cased
+    assert paper.venue is None  # "" becomes None
+    assert paper.abstract is None
+    assert paper.url == "https://www.semanticscholar.org/paper/abc123"  # built from paperId
+
+
+def test_to_paper_falls_back_to_the_corpus_id() -> None:
+    paper = _to_paper(JOURNAL_PAPER | {"externalIds": {"CorpusId": 42}})
+    assert paper is not None
+    assert paper.id == "CorpusId:42"
+
+
+# --- search ------------------------------------------------------------------------------
+
+
+@respx.mock
+async def test_search_sends_the_query_fields_and_key() -> None:
+    route = respx.get(**SEARCH).mock(
+        return_value=httpx.Response(200, json={"total": 1, "offset": 0, "data": [ATTENTION]})
+    )
+    async with ScholarClient(api_key="test-key") as client:
+        papers = await client.search("attention", max_results=3)
+
+    request = route.calls.last.request
+    assert request.url.params["query"] == "attention"
+    assert request.url.params["limit"] == "3"
+    assert "abstract" in request.url.params["fields"]
+    assert request.headers["x-api-key"] == "test-key"
+    assert [paper.id for paper in papers] == ["arXiv:1706.03762"]
+
+
+async def test_search_rejects_an_empty_query() -> None:
+    async with ScholarClient(api_key="test-key") as client:
+        with pytest.raises(ValueError, match="empty"):
+            await client.search("  ")
+
+
+# --- get_papers: batch lookups --------------------------------------------------------------
+
+
+@respx.mock
+async def test_get_papers_pairs_each_answer_with_its_id() -> None:
+    # The batch answer is a list in the order of the ids sent, with null where nothing matched.
+    route = respx.post(**BATCH).mock(
+        return_value=httpx.Response(200, json=[ATTENTION, None, ATTENTION, None])
+    )
+    async with ScholarClient(api_key="test-key") as client:
+        lookup = await client.get_papers(
+            ["1706.03762v7", "arXiv:2401.99999", "CorpusId:13756489", "nonsense-id"]
+        )
+
+    sent = json.loads(route.calls.last.request.content)
+    assert sent["ids"] == ["arXiv:1706.03762", "arXiv:2401.99999", "CorpusId:13756489", "nonsense-id"]
+    # Two ids named the same paper; it comes back once.
+    assert [paper.id for paper in lookup.papers] == ["arXiv:1706.03762"]
+    assert lookup.not_found == ["arXiv:2401.99999", "nonsense-id"]
+
+
+@respx.mock
+async def test_get_papers_fetches_only_ids_the_cache_doesnt_know(cache: PaperCache) -> None:
+    route = respx.post(**BATCH).mock(
+        side_effect=[
+            httpx.Response(200, json=[ATTENTION, None]),  # first call: both ids are new
+            httpx.Response(200, json=[JOURNAL_PAPER]),  # second call: only the new id
+        ]
+    )
+    async with ScholarClient(api_key="test-key", cache=cache) as client:
+        await client.get_papers(["arXiv:1706.03762", "arXiv:2401.99999"])
+        lookup = await client.get_papers(["arXiv:1706.03762", "arXiv:2401.99999", "DOI:10.1000/abc.123"])
+
+    assert json.loads(route.calls.last.request.content)["ids"] == ["DOI:10.1000/abc.123"]
+    assert [paper.id for paper in lookup.papers] == ["arXiv:1706.03762", "DOI:10.1000/abc.123"]
+    assert lookup.not_found == ["arXiv:2401.99999"]  # remembered from the cache
+
+
+# --- retries ---------------------------------------------------------------------------------
+
+
+@respx.mock
+async def test_429_is_retried_until_it_succeeds() -> None:
+    route = respx.get(**SEARCH).mock(
+        side_effect=[
+            httpx.Response(429),
+            httpx.Response(429),
+            httpx.Response(200, json={"total": 1, "data": [ATTENTION]}),
+        ]
+    )
+    async with ScholarClient(api_key="test-key") as client:
+        papers = await client.search("attention")
+    assert route.call_count == 3
+    assert [paper.id for paper in papers] == ["arXiv:1706.03762"]
+
+
+@respx.mock
+async def test_gives_up_after_the_last_retry() -> None:
+    route = respx.get(**SEARCH).mock(return_value=httpx.Response(429))
+    async with ScholarClient(api_key="test-key") as client:
+        with pytest.raises(httpx.HTTPStatusError):
+            await client.search("attention")
+    assert route.call_count == MAX_RETRIES + 1  # the first try plus 4 retries
+
+
+@respx.mock
+async def test_a_server_hiccup_is_retried_too() -> None:
+    route = respx.get(**SEARCH).mock(
+        side_effect=[httpx.Response(503), httpx.Response(200, json={"total": 0, "data": []})]
+    )
+    async with ScholarClient(api_key="test-key") as client:
+        assert await client.search("attention") == []
+    assert route.call_count == 2
+
+
+@respx.mock
+async def test_a_rejected_key_is_not_retried() -> None:
+    # Retrying can't fix a bad key, so 403 fails at once.
+    route = respx.get(**SEARCH).mock(return_value=httpx.Response(403))
+    async with ScholarClient(api_key="wrong-key") as client:
+        with pytest.raises(httpx.HTTPStatusError):
+            await client.search("attention")
+    assert route.call_count == 1

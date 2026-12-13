@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/HX4L+rpIdNqa7zejVqrtkTJSsN4</id>
+  <title>arXiv Query: search_query=&amp;id_list=1706.03762,2309.15217,1807.00871&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-13T05:02:55Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=3&amp;id_list=1706.03762,2309.15217,1807.00871" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1706.03762v7</id>
+    <title>Attention Is All You Need</title>
+    <updated>2023-08-02T00:41:18Z</updated>
+    <link href="https://arxiv.org/abs/1706.03762v7" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1706.03762v7" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-06-12T17:57:34Z</published>
+    <arxiv:comment>15 pages, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Ashish Vaswani</name>
+    </author>
+    <author>
+      <name>Noam Shazeer</name>
+    </author>
+    <author>
+      <name>Niki Parmar</name>
+    </author>
+    <author>
+      <name>Jakob Uszkoreit</name>
+    </author>
+    <author>
+      <name>Llion Jones</name>
+    </author>
+    <author>
+      <name>Aidan N. Gomez</name>
+    </author>
+    <author>
+      <name>Lukasz Kaiser</name>
+    </author>
+    <author>
+      <name>Illia Polosukhin</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1807.00871v2</id>
+    <title>Electron-Electron Interactions and the Paired-to-Nematic Quantum Phase Transition in the Second Landau Level</title>
+    <updated>2018-07-17T15:38:28Z</updated>
+    <link href="https://arxiv.org/abs/1807.00871v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1807.00871v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In spite of its ubiquity in strongly correlated systems, the competition of paired and nematic ground states remains poorly understood. Recently such a competition was reported in the two-dimensional electron gas at filling factor $ν=5/2$. At this filling factor a pressure-induced quantum phase transition was observed from the paired fractional quantum Hall state to the quantum Hall nematic. Here we show that the pressure induced paired-to-nematic transition also develops at $ν=7/2$, demonstrating therefore this transition in both spin branches of the second orbital Landau level. However, we find that pressure is not the only parameter controlling this transition. Indeed, ground states consistent with those observed under pressure also develop in a sample measured at ambient pressure, but in which the electron-electron interaction was tuned close to its value at the quantum critical point. Our experiments suggest that electron-electron interactions play a critical role in driving the paired-to-nematic transition.</summary>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.mes-hall" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-07-02T19:56:34Z</published>
+    <arxiv:primary_category term="cond-mat.str-el"/>
+    <arxiv:journal_ref>Nature Nature Communications 9, 2400 (2018)</arxiv:journal_ref>
+    <author>
+      <name>K. A. Schreiber</name>
+    </author>
+    <author>
+      <name>N. Samkharadze</name>
+    </author>
+    <author>
+      <name>G. C. Gardner</name>
+    </author>
+    <author>
+      <name>Y. Lyanda-Geller</name>
+    </author>
+    <author>
+      <name>M. J. Manfra</name>
+    </author>
+    <author>
+      <name>L. N. Pfeiffer</name>
+    </author>
+    <author>
+      <name>K. W. West</name>
+    </author>
+    <author>
+      <name>G. A. Csáthy</name>
+    </author>
+    <arxiv:doi>10.1038/s41467-018-04879-1</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41467-018-04879-1" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2309.15217v2</id>
+    <title>Ragas: Automated Evaluation of Retrieval Augmented Generation</title>
+    <updated>2025-04-28T05:09:12Z</updated>
+    <link href="https://arxiv.org/abs/2309.15217v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.15217v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce Ragas (Retrieval Augmented Generation Assessment), a framework for reference-free evaluation of Retrieval Augmented Generation (RAG) pipelines. RAG systems are composed of a retrieval and an LLM based generation module, and provide LLMs with knowledge from a reference textual database, which enables them to act as a natural language layer between a user and textual databases, reducing the risk of hallucinations. Evaluating RAG architectures is, however, challenging because there are several dimensions to consider: the ability of the retrieval system to identify relevant and focused context passages, the ability of the LLM to exploit such passages in a faithful way, or the quality of the generation itself. With Ragas, we put forward a suite of metrics which can be used to evaluate these different dimensions \textit{without having to rely on ground truth human annotations}. We posit that such a framework can crucially contribute to faster evaluation cycles of RAG architectures, which is especially important given the fast adoption of LLMs.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-26T19:23:54Z</published>
+    <arxiv:comment>Reference-free (not tied to having ground truth available) evaluation framework for retrieval agumented generation</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Shahul Es</name>
+    </author>
+    <author>
+      <name>Jithin James</name>
+    </author>
+    <author>
+      <name>Luis Espinosa-Anke</name>
+    </author>
+    <author>
+      <name>Steven Schockaert</name>
+    </author>
+  </entry>
+</feed>

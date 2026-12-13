@@ -92,7 +92,7 @@ def main() -> int:
                 messages=[{"role": "user", "content": PROMPT}],
                 max_tokens=MAX_TOKENS,
             )
-        except Exception as error:  # report every failure, then keep going
+        except Exception as error:  # noqa: BLE001 - report every failure, then keep going
             failures += 1
             first_line = str(error).strip().splitlines()[0][:300]
             print(f"  FAILED  {type(error).__name__}: {first_line}")

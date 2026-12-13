@@ -30,8 +30,9 @@ Steps marked **Decide** have a choice to make first. The options shown are propo
 
 - Every role starts on the cheapest model that might work (Claude Haiku 5.5). A role moves up only when the benchmark shows it's the weak step.
 - Every model call has a `max_tokens` cap. The checker also has `max_turns` and `max_budget_usd`.
-- An AWS Budgets alert at $10 a month.
+- Two AWS budgets alert on overspend: above $2 a month of real charges, and above $5 a month of usage before credits (D14).
 - Nothing runs on AWS except during Phase 7, and it's torn down the same day.
+- Credits before the card: models AWS sells itself are billed as AWS usage, which credits cover; Claude goes through AWS Marketplace, which may bill the card (D15).
 - Free options come first: Langfuse Hobby, GitHub Actions on a public repo, IAM SigV4 instead of Cognito, Parameter Store instead of Secrets Manager.
 
 Estimated total: about $10–12, nearly all of it model calls. Phase 5 replaces this estimate with measured costs.
@@ -50,18 +51,23 @@ Estimated total: about $10–12, nearly all of it model calls. Phase 5 replaces 
 - [x] **0.5 Protect secrets.** Add `.env` to `.gitignore`. Create `.env.example`, which is committed and lists the setting names, and `.env`, which isn't committed and holds the values. Comments go on their own lines, because an inline `# comment` breaks uv's parsing.
 - [x] **0.6 Project basics.** Write the project description, an MIT LICENSE with your name only, and a README stub. Remove `main.py` (D9).
 - [x] **0.7 Check the AWS CLI.** Profile `default`, region `us-east-1`, and identity confirmed with `aws sts get-caller-identity`.
-- [ ] **0.8 Unlock Claude on Bedrock.** *You:* submit the Anthropic use-case form in the Bedrock console. Until it's approved, Claude calls are denied (gpt-oss-120b already works).
-  - *2026-12-12:* still not submitted. Bedrock reports the Haiku 5.5 agreement as `NOT_AVAILABLE`.
+- [ ] **0.8 Unlock Claude on Bedrock.** *You:* open an AWS Support case (Account and billing) asking to switch to pay-by-invoice for AWS Marketplace (D17). Then I accept the Haiku agreement again. Until then, Claude calls are denied (gpt-oss-120b already works). Needed by Phase 3.
+  - *2026-12-12:* form submitted through the API (`put_use_case_for_model_access`), at your request.
+  - Claude also needs a per-model **Marketplace agreement** (usage-based, $0.10 / $0.50 per million tokens; Sonnet would need its own).
+  - Accepting it failed with `INVALID_PAYMENT_INSTRUMENT`, even though a card is on file with AutoPay.
+  - **Cause:** the account is billed by AWS India (AISPL). AISPL accounts can't pay AWS Marketplace charges, including Claude, by card. AWS's troubleshooting page points to that restriction, and the alternative is pay-by-invoice, which community reports say takes up to 7 days to set up.
+  - **Open:** whether your credits cover Claude, which is a Marketplace charge (D15). The test call's bill answers it about a day later.
 - [ ] **0.9 Model check script.** One tiny call per role through LiteLLM, printing tokens and cost.
   - **Decided (D10):** Haiku 5.5 (`global.anthropic.claude-haiku-5-5`) for every agent and the checker, and gpt-oss-120b (`openai.gpt-oss-120b-1:0`) as the judge.
   - **Verified:** both IDs are active, and LiteLLM sends only `maxTokens`, with no `temperature`.
   - *2026-12-12:* `scripts/check_models.py` is written. The judge answers ($0.000057); Claude waits on 0.8.
-- [ ] **0.10 Budget alert.** An AWS Budgets alert at $10 a month. *You* choose the email address it goes to.
-  - *2026-12-12:* the account already has two budgets. A $5 one counts spend before credits ($8.98 this month, forecast $19.21) and a $2 one counts spend after credits ($0.00). The source of the $8.98 isn't known yet.
-- [ ] **0.11 GitHub repo.**
+- [x] **0.10 Budget alert.** Keep the two existing budgets: $2 after credits and $5 before credits (D14).
+  - *2026-12-12:* the $8.98 this month came from `LlmServingStack` (Dec 8–10), which is now deleted. Old ECR images are cleaned up too.
+- [x] **0.11 GitHub repo.**
   - **Decided (D12, D13):** create the repo on github.com, push with your existing Git Credential Manager login, and name the branch `main`.
   - Then a public repo `researchpilot` and the first commit.
-- [ ] **0.12 Keys that take time.** *You:* request a Semantic Scholar API key (it takes a few days), and create a free Langfuse project (not needed until Phase 5).
+  - *2026-12-12:* pushed as `cce6225` to https://github.com/poojadod/researchpilot.
+- [x] **0.12 Keys that take time.** *You:* request a Semantic Scholar API key (it takes a few days), and create a free Langfuse project (not needed until Phase 5). *Done: both keys in `.env`. Langfuse verified (US project `researchpilot`). The S2 key is recognised (a fake key gets 403, ours gets 429), but its first calls were rate-limited; recheck at 1.5 (the Semantic Scholar client), which must retry on 429. S2 limit: 1 request per second.*
 
 **Done when** the model check shows every role answering, and the repo is on GitHub with no secrets in it.
 
@@ -73,20 +79,20 @@ Estimated total: about $10–12, nearly all of it model calls. Phase 5 replaces 
 **Cost:** $0, because arXiv and Semantic Scholar are free and no model is called.
 This phase doesn't need Bedrock, so it can run while the form is pending.
 
-- [ ] **1.1 Learn MCP.** Clients, servers, tools and the stdio transport. Read the mcp 2.x docs for `MCPServer` (D7).
-- [ ] **1.2 One paper shape.** A pydantic model shared by both servers: id, title, authors, year, venue, abstract, url.
+- [x] **1.1 Learn MCP.** Clients, servers, tools and the stdio transport. Read the mcp 2.x docs for `MCPServer` (D7). *Done: covered host/client/server, the five-step flow, stdio vs streamable HTTP, and `MCPServer` in mcp 2.3. Toy demo skipped.*
+- [x] **1.2 One paper shape.** *Done (D18): `servers/paper.py`.* A pydantic model shared by both servers: id, title, authors, year, venue, abstract, url.
   - **Decide:** the fields, and the id format. Proposal: canonical ids like `arXiv:2401.15884`.
-- [ ] **1.3 Talk to arXiv.** A plain Python client first, without MCP: search, and fetch several ids in one request, sending at most one request every 3 seconds.
+- [x] **1.3 Talk to arXiv.** *Done (D19): `servers/arxiv_client.py`, `servers/rate_limit.py`.* A plain Python client first, without MCP: search, and fetch several ids in one request, sending at most one request every 3 seconds.
   - **Decide:** the `arxiv` package or httpx directly.
   - Proposal: httpx directly. The `arxiv` package uses `requests`, which is synchronous, so it blocks the server's event loop, and respx can't mock it. With httpx, both APIs share one HTTP library and one way to test.
-- [ ] **1.4 arXiv MCP server.** Wrap the client as tools, such as `search_arxiv` and `get_arxiv_papers`, and log only to stderr.
-- [ ] **1.5 Talk to Semantic Scholar.** search, plus the batch endpoint for many ids at once. One request per second with the key, and exponential backoff on 429.
+- [x] **1.4 arXiv MCP server.** *Done (D20): `servers/arxiv_server.py`; `get_arxiv_papers` returns papers plus `not_found`.* Wrap the client as tools, such as `search_arxiv` and `get_arxiv_papers`, and log only to stderr.
+- [x] **1.5 Talk to Semantic Scholar.** *Done (D21): `servers/scholar_client.py`; 4 retries with backoff; key works, 429s are Semantic Scholar being busy.* search, plus the batch endpoint for many ids at once. One request per second with the key, and exponential backoff on 429.
   - **Note:** unknown or malformed ids come back as `null`.
-- [ ] **1.6 Semantic Scholar MCP server**, such as `search_scholar` and `get_scholar_papers`.
-- [ ] **1.7 Cache.**
+- [x] **1.6 Semantic Scholar MCP server** *Done: `servers/scholar_server.py`, same pattern as arXiv (D20, D21). Tested over stdio: a lookup survived three 429s. Confirmed the env trap: started without `env`, the server didn't get `S2_API_KEY`.*, such as `search_scholar` and `get_scholar_papers`.
+- [x] **1.7 Cache.** *Done (D22): `servers/cache.py`, `.cache/papers.sqlite` (git-ignored), 7 days, 1 day for not found. Second demo runs: 0.16 s instead of 3.3–4.9 s.*
   - **Decide:** whether to add one. Proposal: SQLite, keyed by tool name and arguments, with a 7-day expiry. It makes evals cheap and repeatable.
-- [ ] **1.8 Call every tool by hand.** Use a small Python client script, or MCP Inspector, which needs Node (`brew install node`).
-- [ ] **1.9 Offline tests with mocked HTTP:** parsing, id normalisation, missing papers, and a retried 429.
+- [x] **1.8 Call every tool by hand.** *Done (D23): `scripts/try_servers.py`; all 6 calls as expected.* Use a small Python client script, or MCP Inspector, which needs Node (`brew install node`).
+- [x] **1.9 Offline tests with mocked HTTP:** *Done (D24): 78 tests in `tests/`, 1.3 s, pass with the network blocked.* parsing, id normalisation, missing papers, and a retried 429.
 
 **Done when** every tool works when called by hand, and `uv run pytest` passes with the network off.
 
@@ -103,7 +109,8 @@ This phase doesn't need Bedrock, so it can run while the form is pending.
 **Cost:** about $1
 
 - [ ] **2.1 Learn ADK.** `LlmAgent` vs workflow agents, session state, and `output_key`.
-- [ ] **2.2 First agent.** One `LlmAgent` on Haiku 5.5 through LiteLLM that answers in `adk web`. This proves the Bedrock connection.
+- [ ] **2.2 First agent.** One `LlmAgent` through LiteLLM that answers in `adk web`. This proves the Bedrock connection.
+  - **Decide:** the agents' model. Haiku 5.5 if Claude is unlocked and credits cover it; otherwise gpt-oss-120b, paid by credits (D15, D17).
 - [ ] **2.3 Connect the MCP servers** with `McpToolset`:
   - One shared toolset per server, so the rate limits hold.
   - Raise the stdio timeout from 5 s to about 60 s.
