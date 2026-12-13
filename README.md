@@ -2,7 +2,7 @@
 
 A multi-agent research assistant. Ask a research question and get a short literature review in which every citation has been checked against the paper it cites.
 
-> **Work in progress.** The build plan is in [docs/PLAN.md](docs/PLAN.md), and the reason behind each choice is in [docs/DECISIONS.md](docs/DECISIONS.md).
+> **Work in progress.** The arXiv and Semantic Scholar MCP servers are done; the agent pipeline is being built.
 
 ## Setup
 

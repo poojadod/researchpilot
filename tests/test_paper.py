@@ -1,4 +1,4 @@
-"""Tests for servers/paper.py: the Paper model and the id rules (D18)."""
+"""Tests for servers/paper.py: the Paper model and the id rules."""
 
 import pytest
 from pydantic import ValidationError

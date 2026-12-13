@@ -17,3 +17,10 @@ wheels/
 
 # Paper cache (step 1.7). It holds Semantic Scholar abstracts, which must not be published.
 .cache/
+
+# adk web's local database of your chats with the agents (step 2.2). Private, and rebuilt on demand.
+.adk/
+
+# Private working notes: the build plan and the decision log stay on this Mac, not on GitHub.
+docs/PLAN.md
+docs/DECISIONS.md

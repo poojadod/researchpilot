@@ -80,7 +80,7 @@ def lookup_id(raw: str) -> str:
 
 
 def _paper_id(external_ids: dict[str, Any]) -> str | None:
-    """Give a Semantic Scholar paper our id: arXiv first, then DOI, then CorpusId (D18).
+    """Give a Semantic Scholar paper our id: arXiv first, then DOI, then CorpusId.
 
     Returns None only if the paper has none of the three, which shouldn't happen.
     """

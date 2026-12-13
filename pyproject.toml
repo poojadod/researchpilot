@@ -30,7 +30,7 @@ dev = [
 
 [tool.pytest.ini_options]
 # Tests import our code as `servers.…` from the project folder, because the project
-# isn't installed as a package (D3).
+# isn't installed as a package.
 pythonpath = ["."]
 testpaths = ["tests"]
 # Run `async def` tests without marking each one.

@@ -1,4 +1,4 @@
-"""Tests for servers/cache.py: what's saved, what expires, and how keys are formed (D22)."""
+"""Tests for servers/cache.py: what's saved, what expires, and how keys are formed."""
 
 import time
 from pathlib import Path
