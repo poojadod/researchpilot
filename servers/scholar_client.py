@@ -11,7 +11,6 @@ Try it by hand (the key comes from .env):
 import asyncio
 import logging
 import os
-import random
 import sys
 from typing import Any, Self
 
@@ -20,6 +19,7 @@ import httpx
 from servers.cache import PaperCache
 from servers.paper import Paper, PaperLookup, arxiv_id, make_id
 from servers.rate_limit import RateLimiter
+from servers.retry import REQUEST_TIMEOUT_SECONDS, send_with_retries
 
 # Messages from this file go through Python's logging, which the MCP server sends to stderr.
 log = logging.getLogger(__name__)
@@ -38,25 +38,9 @@ IDS_PER_REQUEST = 100
 # The paper fields to ask for. Semantic Scholar returns only the fields listed.
 FIELDS = "title,authors,year,venue,abstract,url,citationCount,externalIds"
 
-# Answers worth retrying: 429 (too many requests) and the server-side hiccups.
-RETRY_STATUSES = {429, 500, 502, 503, 504}
-MAX_RETRIES = 4  # so at most 5 tries in all
-FIRST_WAIT_SECONDS = 1.0  # then 2, 4 and 8: each wait doubles
-MAX_WAIT_SECONDS = 30.0  # the longest wait we accept from a Retry-After header
-
-
-def _retry_delay(response: httpx.Response, attempt: int) -> float:
-    """Work out how long to wait before trying again, after a failed try number `attempt` (from 0).
-
-    If the server sent a Retry-After header with a number of seconds, follow it, up to
-    MAX_WAIT_SECONDS. Otherwise wait 1, 2, 4, then 8 seconds ("exponential backoff"),
-    plus up to half a second at random ("jitter"), so clients that failed at the same
-    moment don't all retry at the same moment too.
-    """
-    retry_after = response.headers.get("Retry-After", "")
-    if retry_after.isdigit():
-        return min(float(retry_after), MAX_WAIT_SECONDS)
-    return FIRST_WAIT_SECONDS * 2**attempt + random.uniform(0, 0.5)
+# When Semantic Scholar is busy or silent, the first retry waits this long, then 2, 4
+# and 8 s (see servers/retry.py).
+FIRST_RETRY_WAIT_SECONDS = 1.0
 
 
 def lookup_id(raw: str) -> str:
@@ -148,7 +132,8 @@ class ScholarClient:
         if key:
             self._headers["x-api-key"] = key
         self._owns_http = http is None
-        self._http = http or httpx.AsyncClient(timeout=30.0)
+        # The timeout is how long one try waits for a reply before it counts as "no reply".
+        self._http = http or httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS)
         self._limiter = RateLimiter(MIN_SECONDS_BETWEEN_REQUESTS)
 
     async def __aenter__(self) -> Self:
@@ -165,28 +150,24 @@ class ScholarClient:
             await self._http.aclose()
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
-        """Send one API request and return its JSON, retrying on 429 and server errors.
+        """Send one API request and return its JSON, retrying if Semantic Scholar is busy or silent.
 
-        Every try, retries included, waits its turn with the rate limiter first. Raises
-        httpx.HTTPStatusError when the retries run out, or for an error that retrying
-        can't fix, such as 400 (bad request) or 403 (bad key).
+        Every try, retries included, waits its turn with the rate limiter first. See
+        servers/retry.py for when it retries and when it gives up. Raises
+        httpx.HTTPStatusError when the retries run out, or at once for an error that
+        retrying can't fix, such as 400 (bad request) or 403 (bad key). Raises
+        httpx.TransportError if Semantic Scholar never answered.
         """
-        for attempt in range(MAX_RETRIES + 1):
+
+        async def one_try() -> httpx.Response:
+            """Wait for our turn, then send the request once."""
             await self._limiter.wait()
-            response = await self._http.request(
-                method, f"{API_URL}{path}", headers=self._headers, **kwargs
-            )
-            if response.status_code in RETRY_STATUSES and attempt < MAX_RETRIES:
-                delay = _retry_delay(response, attempt)
-                log.warning(
-                    "Semantic Scholar answered %d; retry %d of %d in %.1f s",
-                    response.status_code, attempt + 1, MAX_RETRIES, delay,
-                )
-                await asyncio.sleep(delay)
-                continue
-            response.raise_for_status()
-            return response.json()
-        raise AssertionError("unreachable: the last try either returns or raises")
+            return await self._http.request(method, f"{API_URL}{path}", headers=self._headers, **kwargs)
+
+        response = await send_with_retries(
+            one_try, service="Semantic Scholar", first_wait=FIRST_RETRY_WAIT_SECONDS
+        )
+        return response.json()
 
     async def search(self, query: str, max_results: int = 10) -> list[Paper]:
         """Search Semantic Scholar and return up to `max_results` papers, most relevant first.

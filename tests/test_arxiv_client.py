@@ -88,12 +88,48 @@ async def test_search_caps_max_results_at_50(arxiv_three_papers: str) -> None:
     assert route.calls.last.request.url.params["max_results"] == "50"
 
 
+# --- retries (the rules themselves are tested in test_retry.py) --------------------------
+
+
 @respx.mock
-async def test_an_arxiv_error_status_raises() -> None:
-    respx.get(**ARXIV).mock(return_value=httpx.Response(503))
+async def test_a_busy_arxiv_is_retried_until_it_answers(arxiv_three_papers: str) -> None:
+    route = respx.get(**ARXIV).mock(
+        side_effect=[httpx.Response(429), httpx.Response(200, text=arxiv_three_papers)]
+    )
+    async with ArxivClient() as client:
+        papers = await client.search("rag")
+    assert route.call_count == 2
+    assert len(papers) == 3
+
+
+@respx.mock
+async def test_a_silent_arxiv_is_retried_too(arxiv_three_papers: str) -> None:
+    route = respx.get(**ARXIV).mock(
+        side_effect=[httpx.ReadTimeout("timed out"), httpx.Response(200, text=arxiv_three_papers)]
+    )
+    async with ArxivClient() as client:
+        papers = await client.search("rag")
+    assert route.call_count == 2
+    assert len(papers) == 3
+
+
+@respx.mock
+async def test_arxiv_gives_up_when_it_stays_busy() -> None:
+    # Waits of 3, 6 and 12 s; a fourth wait would start a try after 30 s, so 4 tries in all.
+    route = respx.get(**ARXIV).mock(return_value=httpx.Response(503))
     async with ArxivClient() as client:
         with pytest.raises(httpx.HTTPStatusError):
             await client.search("rag")
+    assert route.call_count == 4
+
+
+@respx.mock
+async def test_a_bad_request_is_not_retried(arxiv_error: str) -> None:
+    route = respx.get(**ARXIV).mock(return_value=httpx.Response(400, text=arxiv_error))
+    async with ArxivClient() as client:
+        with pytest.raises(httpx.HTTPStatusError):
+            await client.search("rag")
+    assert route.call_count == 1
 
 
 # --- get_papers: lookups by id ----------------------------------------------------------

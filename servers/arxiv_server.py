@@ -22,6 +22,7 @@ from pydantic import Field
 from servers.arxiv_client import ArxivClient
 from servers.cache import PaperCache
 from servers.paper import Paper, PaperLookup, make_id
+from servers.retry import RETRY_STATUSES
 
 # stdout carries the MCP messages, so a stray print() would corrupt them.
 # Every log line goes to stderr instead.
@@ -77,12 +78,24 @@ def _explain_errors() -> Iterator[None]:
         yield
     except ValueError as exc:  # e.g. an empty search query
         raise ToolError(str(exc)) from exc
-    except httpx.HTTPStatusError as exc:  # arXiv answered with an error status
+    except httpx.HTTPStatusError as exc:  # an error status; 429 and 5xx were retried first
+        status = exc.response.status_code
+        if status in RETRY_STATUSES:
+            # Models retry a failed tool at once, whatever the message says, so it says
+            # plainly that the waiting and retrying have already been done.
+            problem = "is busy" if status == 429 else "is having server trouble"
+            message = (
+                f"arXiv {problem} (HTTP {status}), even after retrying; "
+                "calling again right away won't help"
+            )
+        else:
+            message = f"arXiv answered HTTP {status}"
+        raise ToolError(message) from exc
+    except httpx.TransportError as exc:  # no reply (a timeout, or no connection), even after retrying
         raise ToolError(
-            f"arXiv answered HTTP {exc.response.status_code}; try again in a minute"
+            f"couldn't reach arXiv ({type(exc).__name__}), even after retrying; "
+            "calling again right away won't help"
         ) from exc
-    except httpx.TransportError as exc:  # timeout, or no connection at all
-        raise ToolError(f"couldn't reach arXiv ({type(exc).__name__}); try again in a minute") from exc
 
 
 # The docstrings and Field descriptions below are what the LLM reads to decide

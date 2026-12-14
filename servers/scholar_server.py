@@ -23,7 +23,8 @@ from pydantic import Field
 
 from servers.cache import PaperCache
 from servers.paper import Paper, PaperLookup
-from servers.scholar_client import MAX_RETRIES, ScholarClient
+from servers.retry import RETRY_STATUSES
+from servers.scholar_client import ScholarClient
 
 # stdout carries the MCP messages, so a stray print() would corrupt them.
 # Every log line goes to stderr instead.
@@ -82,21 +83,25 @@ def _explain_errors() -> Iterator[None]:
         yield
     except ValueError as exc:  # e.g. an empty search query
         raise ToolError(str(exc)) from exc
-    except httpx.HTTPStatusError as exc:  # an error status, after any retries
+    except httpx.HTTPStatusError as exc:  # an error status; 429 and 5xx were retried first
         status = exc.response.status_code
-        if status == 429:
-            message = (
-                f"Semantic Scholar is busy (HTTP 429, still after {MAX_RETRIES} retries); "
-                "try again in a minute"
-            )
-        elif status == 403:
+        if status == 403:
             message = "Semantic Scholar rejected the API key (HTTP 403)"
+        elif status in RETRY_STATUSES:
+            # Models retry a failed tool at once, whatever the message says, so it says
+            # plainly that the waiting and retrying have already been done.
+            problem = "is busy" if status == 429 else "is having server trouble"
+            message = (
+                f"Semantic Scholar {problem} (HTTP {status}), even after retrying; "
+                "calling again right away won't help"
+            )
         else:
-            message = f"Semantic Scholar answered HTTP {status}; try again in a minute"
+            message = f"Semantic Scholar answered HTTP {status}"
         raise ToolError(message) from exc
-    except httpx.TransportError as exc:  # timeout, or no connection at all
+    except httpx.TransportError as exc:  # no reply (a timeout, or no connection), even after retrying
         raise ToolError(
-            f"couldn't reach Semantic Scholar ({type(exc).__name__}); try again in a minute"
+            f"couldn't reach Semantic Scholar ({type(exc).__name__}), even after retrying; "
+            "calling again right away won't help"
         ) from exc
 
 

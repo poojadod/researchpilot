@@ -18,6 +18,7 @@ import httpx
 from servers.cache import PaperCache
 from servers.paper import Paper, arxiv_id, make_id
 from servers.rate_limit import RateLimiter
+from servers.retry import REQUEST_TIMEOUT_SECONDS, send_with_retries
 
 # Messages from this file go through Python's logging, which the MCP server sends to stderr.
 log = logging.getLogger(__name__)
@@ -26,6 +27,10 @@ API_URL = "https://export.arxiv.org/api/query"
 
 # arXiv asks API users to send at most one request every 3 seconds.
 MIN_SECONDS_BETWEEN_REQUESTS = 3.0
+
+# When arXiv is busy or silent, the first retry waits this long, then 6 and 12 s
+# (see servers/retry.py). It matches arXiv's 3-second gap.
+FIRST_RETRY_WAIT_SECONDS = 3.0
 
 # The most results one search may ask for, to keep replies small and fast.
 MAX_SEARCH_RESULTS = 50
@@ -117,7 +122,7 @@ def parse_feed(xml_text: str) -> list[Paper]:
 
 
 class ArxivClient:
-    """Talks to the arXiv API, sending at most one request every 3 seconds.
+    """Talks to the arXiv API, sending at most one request every 3 seconds and retrying when it's busy.
 
     Use it with 'async with', so its connection is closed afterwards:
 
@@ -137,7 +142,8 @@ class ArxivClient:
         # Only close the HTTP client on exit if we created it ourselves.
         self._owns_http = http is None
         self._http = http or httpx.AsyncClient(
-            timeout=30.0,
+            # How long one try waits for arXiv's reply before it counts as "no reply".
+            timeout=REQUEST_TIMEOUT_SECONDS,
             # A plain name that says what's calling, with no personal details.
             headers={"User-Agent": "researchpilot/0.1"},
         )
@@ -157,13 +163,20 @@ class ArxivClient:
             await self._http.aclose()
 
     async def _get(self, params: dict[str, str | int]) -> str:
-        """Send one request to arXiv, after waiting for our turn, and return the reply's text.
+        """Send one request to arXiv and return the reply's text, retrying if arXiv is busy or silent.
 
-        Raises httpx.HTTPStatusError if arXiv answers with an error status.
+        Every try, retries included, waits its turn with the rate limiter first. See
+        servers/retry.py for when it retries and when it gives up. Raises
+        httpx.HTTPStatusError for an error status (at once if retrying can't fix it), or
+        httpx.TransportError if arXiv never answered.
         """
-        await self._limiter.wait()
-        response = await self._http.get(API_URL, params=params)
-        response.raise_for_status()
+
+        async def one_try() -> httpx.Response:
+            """Wait for our turn, then send the request once."""
+            await self._limiter.wait()
+            return await self._http.get(API_URL, params=params)
+
+        response = await send_with_retries(one_try, service="arXiv", first_wait=FIRST_RETRY_WAIT_SECONDS)
         return response.text
 
     async def search(self, query: str, max_results: int = 10) -> list[Paper]:

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from servers import arxiv_client, scholar_client
+from servers import arxiv_client, retry, scholar_client
 from servers.cache import PaperCache
 
 # Saved arXiv replies live here. arXiv's metadata is CC0, so it can be in the repo.
@@ -19,17 +19,42 @@ from servers.cache import PaperCache
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-@pytest.fixture(autouse=True)
-def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Make every test instant: no gaps between requests and no waits before a retry.
+class FakeClock:
+    """Stands in for the clock in servers/retry.py, so retry waits take no real time.
 
-    autouse=True means every test gets this without asking. The clients read these
-    settings when they run, so replacing them here is enough. monkeypatch puts the real
-    values back after each test.
+    sleep() doesn't wait: it moves the clock forward and records the wait, so a test can
+    check exactly how long the retry code would have waited, and when it gave up.
+    """
+
+    def __init__(self) -> None:
+        """Start the clock at 0 s, with no waits recorded."""
+        self.now = 0.0
+        self.sleeps: list[float] = []
+
+    def monotonic(self) -> float:
+        """Replaces time.monotonic(): the current fake time, in seconds."""
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        """Replaces asyncio.sleep(): record the wait and move the clock on, at once."""
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+@pytest.fixture(autouse=True)
+def clock(monkeypatch: pytest.MonkeyPatch) -> FakeClock:
+    """Make every test instant: no gaps between requests, and a fake clock for retries.
+
+    autouse=True means every test gets this without asking; a test that wants to look at
+    the clock names `clock` as a parameter. The clients read these settings when they run,
+    so replacing them here is enough. monkeypatch puts the real values back after each test.
     """
     monkeypatch.setattr(arxiv_client, "MIN_SECONDS_BETWEEN_REQUESTS", 0)
     monkeypatch.setattr(scholar_client, "MIN_SECONDS_BETWEEN_REQUESTS", 0)
-    monkeypatch.setattr(scholar_client, "_retry_delay", lambda response, attempt: 0)
+    fake = FakeClock()
+    monkeypatch.setattr(retry, "monotonic", fake.monotonic)
+    monkeypatch.setattr(retry, "sleep", fake.sleep)
+    return fake
 
 
 @pytest.fixture

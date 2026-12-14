@@ -11,16 +11,8 @@ import pytest
 import respx
 
 from servers.cache import PaperCache
-
-# _retry_delay is imported here, before conftest's no_waiting replaces it inside the
-# module for the other tests, so these tests check the real function.
-from servers.scholar_client import (
-    MAX_RETRIES,
-    ScholarClient,
-    _retry_delay,
-    _to_paper,
-    lookup_id,
-)
+from servers.retry import MAX_TRIES
+from servers.scholar_client import ScholarClient, _to_paper, lookup_id
 
 SEARCH = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/search"}
 BATCH = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/batch"}
@@ -70,23 +62,6 @@ JOURNAL_PAPER = {
 )
 def test_lookup_id(raw: str, expected: str) -> None:
     assert lookup_id(raw) == expected
-
-
-# --- _retry_delay: how long to wait before a retry ----------------------------------------
-
-
-def test_retry_delay_follows_a_retry_after_header() -> None:
-    assert _retry_delay(httpx.Response(429, headers={"Retry-After": "3"}), attempt=0) == 3.0
-
-
-def test_retry_delay_caps_a_long_retry_after_at_30_seconds() -> None:
-    assert _retry_delay(httpx.Response(429, headers={"Retry-After": "600"}), attempt=0) == 30.0
-
-
-@pytest.mark.parametrize(("attempt", "base"), [(0, 1.0), (1, 2.0), (2, 4.0), (3, 8.0)])
-def test_retry_delay_doubles_each_time_plus_jitter(attempt: int, base: float) -> None:
-    delay = _retry_delay(httpx.Response(429), attempt)
-    assert base <= delay <= base + 0.5
 
 
 # --- _to_paper: Semantic Scholar's JSON becomes a Paper -------------------------------------
@@ -182,7 +157,7 @@ async def test_get_papers_fetches_only_ids_the_cache_doesnt_know(cache: PaperCac
     assert lookup.not_found == ["arXiv:2401.99999"]  # remembered from the cache
 
 
-# --- retries ---------------------------------------------------------------------------------
+# --- retries (the rules themselves are tested in test_retry.py) ------------------------------
 
 
 @respx.mock
@@ -206,13 +181,24 @@ async def test_gives_up_after_the_last_retry() -> None:
     async with ScholarClient(api_key="test-key") as client:
         with pytest.raises(httpx.HTTPStatusError):
             await client.search("attention")
-    assert route.call_count == MAX_RETRIES + 1  # the first try plus 4 retries
+    assert route.call_count == MAX_TRIES  # the first try plus 4 retries
 
 
 @respx.mock
 async def test_a_server_hiccup_is_retried_too() -> None:
     route = respx.get(**SEARCH).mock(
         side_effect=[httpx.Response(503), httpx.Response(200, json={"total": 0, "data": []})]
+    )
+    async with ScholarClient(api_key="test-key") as client:
+        assert await client.search("attention") == []
+    assert route.call_count == 2
+
+
+@respx.mock
+async def test_no_reply_is_retried_too() -> None:
+    # New with servers/retry.py: before it, a timeout failed at once.
+    route = respx.get(**SEARCH).mock(
+        side_effect=[httpx.ReadTimeout("timed out"), httpx.Response(200, json={"total": 0, "data": []})]
     )
     async with ScholarClient(api_key="test-key") as client:
         assert await client.search("attention") == []

@@ -74,7 +74,7 @@ async def test_an_arxiv_outage_is_a_clear_tool_error() -> None:
     async with Client(arxiv_server.server) as client:
         result = await client.call_tool("search_arxiv", {"query": "rag"})
     assert result.is_error
-    assert "arXiv answered HTTP 503" in result.content[0].text
+    assert "arXiv is having server trouble (HTTP 503), even after retrying" in result.content[0].text
 
 
 @respx.mock
