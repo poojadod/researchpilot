@@ -20,7 +20,7 @@ from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.genai import types
 
-from .tools import arxiv_tools, scholar_tools
+from .tools import arxiv_tools, keep_structured_result, scholar_tools
 
 # The most tokens one reply may use. gpt-oss "thinks" before it answers, and that
 # thinking counts toward this cap too. 1,024 tokens cost at most about $0.0006 on
@@ -76,6 +76,8 @@ root_agent = LlmAgent(
     instruction=INSTRUCTION,
     # Both toolsets: ADK lists their four tools to the model and runs the calls it asks for.
     tools=[arxiv_tools, scholar_tools],
+    # Runs after each tool call: the model gets each result once, not twice (see tools.py).
+    after_tool_callback=keep_structured_result,
     # ADK names it max_output_tokens; LiteLLM passes it to Bedrock as maxTokens.
     generate_content_config=types.GenerateContentConfig(max_output_tokens=MAX_REPLY_TOKENS),
 )

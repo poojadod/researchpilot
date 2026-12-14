@@ -9,12 +9,17 @@ is handed these same objects. That matters because:
 - ADK keeps one connection, and so one server process, per McpToolset object.
 - Each server process has its own rate limiter. One arXiv server keeps us at one
   request every 3 seconds; three servers (one per search agent) would send three.
+
+It also has `keep_structured_result`, the callback every agent with these tools uses so
+the model gets each tool result once, not twice.
 """
 
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
+from google.adk.tools import BaseTool, ToolContext
 from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
 from mcp import StdioServerParameters
 
@@ -60,3 +65,22 @@ arxiv_tools = server_toolset("servers.arxiv_server")
 # search_scholar and get_scholar_papers. Without S2_API_KEY the server still works,
 # through Semantic Scholar's slower shared pool, and logs a warning.
 scholar_tools = server_toolset("servers.scholar_server", env_names=("S2_API_KEY",))
+
+
+def keep_structured_result(
+    tool: BaseTool, args: dict[str, Any], tool_context: ToolContext, tool_response: Any
+) -> dict[str, Any] | None:
+    """ADK after_tool_callback: send the model one copy of an MCP tool's result, not two.
+
+    An MCP tool result holds the same data twice: `content` (as text) and
+    `structuredContent` (as JSON), and ADK passes both to the model. ADK runs this
+    callback after each tool call, before the model sees the result. If there's a
+    structuredContent, the model gets only that: one search_scholar result went from
+    7,898 tokens to about half. An error has no structuredContent, so it passes
+    through unchanged, with its message in content.
+
+    Returning None tells ADK to keep the result as it was; returning a dict replaces it.
+    """
+    if isinstance(tool_response, dict) and tool_response.get("structuredContent") is not None:
+        return tool_response["structuredContent"]
+    return None
