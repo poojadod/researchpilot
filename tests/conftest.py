@@ -85,6 +85,6 @@ def agent(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     Building an agent needs a model name for its role. Tests never call a model, so a
     made-up name is enough.
     """
-    for role in ("PLANNER_MODEL", "SEARCH_MODEL"):
+    for role in ("PLANNER_MODEL", "SEARCH_MODEL", "WRITER_MODEL"):
         monkeypatch.setenv(role, "test-model")
     return importlib.import_module("agents.researchpilot.agent")

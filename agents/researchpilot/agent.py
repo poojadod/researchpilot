@@ -3,7 +3,7 @@
 `root_agent` is an ADK Workflow: a graph of steps (nodes) joined by arrows (edges).
 
     START -> planner -> search_1 ┐
-                     -> search_2 ├-> wait_for_searches -> rank_papers -> (writer, step 2.7)
+                     -> search_2 ├-> wait_for_searches -> rank_papers -> writer -> check_draft
                      -> search_3 ┘
 
 - planner (an LlmAgent) splits the question into 3 subtopics with 2 queries each and
@@ -13,7 +13,10 @@
   the relevant papers.
 - wait_for_searches (a JoinNode) waits until all three have replied.
 - rank_papers (a plain Python function) keeps only ids that search_scholar really
-  returned, sorts them by citation count and keeps the best ones.
+  returned, sorts them by citation count, keeps the best ones and numbers them 1, 2, 3...
+- writer (an LlmAgent, no tools) writes a 400-600 word review, citing papers as [n].
+- check_draft (Python) counts the words, checks every [n] is one of our papers, and
+  lists the sources the review cites.
 
 Each agent talks to a Bedrock model through LiteLLM; the tools come from our MCP
 servers (see tools.py).
@@ -22,7 +25,10 @@ Run the web UI from the project root, then open http://localhost:8000:
     uv run --env-file .env adk web agents
 """
 
+import json
+import logging
 import os
+import re
 from collections.abc import Callable, Container, Iterator
 from datetime import date
 from typing import Any
@@ -33,12 +39,17 @@ from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.events import Event
 from google.adk.models import LlmCapabilities
 from google.adk.models.lite_llm import LiteLlm
+from google.adk.models.llm_request import LlmRequest
+from google.adk.models.llm_response import LlmResponse
 from google.adk.tools import BaseTool, ToolContext
 from google.adk.workflow import JoinNode, RetryConfig, Workflow
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 
 from .tools import keep_structured_result, scholar_tools
+
+# Warnings go through Python's logging, which adk web prints in its terminal.
+log = logging.getLogger(__name__)
 
 # The most tokens one reply may use. gpt-oss "thinks" before it answers, and that
 # thinking counts toward this cap too. 1,024 tokens cost at most about $0.0006 on
@@ -173,6 +184,20 @@ class PickedPapers(BaseModel):
     )
 
 
+def the_question(ctx: ReadonlyContext) -> str:
+    """The user's question: the first message of this run, the one the user typed.
+
+    Inside a Workflow, ctx.user_content is each step's own input (for a search agent,
+    the planner's plan; for the writer, the numbered papers), so it can't be used here.
+    The Workflow adds those inputs to the session later in the run, so the first
+    "user" event of this run is always the user's own message.
+    """
+    for event in ctx.session.events:
+        if event.invocation_id == ctx.invocation_id and event.author == "user" and event.content:
+            return "".join(part.text or "" for part in event.content.parts or []).strip()
+    return ""
+
+
 def search_prompt(number: int) -> Callable[[ReadonlyContext], str]:
     """Build the prompt function for search agent `number` (1, 2 or 3).
 
@@ -180,17 +205,15 @@ def search_prompt(number: int) -> Callable[[ReadonlyContext], str]:
     the planner's plan from session state and fills subtopic `number` into SEARCH_PROMPT,
     so all three agents share one prompt but each searches its own subtopic.
 
-    The question comes from ctx.user_content, the user's message that started this run:
-    the agent needs it to tell a paper about the subtopic *for this question* from one
-    that only shares some words with it.
+    The question comes from the_question(): the agent needs it to tell a paper about
+    the subtopic *for this question* from one that only shares some words with it.
     """
 
     def prompt(ctx: ReadonlyContext) -> str:
         subtopic = ctx.state["plan"]["subtopics"][number - 1]
         queries = ", ".join(f'"{query}"' for query in subtopic["queries"])
-        question = "".join(part.text or "" for part in ctx.user_content.parts or [])
         return SEARCH_PROMPT.format(
-            question=question.strip(),
+            question=the_question(ctx),
             title=subtopic["title"],
             queries=queries,
             most=MOST_PICKED,
@@ -214,6 +237,18 @@ MAX_SEND_BACKS = 2
 # How the guard's answer starts, so the guard can count how often it has sent an agent back.
 NOT_FINISHED = "Not finished"
 
+# The most searches one agent may make: its 2 planned queries plus EXTRA_SEARCHES.
+MAX_SEARCHES = 2 + EXTRA_SEARCHES
+
+# The tools a search agent may use. get_scholar_papers is in the shared toolset too, but
+# search results already have every field, so looking papers up again only costs turns.
+ALLOWED_TOOLS = {"search_scholar", "set_model_response"}
+
+# The most model calls one search agent may make. A normal run takes 3 to 5 (search,
+# search, answer, maybe a send-back). One agent once made 18, re-reading every result
+# each time: 664,000 tokens, about $0.10 for one subtopic.
+MAX_MODEL_CALLS = 8
+
 
 def this_runs_events(ctx: ReadonlyContext, agent_name: str) -> Iterator[Event]:
     """The session events one agent produced in this run (one question).
@@ -231,24 +266,43 @@ def query_words(query: str) -> frozenset[str]:
     return frozenset(query.casefold().split())
 
 
-def require_planned_searches(
+def search_rules(
     number: int,
 ) -> Callable[[BaseTool, dict[str, Any], ToolContext], dict[str, str] | None]:
-    """Build the before_tool_callback that makes search agent `number` run both planned queries.
+    """Build the before_tool_callback that keeps search agent `number` to its job.
 
-    gpt-oss sometimes skips a planned query, even when the prompt says not to. ADK calls
-    this callback before each of the agent's tool calls. It acts only on set_model_response,
-    the agent's "I'm done" call. If a planned query hasn't been searched yet, the callback
-    answers in the tool's place with an error naming it. The tool didn't run, so ADK
-    doesn't save the answer, and the agent carries on: it runs the search, then answers again.
+    ADK calls it before each of the agent's tool calls. Returning a dict answers in the
+    tool's place: the tool doesn't run, and the model reads the dict as the result.
+    Returning None lets the tool run as usual. Three rules:
+
+    1. Only search_scholar and set_model_response (ALLOWED_TOOLS).
+    2. At most MAX_SEARCHES searches. After that: "Search limit reached, answer now."
+    3. Before set_model_response, the agent's "I'm done" call, both planned queries must
+       have been searched: gpt-oss sometimes skips one, whatever the prompt says. If one
+       is missing, the answer names it. The tool didn't run, so ADK doesn't save the
+       answer, and the agent carries on: it searches, then answers again. After
+       MAX_SEND_BACKS of these, the answer is accepted as it is.
     """
 
     def guard(
         tool: BaseTool, args: dict[str, Any], tool_context: ToolContext
     ) -> dict[str, str] | None:
-        if tool.name != "set_model_response":
-            return None  # None lets the tool run as usual
+        if tool.name not in ALLOWED_TOOLS:
+            return {"error": f"Use only search_scholar and set_model_response here, not {tool.name}."}
         events = list(this_runs_events(tool_context, tool_context.agent_name))
+        if tool.name == "search_scholar":
+            done = sum(
+                1
+                for event in events
+                for response in event.get_function_responses()
+                if response.name == "search_scholar"
+            )
+            if done >= MAX_SEARCHES:
+                return {
+                    "error": f"Search limit reached: you have made {done} searches. "
+                    "Call set_model_response now with your final ids."
+                }
+            return None
         searched = [
             query_words(str(call.args.get("query", "")))
             for event in events
@@ -282,6 +336,29 @@ def require_planned_searches(
     return guard
 
 
+def stop_when_too_long(callback_context: Context, llm_request: LlmRequest) -> LlmResponse | None:
+    """before_model_callback: stop a search agent once it has made MAX_MODEL_CALLS.
+
+    ADK calls it before each of the agent's model calls; returning a reply skips the call
+    and uses that reply instead. Below the limit it returns None. At the limit, the reply
+    is a final answer handing in every paper the agent's searches found, and
+    rank_papers sorts them by citations as usual. So a confused agent costs at most
+    MAX_MODEL_CALLS calls, and its subtopic still gets papers.
+    """
+    name = callback_context.agent_name
+    calls = sum(
+        1
+        for event in this_runs_events(callback_context, name)
+        if event.content and event.content.role == "model"
+    )
+    if calls < MAX_MODEL_CALLS:
+        return None
+    found = list(found_papers(callback_context, name))
+    log.warning("%s stopped after %d model calls; handing in all %d papers found", name, calls, len(found))
+    answer = types.Part(text=json.dumps({"ids": found}))
+    return LlmResponse(content=types.Content(role="model", parts=[answer]))
+
+
 def search_agent(number: int) -> LlmAgent:
     """Build search agent `number` (1, 2 or 3), which researches subtopic `number`."""
     return LlmAgent(
@@ -290,12 +367,15 @@ def search_agent(number: int) -> LlmAgent:
         model=bedrock_model("SEARCH_MODEL", answer_by_tool=True),
         description=f"Finds papers on subtopic {number} of the plan with search_scholar.",
         instruction=search_prompt(number),
-        # The shared Semantic Scholar toolset (search_scholar and get_scholar_papers).
+        # The shared Semantic Scholar toolset (search_scholar, and get_scholar_papers,
+        # which search_rules refuses).
         # All three agents use this one object, so they share one server process and
         # its one-request-per-second rate limit.
         tools=[scholar_tools],
-        # Sends the agent back if it tries to finish before searching both planned queries.
-        before_tool_callback=require_planned_searches(number),
+        # Keeps the agent to its tools, its search limit and its planned queries.
+        before_tool_callback=search_rules(number),
+        # Stops an agent that keeps going, handing in what it found.
+        before_model_callback=stop_when_too_long,
         # The model gets each search result once, not twice (see tools.py).
         after_tool_callback=keep_structured_result,
         # The final answer must be in the shape of PickedPapers.
@@ -389,7 +469,7 @@ def rank(
     return kept, dropped
 
 
-def rank_papers(ctx: Context, node_input: dict[str, Any]) -> dict[str, Any]:
+def rank_papers(ctx: Context, node_input: dict[str, Any]) -> str:
     """The Python step after the three search agents.
 
     `node_input` comes from wait_for_searches: each search agent's reply by name, such as
@@ -397,17 +477,142 @@ def rank_papers(ctx: Context, node_input: dict[str, Any]) -> dict[str, Any]:
     up the papers that agent's searches returned and keeps the best ones (see rank()).
     A paper kept for one subtopic is skipped for the later ones, so every paper appears
     once and the writer gets as many different papers as possible.
+
+    Then it numbers the kept papers 1, 2, 3... across all subtopics and saves them in
+    state["sources"], where check_draft looks the numbers up. Ids the model made up go
+    in state["dropped_ids"]. It returns the numbered list as text: that text is the
+    writer's input, so the writer cites [n] and never has to copy an id.
     """
     this_year = date.today().year
     kept_ids: set[str] = set()
-    subtopics = []
+    sources: list[dict[str, Any]] = []
+    dropped_ids: list[str] = []
     for number, subtopic in enumerate(ctx.state["plan"]["subtopics"], start=1):
         name = f"search_{number}"
         picked_ids = (node_input.get(name) or {}).get("ids", [])
         papers, dropped = rank(picked_ids, found_papers(ctx, name), this_year, kept_ids)
         kept_ids.update(paper["id"] for paper in papers)
-        subtopics.append({"title": subtopic["title"], "papers": papers, "dropped_ids": dropped})
-    return {"subtopics": subtopics}
+        dropped_ids += dropped
+        for paper in papers:
+            sources.append({"n": len(sources) + 1, "subtopic": subtopic["title"], **paper})
+    ctx.state["sources"] = sources
+    ctx.state["dropped_ids"] = dropped_ids
+    return papers_for_writer(sources)
+
+
+def papers_for_writer(sources: list[dict[str, Any]]) -> str:
+    """The numbered papers as plain text, grouped by subtopic, for the writer to read.
+
+        Subtopic: Fundamentals of speculative decoding
+        [1] Fast Inference from Transformers via Speculative Decoding (2022, 2651 citations)
+        Abstract: ...
+    """
+    lines: list[str] = []
+    for source in sources:
+        if not lines or source["subtopic"] != sources[source["n"] - 2]["subtopic"]:
+            lines += ["", f"Subtopic: {source['subtopic']}"]
+        lines.append(
+            f"[{source['n']}] {source['title']} "
+            f"({source.get('year') or 'year unknown'}, {source.get('citation_count') or 0} citations)"
+        )
+        lines.append(f"Abstract: {source.get('abstract') or '(no abstract)'}")
+    return "\n".join(lines).strip()
+
+
+# --- The writer (step 2.7) -----------------------------------------------------------
+
+# The writer's prompt, which you approved. writer_prompt() fills in the question; the
+# numbered papers arrive as the writer's input, from rank_papers.
+WRITER_PROMPT = """\
+You write a short literature review that answers a research question.
+Question: {question}
+The papers are in the message below, numbered and grouped by subtopic.
+- Write 450 to 550 words: one opening sentence, then one paragraph per subtopic.
+- Use only these papers. Cite a paper as [n], using its number.
+- Cite at least 8 different papers.
+- Claim only what a paper's title or abstract supports.
+"""
+
+# 600 words is about 800 tokens, plus gpt-oss's thinking. 4,096 tokens cost at most
+# about $0.0025 on gpt-oss-120b.
+WRITER_REPLY_TOKENS = 4096
+
+
+def writer_prompt(ctx: ReadonlyContext) -> str:
+    """The writer's prompt with this run's question filled in."""
+    return WRITER_PROMPT.format(question=the_question(ctx))
+
+
+writer = LlmAgent(
+    name="writer",
+    model=bedrock_model("WRITER_MODEL"),
+    description="Writes a 400-600 word review of the ranked papers, citing them as [n].",
+    instruction=writer_prompt,
+    # Only this step's input (the numbered papers), not the whole conversation: the
+    # plan and the raw search results would add thousands of tokens it doesn't need.
+    include_contents="none",
+    # No output_schema: the reply is the review itself, as plain text. check_draft
+    # builds the structured result, so 600 words never have to be wrapped in JSON.
+    generate_content_config=types.GenerateContentConfig(max_output_tokens=WRITER_REPLY_TOKENS),
+)
+
+
+# --- Checking the draft (step 2.7) ---------------------------------------------------
+
+# The rules a draft must meet (Phase 2 is done when a test question meets them all).
+MIN_WORDS, MAX_WORDS = 400, 600
+MIN_PAPERS_CITED = 8
+
+# A citation in the review: [3], [3, 5], [3; 5] or a range such as [6-8] or [6–8].
+CITATION = re.compile(r"\[(\d+(?:\s*[,;–-]\s*\d+)*)\]")
+
+
+def cited_numbers(review: str) -> list[int]:
+    """Every paper number the review cites, once each, in the order first cited."""
+    numbers: list[int] = []
+    for group in CITATION.findall(review):
+        for part in re.split(r"\s*[,;]\s*", group):
+            if span := re.fullmatch(r"(\d+)\s*[–-]\s*(\d+)", part):
+                first, last = int(span[1]), int(span[2])
+                # A range such as [6-8] cites 6, 7 and 8. A backwards or huge one is
+                # read as its two ends, so a typo can't cite hundreds of papers.
+                if first <= last <= first + 20:
+                    numbers += range(first, last + 1)
+                else:
+                    numbers += [first, last]
+            else:
+                numbers.append(int(part))
+    return list(dict.fromkeys(numbers))
+
+
+def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
+    """The last step: check the writer's review against the rules, and list its sources.
+
+    `node_input` is the writer's reply, the review as text. Each [n] is looked up in
+    state["sources"] (from rank_papers). A number that isn't there is reported in
+    unknown_citations. Words are counted without the [n] markers.
+    """
+    review = node_input.strip()
+    sources = {source["n"]: source for source in ctx.state["sources"]}
+    numbers = cited_numbers(review)
+    unknown = [n for n in numbers if n not in sources]
+    cited = [sources[n] for n in sorted(n for n in numbers if n in sources)]
+    words = len(CITATION.sub("", review).split())
+    return {
+        "review": review,
+        "sources": [
+            {key: source.get(key) for key in ("n", "id", "title", "year", "url")}
+            for source in cited
+        ],
+        "words": words,
+        "papers_cited": len(cited),
+        "unknown_citations": unknown,
+        "checks": {
+            f"{MIN_WORDS}-{MAX_WORDS} words": MIN_WORDS <= words <= MAX_WORDS,
+            f"at least {MIN_PAPERS_CITED} papers cited": len(cited) >= MIN_PAPERS_CITED,
+            "every [n] is a paper we found": not unknown,
+        },
+    }
 
 
 # --- The pipeline adk web runs -------------------------------------------------------
@@ -415,7 +620,7 @@ def rank_papers(ctx: Context, node_input: dict[str, Any]) -> dict[str, Any]:
 # `adk web` looks for a variable with exactly this name.
 root_agent = Workflow(
     name="researchpilot",
-    description="Plans a research question, then searches each part at the same time.",
+    description="Plans a research question, searches each part at the same time, then writes a cited review.",
     # One chain of edges. A tuple fans out: the three search agents start together.
     # Without the JoinNode, rank_papers would run three times, once per search agent.
     edges=[
@@ -425,6 +630,8 @@ root_agent = Workflow(
             tuple(search_agents),
             JoinNode(name="wait_for_searches"),
             rank_papers,
+            writer,
+            check_draft,
         )
     ],
 )

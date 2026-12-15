@@ -42,12 +42,24 @@ def search_event(run: str, author: str, papers: list[dict[str, Any]]) -> Event:
     )
 
 
+def user_message(run: str, text: str) -> Event:
+    """A session event holding a message from the user (or a step's input, which ADK also files as "user")."""
+    return Event(
+        invocation_id=run,
+        author="user",
+        content=types.Content(role="user", parts=[types.Part(text=text)]),
+    )
+
+
 # --- The prompt ---------------------------------------------------------------------
 
 
 def test_each_search_agent_gets_the_question_and_its_own_subtopic(agent: ModuleType) -> None:
-    question = types.Content(role="user", parts=[types.Part(text="How is RAG used for code? ")])
-    ctx = SimpleNamespace(state={"plan": PLAN}, user_content=question)
+    ctx = SimpleNamespace(
+        state={"plan": PLAN},
+        invocation_id="run",
+        session=SimpleNamespace(events=[user_message("run", "How is RAG used for code? ")]),
+    )
     prompt = agent.search_prompt(2)(ctx)
     assert "Question: How is RAG used for code?\n" in prompt
     assert "Subtopic: Evaluating RAG" in prompt
@@ -59,6 +71,16 @@ def test_each_search_agent_gets_the_question_and_its_own_subtopic(agent: ModuleT
 
 
 # --- Finding the papers search_scholar returned --------------------------------------
+
+
+def test_the_question_is_the_first_user_message_of_this_run(agent: ModuleType) -> None:
+    events = [
+        user_message("earlier-run", "An earlier question"),
+        user_message("run", "The question"),
+        user_message("run", '{"subtopics": []}'),  # a step's input, filed later as "user"
+    ]
+    ctx = SimpleNamespace(invocation_id="run", session=SimpleNamespace(events=events))
+    assert agent.the_question(ctx) == "The question"
 
 
 def test_papers_are_read_from_the_structured_copy(agent: ModuleType) -> None:
@@ -118,11 +140,23 @@ def guard_says(agent: ModuleType, tool_name: str, events: list[Event]) -> dict[s
         invocation_id="run",
         session=SimpleNamespace(events=events),
     )
-    return agent.require_planned_searches(2)(SimpleNamespace(name=tool_name), {}, tool_context)
+    return agent.search_rules(2)(SimpleNamespace(name=tool_name), {}, tool_context)
 
 
 def test_the_guard_lets_searches_through(agent: ModuleType) -> None:
     assert guard_says(agent, "search_scholar", []) is None
+
+
+def test_the_guard_refuses_other_tools(agent: ModuleType) -> None:
+    answer = guard_says(agent, "get_scholar_papers", [])
+    assert answer == {"error": "Use only search_scholar and set_model_response here, not get_scholar_papers."}
+
+
+def test_a_fifth_search_is_refused(agent: ModuleType) -> None:
+    four = [search_event("run", "search_2", []) for _ in range(4)]
+    assert guard_says(agent, "search_scholar", four[:3]) is None
+    answer = guard_says(agent, "search_scholar", four)
+    assert answer is not None and answer["error"].startswith("Search limit reached")
 
 
 def test_an_answer_before_both_planned_searches_is_sent_back(agent: ModuleType) -> None:
@@ -168,6 +202,30 @@ def test_after_2_send_backs_the_answer_is_accepted(agent: ModuleType) -> None:
     assert guard_says(agent, "set_model_response", events) is not None
     events.append(sent_back("run", "search_2"))
     assert guard_says(agent, "set_model_response", events) is None
+
+
+def model_reply(run: str, author: str) -> Event:
+    """A session event holding one model reply."""
+    return Event(
+        invocation_id=run,
+        author=author,
+        content=types.Content(role="model", parts=[types.Part(text="thinking...")]),
+    )
+
+
+def test_an_agent_under_the_model_call_limit_carries_on(agent: ModuleType) -> None:
+    events = [model_reply("run", "search_2") for _ in range(7)]
+    ctx = SimpleNamespace(agent_name="search_2", invocation_id="run", session=SimpleNamespace(events=events))
+    assert agent.stop_when_too_long(ctx, None) is None
+
+
+def test_at_the_limit_an_agent_hands_in_every_paper_it_found(agent: ModuleType) -> None:
+    events = [search_event("run", "search_2", [paper(1, 5), paper(2, 9)])]
+    events += [model_reply("run", "search_2") for _ in range(8)]
+    events.append(model_reply("run", "search_1"))  # a sibling's reply doesn't count
+    ctx = SimpleNamespace(agent_name="search_2", invocation_id="run", session=SimpleNamespace(events=events))
+    reply = agent.stop_when_too_long(ctx, None)
+    assert reply.content.parts[0].text == '{"ids": ["arXiv:2401.00001", "arXiv:2401.00002"]}'
 
 
 # --- Ranking ------------------------------------------------------------------------
@@ -232,9 +290,15 @@ def test_rank_papers_keeps_each_paper_once_across_subtopics(agent: ModuleType) -
         state={"plan": PLAN}, invocation_id="run", session=SimpleNamespace(events=events)
     )
     picks = {"search_1": {"ids": [shared["id"]]}, "search_2": {"ids": [shared["id"], other["id"]]}}
-    result = agent.rank_papers(ctx, picks)
-    ids = [[p["id"] for p in s["papers"]] for s in result["subtopics"]]
-    assert ids == [[shared["id"]], [other["id"]], []]
+    text = agent.rank_papers(ctx, picks)
+    numbered = [(s["n"], s["id"], s["subtopic"]) for s in ctx.state["sources"]]
+    assert numbered == [
+        (1, shared["id"], "Retrieval for code"),
+        (2, other["id"], "Evaluating RAG"),
+    ]
+    assert "[1] Paper 1 (2020, 300 citations)" in text
+    assert "[2] Paper 2 (2020, 40 citations)" in text
+    assert ctx.state["dropped_ids"] == []
 
 
 # --- The model and the Workflow -----------------------------------------------------
