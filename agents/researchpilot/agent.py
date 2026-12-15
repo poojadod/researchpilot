@@ -4,7 +4,8 @@
 
     START -> planner -> search_1 ┐
                      -> search_2 ├-> wait_for_searches -> rank_papers -> writer -> check_draft
-                     -> search_3 ┘
+                     -> search_3 ┘                                              -> citation_checker
+                                                                                -> read_verdicts
 
 - planner (an LlmAgent) splits the question into 3 subtopics with 2 queries each and
   saves the plan in session state["plan"].
@@ -17,11 +18,17 @@
 - writer (an LlmAgent, no tools) writes a 400-600 word review, citing papers as [n].
 - check_draft (Python) counts the words, checks every [n] is one of our papers, and
   lists the sources the review cites.
+- citation_checker (a RemoteA2aAgent) sends the review and its sources to our checker,
+  a separate program reached over A2A (checker/server.py), which judges each claim
+  against the cited paper's abstract.
+- read_verdicts (Python) reads the checker's report and saves it for the reviser.
 
 Each agent talks to a Bedrock model through LiteLLM; the tools come from our MCP
 servers (see tools.py).
 
-Run the web UI from the project root, then open http://localhost:8000:
+Run the checker in one terminal and the web UI in another, both from the project root,
+then open http://localhost:8000:
+    uv run --env-file .env python -m checker.server
     uv run --env-file .env adk web agents
 """
 
@@ -33,9 +40,14 @@ from collections.abc import Callable, Container, Iterator
 from datetime import date
 from typing import Any
 
+import httpx
+from a2a.client.client import ClientConfig
+from a2a.client.client_factory import ClientFactory
 from google.adk.agents import LlmAgent
 from google.adk.agents.context import Context
+from google.adk.agents.invocation_context import InvocationContext
 from google.adk.agents.readonly_context import ReadonlyContext
+from google.adk.agents.remote_a2a_agent import RemoteA2aAgent
 from google.adk.events import Event
 from google.adk.models import LlmCapabilities
 from google.adk.models.lite_llm import LiteLlm
@@ -586,11 +598,14 @@ def cited_numbers(review: str) -> list[int]:
 
 
 def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
-    """The last step: check the writer's review against the rules, and list its sources.
+    """Check the writer's review against the rules, and list its sources.
 
     `node_input` is the writer's reply, the review as text. Each [n] is looked up in
     state["sources"] (from rank_papers). A number that isn't there is reported in
     unknown_citations. Words are counted without the [n] markers.
+
+    The result is also saved in state["draft"]: the citation checker sends its review and
+    sources from there, and read_verdicts puts it next to the checker's verdicts.
     """
     review = node_input.strip()
     sources = {source["n"]: source for source in ctx.state["sources"]}
@@ -598,7 +613,7 @@ def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
     unknown = [n for n in numbers if n not in sources]
     cited = [sources[n] for n in sorted(n for n in numbers if n in sources)]
     words = len(CITATION.sub("", review).split())
-    return {
+    draft = {
         "review": review,
         "sources": [
             {key: source.get(key) for key in ("n", "id", "title", "year", "url")}
@@ -613,6 +628,84 @@ def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
             "every [n] is a paper we found": not unknown,
         },
     }
+    ctx.state["draft"] = draft
+    return draft
+
+
+# --- The citation checker, a separate program reached over A2A ------------------------
+
+# Where the checker's server is. It runs on its own (checker/server.py), started in
+# another terminal. In Phase 7 it moves to AgentCore, and only this setting changes.
+CHECKER_URL = os.environ.get("CHECKER_URL", "http://localhost:9000").rstrip("/")
+CHECKER_NAME = "citation_checker"
+
+# How long to wait for one check: Claude's turns plus its paper lookups, which may
+# retry a busy Semantic Scholar. The same as RemoteA2aAgent's own default.
+CHECKER_TIMEOUT_SECONDS = 600.0
+
+
+def send_draft_only(
+    ctx: InvocationContext, agent_name: str, to_a2a_part: Callable[[types.Part], Any]
+) -> tuple[list[Any], str | None]:
+    """The checker's context_builder: what RemoteA2aAgent sends it (D32).
+
+    Without this, RemoteA2aAgent ignores the step before it and sends the session's
+    history instead: the plan, every search result and the review. This sends one text
+    part holding only the review and its cited sources, as JSON, the shape the checker's
+    server expects. `to_a2a_part` is ADK's converter from a genai Part to an A2A part.
+    Returns (the message's parts, context id); no context id, so every check starts fresh.
+    """
+    draft = ctx.session.state["draft"]
+    message = {"review": draft["review"], "sources": draft["sources"]}
+    parts = to_a2a_part(types.Part(text=json.dumps(message)))
+    return (parts if isinstance(parts, list) else [parts]), None
+
+
+# The checker, as a step in our Workflow. It has no model of its own: it reads the
+# checker's agent card, sends the draft over A2A and hands the reply to the next step.
+# streaming=False: one finished reply. With streaming on (a2a-sdk 1.x's default), every
+# piece is marked "working" and ADK passes nothing to the next step (D32). Our own HTTP
+# client replaces ADK's, so it carries the timeout.
+citation_checker = RemoteA2aAgent(
+    name=CHECKER_NAME,
+    description="Checks every citation in the review against the cited paper's abstract.",
+    agent_card=f"{CHECKER_URL}/.well-known/agent-card.json",
+    context_builder=send_draft_only,
+    a2a_client_factory=ClientFactory(
+        ClientConfig(httpx_client=httpx.AsyncClient(timeout=CHECKER_TIMEOUT_SECONDS), streaming=False)
+    ),
+)
+
+NOT_CHECKED = (
+    f"The checker sent no reply. Is its server running at {CHECKER_URL}? "
+    "Start it with: uv run --env-file .env python -m checker.server"
+)
+
+
+def read_verdicts(ctx: Context, node_input: str | None) -> dict[str, Any]:
+    """The last step: read the checker's report and put it next to the draft's own checks.
+
+    `node_input` is the checker's reply: its report as JSON text, or None when it couldn't
+    be reached (RemoteA2aAgent then only logs why). Either way the pipeline finishes with
+    the review; a report that's missing or unreadable says why, with is_error true. The
+    report is saved in state["verdicts"] for the reviser (step 3.8).
+    """
+    try:
+        report = json.loads(node_input) if node_input else None
+    except json.JSONDecodeError:
+        report = None
+        reason = "The checker's reply wasn't JSON."
+    else:
+        reason = NOT_CHECKED
+    if not isinstance(report, dict):
+        report = {"verdicts": None, "problems": [], "is_error": True, "reply": reason}
+    ctx.state["verdicts"] = report
+    draft = ctx.state["draft"]
+    checked = report.get("verdicts") is not None and not report.get("problems")
+    return draft | {
+        "checks": draft["checks"] | {"every citation checked by the checker": checked},
+        "checker": report,
+    }
 
 
 # --- The pipeline adk web runs -------------------------------------------------------
@@ -620,7 +713,10 @@ def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
 # `adk web` looks for a variable with exactly this name.
 root_agent = Workflow(
     name="researchpilot",
-    description="Plans a research question, searches each part at the same time, then writes a cited review.",
+    description=(
+        "Plans a research question, searches each part at the same time, writes a cited "
+        "review, then has a separate checker judge every citation."
+    ),
     # One chain of edges. A tuple fans out: the three search agents start together.
     # Without the JoinNode, rank_papers would run three times, once per search agent.
     edges=[
@@ -632,6 +728,8 @@ root_agent = Workflow(
             rank_papers,
             writer,
             check_draft,
+            citation_checker,
+            read_verdicts,
         )
     ],
 )
