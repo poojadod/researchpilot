@@ -5,8 +5,10 @@ with a fake reply and fails the test if a request isn't one it was told to expec
 nothing can reach the real network.
 """
 
+import importlib
 from collections.abc import Iterator
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -74,3 +76,15 @@ def arxiv_three_papers() -> str:
 def arxiv_error() -> str:
     """arXiv's real reply to a malformed id: HTTP 400 with one fake 'Error' entry."""
     return (FIXTURES / "arxiv_error.xml").read_text()
+
+
+@pytest.fixture
+def agent(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """Import agents/researchpilot/agent.py, which builds every agent as it loads.
+
+    Building an agent needs a model name for its role. Tests never call a model, so a
+    made-up name is enough.
+    """
+    for role in ("PLANNER_MODEL", "SEARCH_MODEL"):
+        monkeypatch.setenv(role, "test-model")
+    return importlib.import_module("agents.researchpilot.agent")

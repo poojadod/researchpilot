@@ -69,6 +69,11 @@ def test_retry_delay_doubles_each_time_plus_jitter(first_wait: float, attempt: i
     assert base <= delay <= base + 0.5
 
 
+def test_retry_delay_stops_growing_at_the_longest_wait() -> None:
+    delays = [retry_delay(reply(429), attempt, first_wait=1.0, longest_wait=2.0) for attempt in range(5)]
+    assert [int(delay) for delay in delays] == [1, 2, 2, 2, 2]
+
+
 def test_retry_delay_after_no_reply_uses_the_same_backoff() -> None:
     assert 3.0 <= retry_delay(None, attempt=0, first_wait=3.0) <= 3.5
 
@@ -121,13 +126,31 @@ async def test_at_arxivs_pace_it_stops_at_the_30_second_line(clock: FakeClock) -
     assert [int(s) for s in clock.sleeps] == [3, 6, 12]
 
 
-async def test_at_semantic_scholars_pace_it_stops_after_5_tries(clock: FakeClock) -> None:
+async def test_doubling_from_1_second_it_stops_after_5_tries(clock: FakeClock) -> None:
     # Failing every time, with waits of 1, 2, 4 and 8 s: all 5 tries start within 30 s.
     api = FakeAPI(reply(503))
     with pytest.raises(httpx.HTTPStatusError):
         await send_with_retries(api.send, service="test", first_wait=1.0)
     assert api.tries == MAX_TRIES
     assert [int(s) for s in clock.sleeps] == [1, 2, 4, 8]
+
+
+async def test_at_semantic_scholars_pace_it_tries_12_times_in_30_seconds(clock: FakeClock) -> None:
+    # Semantic Scholar's settings: waits of 1 s, then 2 s each, up to 12 tries.
+    # 11 waits of at most 2.5 s each (with jitter) all fit within the 30 s deadline.
+    api = FakeAPI(reply(429))
+    with pytest.raises(httpx.HTTPStatusError):
+        await send_with_retries(api.send, service="test", first_wait=1.0, longest_wait=2.0, max_tries=12)
+    assert api.tries == 12
+    assert [int(s) for s in clock.sleeps] == [1] + [2] * 10
+
+
+async def test_a_busy_run_of_5_is_ridden_out_at_semantic_scholars_pace(clock: FakeClock) -> None:
+    # The run that emptied a subtopic: 5 busy answers in a row, then the API answers.
+    api = FakeAPI(*[reply(429)] * 5, reply(200))
+    response = await send_with_retries(api.send, service="test", first_wait=1.0, longest_wait=2.0, max_tries=12)
+    assert response.status_code == 200
+    assert api.tries == 6
 
 
 async def test_a_silent_api_gives_up_before_adks_60_seconds(clock: FakeClock) -> None:

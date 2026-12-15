@@ -12,7 +12,7 @@ import pytest
 import respx
 from mcp import Client
 
-from servers import arxiv_server, scholar_server
+from servers import arxiv_server, scholar_client, scholar_server
 from servers.cache import PaperCache
 
 ARXIV = {"host": "export.arxiv.org", "path": "/api/query"}
@@ -88,5 +88,5 @@ async def test_scholar_says_busy_after_its_retries_and_sends_the_key(
 
     assert result.is_error
     assert "Semantic Scholar is busy" in result.content[0].text
-    assert route.call_count == 5  # the first try plus 4 retries
+    assert route.call_count == scholar_client.MAX_TRIES  # the first try plus 11 retries
     assert route.calls.last.request.headers["x-api-key"] == "test-key"

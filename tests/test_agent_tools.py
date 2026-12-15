@@ -16,9 +16,8 @@ RESULT = {
 
 
 @pytest.fixture
-def tools(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
-    """Import the tools module. Importing the package also builds the agent, which needs a model name."""
-    monkeypatch.setenv("PLANNER_MODEL", "test-model")
+def tools(agent: ModuleType) -> ModuleType:
+    """Import the tools module. Importing the package also builds the agents (see the agent fixture)."""
     return importlib.import_module("agents.researchpilot.tools")
 
 

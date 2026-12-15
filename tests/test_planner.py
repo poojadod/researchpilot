@@ -1,0 +1,31 @@
+"""Tests for the planner's output shape, `Plan` in agents/researchpilot/agent.py. Offline.
+
+The `agent` fixture (in conftest.py) imports agent.py with made-up model names.
+"""
+
+from types import ModuleType
+
+import pytest
+from pydantic import ValidationError
+
+
+def subtopic(n: int, queries: int = 2) -> dict:
+    """One subtopic with the given number of queries."""
+    return {"title": f"Subtopic {n}", "queries": [f"query {n} {i}" for i in range(queries)]}
+
+
+def test_a_plan_of_3_subtopics_with_2_queries_each_is_accepted(agent: ModuleType) -> None:
+    plan = agent.Plan.model_validate({"subtopics": [subtopic(1), subtopic(2), subtopic(3)]})
+    assert [len(s.queries) for s in plan.subtopics] == [2, 2, 2]
+
+
+@pytest.mark.parametrize("count", [2, 4])
+def test_a_plan_without_exactly_3_subtopics_is_rejected(agent: ModuleType, count: int) -> None:
+    with pytest.raises(ValidationError):
+        agent.Plan.model_validate({"subtopics": [subtopic(n) for n in range(count)]})
+
+
+@pytest.mark.parametrize("queries", [1, 3])
+def test_a_subtopic_without_exactly_2_queries_is_rejected(agent: ModuleType, queries: int) -> None:
+    with pytest.raises(ValidationError):
+        agent.Plan.model_validate({"subtopics": [subtopic(1), subtopic(2), subtopic(3, queries)]})

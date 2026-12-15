@@ -1,0 +1,254 @@
+"""Tests for the search step in agents/researchpilot/agent.py. Offline.
+
+Covers the search agents' prompt, finding the papers search_scholar returned, the
+ranking (rank), and the Workflow's shape. The `agent` fixture (in conftest.py) imports
+agent.py with made-up model names; no model and no API is called.
+"""
+
+from types import ModuleType, SimpleNamespace
+from typing import Any
+
+from google.adk.events import Event
+from google.genai import types
+
+THIS_YEAR = 2026
+
+PLAN = {
+    "subtopics": [
+        {"title": "Retrieval for code", "queries": ["code retrieval", "rag code generation"]},
+        {"title": "Evaluating RAG", "queries": ["rag benchmark", "rag evaluation"]},
+        {"title": "Long context", "queries": ["long context", "long context rag"]},
+    ]
+}
+
+
+def paper(n: int, citations: int | None, year: int = 2020) -> dict[str, Any]:
+    """A paper with only the fields ranking looks at."""
+    return {"id": f"arXiv:2401.{n:05d}", "title": f"Paper {n}", "citation_count": citations, "year": year}
+
+
+def by_id(*papers: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Papers keyed by id, as found_papers returns them."""
+    return {p["id"]: p for p in papers}
+
+
+def search_event(run: str, author: str, papers: list[dict[str, Any]]) -> Event:
+    """A session event holding one search_scholar result, as ADK stores it."""
+    response = types.FunctionResponse(name="search_scholar", response={"result": papers})
+    return Event(
+        invocation_id=run,
+        author=author,
+        content=types.Content(role="user", parts=[types.Part(function_response=response)]),
+    )
+
+
+# --- The prompt ---------------------------------------------------------------------
+
+
+def test_each_search_agent_gets_the_question_and_its_own_subtopic(agent: ModuleType) -> None:
+    question = types.Content(role="user", parts=[types.Part(text="How is RAG used for code? ")])
+    ctx = SimpleNamespace(state={"plan": PLAN}, user_content=question)
+    prompt = agent.search_prompt(2)(ctx)
+    assert "Question: How is RAG used for code?\n" in prompt
+    assert "Subtopic: Evaluating RAG" in prompt
+    assert 'Queries: "rag benchmark", "rag evaluation"' in prompt
+    assert "Goal: the 8 papers most relevant" in prompt
+    assert "at most 2 more times" in prompt
+    assert "Use max_results 10 for every search." in prompt
+    assert "Retrieval for code" not in prompt
+
+
+# --- Finding the papers search_scholar returned --------------------------------------
+
+
+def test_papers_are_read_from_the_structured_copy(agent: ModuleType) -> None:
+    assert agent.papers_in_result({"result": [paper(1, 5)]}) == [paper(1, 5)]
+
+
+def test_papers_are_read_from_a_full_mcp_result_too(agent: ModuleType) -> None:
+    full = {"content": [], "structuredContent": {"result": [paper(1, 5)]}, "isError": False}
+    assert agent.papers_in_result(full) == [paper(1, 5)]
+
+
+def test_an_error_result_has_no_papers(agent: ModuleType) -> None:
+    error = {"content": [{"type": "text", "text": "Semantic Scholar is busy"}], "isError": True}
+    assert agent.papers_in_result(error) == []
+
+
+def test_only_this_runs_results_for_this_agent_count(agent: ModuleType) -> None:
+    events = [
+        search_event("run-2", "search_1", [paper(1, 5), paper(2, 7)]),
+        search_event("run-1", "search_1", [paper(3, 9)]),  # an earlier question
+        search_event("run-2", "search_2", [paper(4, 9)]),  # a sibling agent
+    ]
+    ctx = SimpleNamespace(invocation_id="run-2", session=SimpleNamespace(events=events))
+    assert set(agent.found_papers(ctx, "search_1")) == {paper(1, 0)["id"], paper(2, 0)["id"]}
+
+
+# --- The guard: both planned queries before the answer --------------------------------
+
+
+def searched(run: str, author: str, query: str) -> Event:
+    """A session event in which the model asked for one search_scholar call."""
+    call = types.FunctionCall(name="search_scholar", args={"query": query})
+    return Event(
+        invocation_id=run,
+        author=author,
+        content=types.Content(role="model", parts=[types.Part(function_call=call)]),
+    )
+
+
+def sent_back(run: str, author: str) -> Event:
+    """A session event holding one of the guard's earlier "Not finished" answers."""
+    response = types.FunctionResponse(
+        name="set_model_response", response={"error": "Not finished: you haven't searched..."}
+    )
+    return Event(
+        invocation_id=run,
+        author=author,
+        content=types.Content(role="user", parts=[types.Part(function_response=response)]),
+    )
+
+
+def guard_says(agent: ModuleType, tool_name: str, events: list[Event]) -> dict[str, str] | None:
+    """Run search agent 2's guard on one tool call, with the given session events."""
+    tool_context = SimpleNamespace(
+        state={"plan": PLAN},
+        agent_name="search_2",
+        invocation_id="run",
+        session=SimpleNamespace(events=events),
+    )
+    return agent.require_planned_searches(2)(SimpleNamespace(name=tool_name), {}, tool_context)
+
+
+def test_the_guard_lets_searches_through(agent: ModuleType) -> None:
+    assert guard_says(agent, "search_scholar", []) is None
+
+
+def test_an_answer_before_both_planned_searches_is_sent_back(agent: ModuleType) -> None:
+    answer = guard_says(agent, "set_model_response", [searched("run", "search_2", "rag benchmark")])
+    assert answer is not None
+    assert answer["error"].startswith("Not finished")
+    assert '"rag evaluation"' in answer["error"]
+    assert '"rag benchmark"' not in answer["error"]
+
+
+def test_an_answer_after_both_planned_searches_is_accepted(agent: ModuleType) -> None:
+    events = [
+        searched("run", "search_2", "rag benchmark"),
+        searched("run", "search_2", "  RAG   Evaluation "),  # case and spaces don't matter
+    ]
+    assert guard_says(agent, "set_model_response", events) is None
+
+
+def test_a_search_with_all_the_planned_words_and_more_counts(agent: ModuleType) -> None:
+    events = [
+        searched("run", "search_2", "rag benchmark"),
+        searched("run", "search_2", "rag evaluation for code"),
+    ]
+    assert guard_says(agent, "set_model_response", events) is None
+
+
+def test_a_search_missing_a_planned_word_doesnt_count(agent: ModuleType) -> None:
+    events = [searched("run", "search_2", "rag benchmark"), searched("run", "search_2", "evaluation")]
+    assert guard_says(agent, "set_model_response", events) is not None
+
+
+def test_searches_by_a_sibling_or_an_earlier_run_dont_count(agent: ModuleType) -> None:
+    events = [
+        searched("run", "search_2", "rag benchmark"),
+        searched("run", "search_1", "rag evaluation"),
+        searched("earlier-run", "search_2", "rag evaluation"),
+    ]
+    assert guard_says(agent, "set_model_response", events) is not None
+
+
+def test_after_2_send_backs_the_answer_is_accepted(agent: ModuleType) -> None:
+    events = [searched("run", "search_2", "rag benchmark"), sent_back("run", "search_2")]
+    assert guard_says(agent, "set_model_response", events) is not None
+    events.append(sent_back("run", "search_2"))
+    assert guard_says(agent, "set_model_response", events) is None
+
+
+# --- Ranking ------------------------------------------------------------------------
+
+
+def test_an_id_the_search_never_returned_is_dropped(agent: ModuleType) -> None:
+    kept, dropped = agent.rank(["arXiv:2401.00001", "arXiv:9999.99999"], by_id(paper(1, 5)), THIS_YEAR)
+    assert [p["id"] for p in kept] == ["arXiv:2401.00001"]
+    assert dropped == ["arXiv:9999.99999"]
+
+
+def test_papers_are_sorted_most_cited_first(agent: ModuleType) -> None:
+    found = by_id(paper(1, 10), paper(2, 300), paper(3, 45))
+    kept, _ = agent.rank(list(found), found, THIS_YEAR)
+    assert [p["citation_count"] for p in kept] == [300, 45, 10]
+
+
+def test_only_the_top_5_are_kept(agent: ModuleType) -> None:
+    found = by_id(*(paper(n, n * 10) for n in range(1, 9)))
+    kept, _ = agent.rank(list(found), found, THIS_YEAR)
+    assert [p["citation_count"] for p in kept] == [80, 70, 60, 50, 40]
+
+
+def test_the_most_cited_recent_paper_is_added_when_the_top_5_are_all_old(agent: ModuleType) -> None:
+    old = [paper(n, 100 + n) for n in range(1, 6)]
+    recent = [paper(6, 3, year=THIS_YEAR), paper(7, 8, year=THIS_YEAR - 1), paper(8, 50, year=THIS_YEAR - 2)]
+    found = by_id(*old, *recent)
+    kept, _ = agent.rank(list(found), found, THIS_YEAR)
+    assert len(kept) == 6
+    # Paper 8 has more citations but is 2 years old, so it isn't recent.
+    assert kept[-1]["id"] == paper(7, 0)["id"]
+
+
+def test_no_paper_is_added_when_the_top_5_already_have_a_recent_one(agent: ModuleType) -> None:
+    found = by_id(*(paper(n, 100 + n) for n in range(1, 5)), paper(5, 200, year=THIS_YEAR), paper(6, 1, year=THIS_YEAR))
+    kept, _ = agent.rank(list(found), found, THIS_YEAR)
+    assert len(kept) == 5
+
+
+def test_a_paper_picked_twice_counts_once_and_missing_citations_count_as_0(agent: ModuleType) -> None:
+    found = by_id(paper(1, None), paper(2, 4))
+    ids = ["arXiv:2401.00001", "arXiv:2401.00002", "arXiv:2401.00001"]
+    kept, _ = agent.rank(ids, found, THIS_YEAR)
+    assert [p["id"] for p in kept] == ["arXiv:2401.00002", "arXiv:2401.00001"]
+
+
+def test_a_paper_kept_for_an_earlier_subtopic_is_skipped(agent: ModuleType) -> None:
+    found = by_id(paper(1, 300), paper(2, 40), paper(3, 10))
+    kept, dropped = agent.rank(list(found), found, THIS_YEAR, already_kept={"arXiv:2401.00001"})
+    assert [p["id"] for p in kept] == ["arXiv:2401.00002", "arXiv:2401.00003"]
+    assert dropped == []  # skipped, not made up
+
+
+def test_rank_papers_keeps_each_paper_once_across_subtopics(agent: ModuleType) -> None:
+    shared, other = paper(1, 300), paper(2, 40)
+    events = [
+        search_event("run", "search_1", [shared]),
+        search_event("run", "search_2", [shared, other]),
+        search_event("run", "search_3", []),
+    ]
+    ctx = SimpleNamespace(
+        state={"plan": PLAN}, invocation_id="run", session=SimpleNamespace(events=events)
+    )
+    picks = {"search_1": {"ids": [shared["id"]]}, "search_2": {"ids": [shared["id"], other["id"]]}}
+    result = agent.rank_papers(ctx, picks)
+    ids = [[p["id"] for p in s["papers"]] for s in result["subtopics"]]
+    assert ids == [[shared["id"]], [other["id"]], []]
+
+
+# --- The model and the Workflow -----------------------------------------------------
+
+
+def test_search_agents_hand_in_their_answer_by_tool(agent: ModuleType) -> None:
+    model = agent.bedrock_model("SEARCH_MODEL", answer_by_tool=True)
+    assert isinstance(model, agent.AnswerByToolLiteLlm)
+    assert model.capabilities.output_schema_and_tools is False
+
+
+def test_the_workflow_runs_planner_then_3_searches_then_ranking(agent: ModuleType) -> None:
+    edges = {(edge.from_node.name, edge.to_node.name) for edge in agent.root_agent.graph.edges}
+    for n in (1, 2, 3):
+        assert ("planner", f"search_{n}") in edges
+        assert (f"search_{n}", "wait_for_searches") in edges
+    assert ("wait_for_searches", "rank_papers") in edges

@@ -11,8 +11,7 @@ import pytest
 import respx
 
 from servers.cache import PaperCache
-from servers.retry import MAX_TRIES
-from servers.scholar_client import ScholarClient, _to_paper, lookup_id
+from servers.scholar_client import MAX_TRIES, ScholarClient, _to_paper, lookup_id
 
 SEARCH = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/search"}
 BATCH = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/batch"}
@@ -181,7 +180,7 @@ async def test_gives_up_after_the_last_retry() -> None:
     async with ScholarClient(api_key="test-key") as client:
         with pytest.raises(httpx.HTTPStatusError):
             await client.search("attention")
-    assert route.call_count == MAX_TRIES  # the first try plus 4 retries
+    assert route.call_count == MAX_TRIES  # the first try plus 11 retries
 
 
 @respx.mock

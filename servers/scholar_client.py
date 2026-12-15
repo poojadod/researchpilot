@@ -26,7 +26,10 @@ log = logging.getLogger(__name__)
 
 API_URL = "https://api.semanticscholar.org/graph/v1"
 
-# Our key allows one request per second, across all endpoints.
+# Our key allows one request per second, across all endpoints. Semantic Scholar still
+# answers 429 ("busy") at times when we are well under that: one search at a time, 1.5,
+# 2 and 2.5 s apart, still got 429 on 3 to 5 of every 8. A slower pace doesn't prevent
+# it, so the retries in servers/retry.py handle it instead.
 MIN_SECONDS_BETWEEN_REQUESTS = 1.0
 
 # The most results one search may ask for (the API allows 100), to keep replies small.
@@ -38,9 +41,14 @@ IDS_PER_REQUEST = 100
 # The paper fields to ask for. Semantic Scholar returns only the fields listed.
 FIELDS = "title,authors,year,venue,abstract,url,citationCount,externalIds"
 
-# When Semantic Scholar is busy or silent, the first retry waits this long, then 2, 4
-# and 8 s (see servers/retry.py).
+# Semantic Scholar's "busy" answers come at random and in short runs (at most 3 in a row
+# in our tests), not as long outages. So we retry quickly and often rather than waiting
+# longer each time: 1 s, then 2 s between tries, up to 12 tries. They all start within
+# START_DEADLINE_SECONDS (servers/retry.py), and each still waits its turn with the rate
+# limiter, so we stay at one request per second.
 FIRST_RETRY_WAIT_SECONDS = 1.0
+LONGEST_RETRY_WAIT_SECONDS = 2.0
+MAX_TRIES = 12
 
 
 def lookup_id(raw: str) -> str:
@@ -165,7 +173,11 @@ class ScholarClient:
             return await self._http.request(method, f"{API_URL}{path}", headers=self._headers, **kwargs)
 
         response = await send_with_retries(
-            one_try, service="Semantic Scholar", first_wait=FIRST_RETRY_WAIT_SECONDS
+            one_try,
+            service="Semantic Scholar",
+            first_wait=FIRST_RETRY_WAIT_SECONDS,
+            longest_wait=LONGEST_RETRY_WAIT_SECONDS,
+            max_tries=MAX_TRIES,
         )
         return response.json()
 
