@@ -114,3 +114,8 @@ def test_punctuation_left_by_a_removed_marker_isnt_a_word(agent: ModuleType) -> 
     """ "helps [1], [2]; it scales [3]." used to count ",", ";" and "." as words."""
     final = finish(agent, "RAG helps [1], [2]; it scales [3].", [verdict(1, "supported")])
     assert final["words"] == 4
+
+
+def test_count_words_skips_markers_and_stray_punctuation(agent: ModuleType) -> None:
+    assert agent.count_words("RAG helps [1], [2]; it scales [3-5].") == 4
+    assert agent.count_words("") == 0

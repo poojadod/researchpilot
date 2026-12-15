@@ -602,6 +602,15 @@ def cited_numbers(review: str) -> list[int]:
     return list(dict.fromkeys(numbers))
 
 
+def count_words(review: str) -> int:
+    """The review's words, without the [n] markers.
+
+    Removing a marker can leave punctuation on its own ("one [1]." becomes "one ."),
+    so only pieces with a letter or a digit count as words.
+    """
+    return sum(any(c.isalnum() for c in piece) for piece in CITATION.sub("", review).split())
+
+
 def draft_checks(review: str, all_sources: list[dict[str, Any]]) -> dict[str, Any]:
     """Check a review against the rules, and list the sources it cites.
 
@@ -614,9 +623,7 @@ def draft_checks(review: str, all_sources: list[dict[str, Any]]) -> dict[str, An
     numbers = cited_numbers(review)
     unknown = [n for n in numbers if n not in sources]
     cited = [sources[n] for n in sorted(n for n in numbers if n in sources)]
-    # Removing a marker can leave punctuation on its own ("one [1]." becomes "one ."),
-    # so only pieces with a letter or a digit count as words.
-    words = sum(any(c.isalnum() for c in piece) for piece in CITATION.sub("", review).split())
+    words = count_words(review)
     return {
         "review": review,
         "sources": [
