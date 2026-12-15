@@ -5,7 +5,8 @@
     START -> planner -> search_1 ┐
                      -> search_2 ├-> wait_for_searches -> rank_papers -> writer -> check_draft
                      -> search_3 ┘                                              -> citation_checker
-                                                                                -> read_verdicts
+                                                                -> read_verdicts -> reviser
+                                                                -> final_review
 
 - planner (an LlmAgent) splits the question into 3 subtopics with 2 queries each and
   saves the plan in session state["plan"].
@@ -21,7 +22,11 @@
 - citation_checker (a RemoteA2aAgent) sends the review and its sources to our checker,
   a separate program reached over A2A (checker/server.py), which judges each claim
   against the cited paper's abstract.
-- read_verdicts (Python) reads the checker's report and saves it for the reviser.
+- read_verdicts (Python) reads the checker's report and writes the reviser's message.
+- reviser (an LlmAgent, no tools) keeps supported claims, narrows partial ones, softens
+  unchecked ones and removes unsupported and not_found ones. It is skipped when there's
+  nothing to fix.
+- final_review (Python) checks the revised review again and puts the report beside it.
 
 Each agent talks to a Bedrock model through LiteLLM; the tools come from our MCP
 servers (see tools.py).
@@ -597,23 +602,22 @@ def cited_numbers(review: str) -> list[int]:
     return list(dict.fromkeys(numbers))
 
 
-def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
-    """Check the writer's review against the rules, and list its sources.
+def draft_checks(review: str, all_sources: list[dict[str, Any]]) -> dict[str, Any]:
+    """Check a review against the rules, and list the sources it cites.
 
-    `node_input` is the writer's reply, the review as text. Each [n] is looked up in
-    state["sources"] (from rank_papers). A number that isn't there is reported in
-    unknown_citations. Words are counted without the [n] markers.
-
-    The result is also saved in state["draft"]: the citation checker sends its review and
-    sources from there, and read_verdicts puts it next to the checker's verdicts.
+    Each [n] is looked up in `all_sources` (rank_papers' numbered papers). A number that
+    isn't there is reported in unknown_citations. Words are counted without the [n]
+    markers. Used on the writer's draft (check_draft) and on the revision (final_review).
     """
-    review = node_input.strip()
-    sources = {source["n"]: source for source in ctx.state["sources"]}
+    review = review.strip()
+    sources = {source["n"]: source for source in all_sources}
     numbers = cited_numbers(review)
     unknown = [n for n in numbers if n not in sources]
     cited = [sources[n] for n in sorted(n for n in numbers if n in sources)]
-    words = len(CITATION.sub("", review).split())
-    draft = {
+    # Removing a marker can leave punctuation on its own ("one [1]." becomes "one ."),
+    # so only pieces with a letter or a digit count as words.
+    words = sum(any(c.isalnum() for c in piece) for piece in CITATION.sub("", review).split())
+    return {
         "review": review,
         "sources": [
             {key: source.get(key) for key in ("n", "id", "title", "year", "url")}
@@ -628,6 +632,15 @@ def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
             "every [n] is a paper we found": not unknown,
         },
     }
+
+
+def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
+    """Check the writer's review (`node_input`, plain text) with draft_checks.
+
+    The result is also saved in state["draft"]: the citation checker sends its review and
+    sources from there, and the reviser and final_review read it.
+    """
+    draft = draft_checks(node_input, ctx.state["sources"])
     ctx.state["draft"] = draft
     return draft
 
@@ -682,13 +695,22 @@ NOT_CHECKED = (
 )
 
 
-def read_verdicts(ctx: Context, node_input: str | None) -> dict[str, Any]:
-    """The last step: read the checker's report and put it next to the draft's own checks.
+def revision_message(review: str, verdicts: list[dict[str, Any]]) -> str:
+    """The reviser's message: the review, then one line per checked claim.
+
+    A line looks like: [5] unsupported: "RAG doubles accuracy": the abstract reports 12%
+    """
+    lines = [f'[{v["n"]}] {v["verdict"]}: "{v["claim"]}": {v["reason"]}' for v in verdicts]
+    return f"Review:\n{review}\n\nChecked claims:\n" + ("\n".join(lines) or "(none)")
+
+
+def read_verdicts(ctx: Context, node_input: str | None) -> str:
+    """Read the checker's report, save it, and write the reviser's message.
 
     `node_input` is the checker's reply: its report as JSON text, or None when it couldn't
-    be reached (RemoteA2aAgent then only logs why). Either way the pipeline finishes with
-    the review; a report that's missing or unreadable says why, with is_error true. The
-    report is saved in state["verdicts"] for the reviser (step 3.8).
+    be reached (RemoteA2aAgent then only logs why). A report that's missing or unreadable
+    is replaced by one that says why, with is_error true, so the pipeline still finishes
+    with the review. The report is saved in state["verdicts"].
     """
     try:
         report = json.loads(node_input) if node_input else None
@@ -700,10 +722,91 @@ def read_verdicts(ctx: Context, node_input: str | None) -> dict[str, Any]:
     if not isinstance(report, dict):
         report = {"verdicts": None, "problems": [], "is_error": True, "reply": reason}
     ctx.state["verdicts"] = report
+    return revision_message(ctx.state["draft"]["review"], report.get("verdicts") or [])
+
+
+# --- The reviser (step 3.8) ------------------------------------------------------------
+
+REVISER_PROMPT = """\
+You revise a short literature review after its citations were checked.
+Question: {question}
+The message has the review, then one line per checked claim: [n], its verdict, the claim,
+and the checker's reason.
+Change only the claims that have a verdict:
+- supported: keep the claim as it is.
+- partial: rewrite the claim so it says only what the reason shows the paper supports.
+- unchecked: soften the claim ("may", "suggests") and keep its [n].
+- unsupported or not_found: remove the claim and its [n]. If the sentence has other
+  citations, keep the part they support. If a paragraph ends up empty, remove it.
+Don't add new claims, papers or citations, and don't renumber the [n].
+Keep everything else as it is, paragraph by paragraph.
+Reply with the revised review only.
+"""
+
+# The same room as the writer: about 800 tokens of review plus gpt-oss's thinking.
+REVISER_REPLY_TOKENS = 4096
+
+# Verdicts that remove a claim, and the ones that change nothing.
+REJECTED = {"unsupported", "not_found"}
+
+
+def reviser_prompt(ctx: ReadonlyContext) -> str:
+    """The reviser's prompt with this run's question filled in."""
+    return REVISER_PROMPT.format(question=the_question(ctx))
+
+
+def skip_when_nothing_to_fix(callback_context: Context, llm_request: LlmRequest) -> LlmResponse | None:
+    """The reviser's before_model_callback: hand back the review unchanged when there's nothing to fix.
+
+    Nothing to fix means the checker gave no verdicts (it failed or couldn't be reached)
+    or every verdict is supported. Returning an LlmResponse skips the model call, so it
+    costs nothing; returning None lets the reviser call its model as usual.
+    """
+    verdicts = callback_context.state["verdicts"].get("verdicts")
+    if verdicts and any(v["verdict"] != "supported" for v in verdicts):
+        return None
+    why = "every claim is supported" if verdicts else "there are no verdicts"
+    log.info("Reviser skipped: %s.", why)
+    review = callback_context.state["draft"]["review"]
+    return LlmResponse(content=types.Content(role="model", parts=[types.Part(text=review)]))
+
+
+reviser = LlmAgent(
+    name="reviser",
+    model=bedrock_model("REVISER_MODEL"),
+    description="Revises the review from the checker's verdicts: keeps, narrows, softens or removes claims.",
+    instruction=reviser_prompt,
+    # Only this step's input (the review and its verdicts), as for the writer.
+    include_contents="none",
+    before_model_callback=skip_when_nothing_to_fix,
+    generate_content_config=types.GenerateContentConfig(max_output_tokens=REVISER_REPLY_TOKENS),
+)
+
+
+def final_review(ctx: Context, node_input: str) -> dict[str, Any]:
+    """The last step: check the revised review again, and put the checker's report beside it.
+
+    `node_input` is the reviser's reply, the revised review. On top of draft_checks:
+    - "every citation checked by the checker": verdicts came back, with no problems.
+    - "no rejected paper still cited": a paper whose claims were all unsupported or
+      not_found must no longer be cited (step 3.9 plants one to test this).
+    The first draft is kept too, to compare.
+    """
     draft = ctx.state["draft"]
+    report = ctx.state["verdicts"]
+    verdicts = report.get("verdicts") or []
+    final = draft_checks(node_input, ctx.state["sources"])
+    by_paper: dict[int, set[str]] = {}
+    for verdict in verdicts:
+        by_paper.setdefault(verdict["n"], set()).add(verdict["verdict"])
+    rejected = {n for n, kinds in by_paper.items() if kinds <= REJECTED}
+    still_cited = sorted(rejected & set(cited_numbers(final["review"])))
     checked = report.get("verdicts") is not None and not report.get("problems")
-    return draft | {
-        "checks": draft["checks"] | {"every citation checked by the checker": checked},
+    return final | {
+        "first_draft": draft["review"],
+        "rejected_but_still_cited": still_cited,
+        "checks": final["checks"]
+        | {"every citation checked by the checker": checked, "no rejected paper still cited": not still_cited},
         "checker": report,
     }
 
@@ -715,7 +818,7 @@ root_agent = Workflow(
     name="researchpilot",
     description=(
         "Plans a research question, searches each part at the same time, writes a cited "
-        "review, then has a separate checker judge every citation."
+        "review, has a separate checker judge every citation, then revises the review."
     ),
     # One chain of edges. A tuple fans out: the three search agents start together.
     # Without the JoinNode, rank_papers would run three times, once per search agent.
@@ -730,6 +833,8 @@ root_agent = Workflow(
             check_draft,
             citation_checker,
             read_verdicts,
+            reviser,
+            final_review,
         )
     ],
 )

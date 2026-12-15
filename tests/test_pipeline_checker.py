@@ -60,48 +60,40 @@ def test_check_draft_saves_its_result_for_the_checker(agent: ModuleType) -> None
     assert result["sources"] == [{"n": 1, "id": "arXiv:1", "title": "T", "year": 2020, "url": "u"}]
 
 
-def read(agent: ModuleType, node_input: Any) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Run read_verdicts on `node_input` after check_draft saved DRAFT; return (result, state)."""
+def read(agent: ModuleType, node_input: Any) -> tuple[str, dict[str, Any]]:
+    """Run read_verdicts on `node_input` after check_draft saved DRAFT; return (message, state)."""
     ctx = SimpleNamespace(state={"draft": DRAFT})
     return agent.read_verdicts(ctx, node_input), ctx.state
 
 
-def test_a_report_is_saved_and_added_to_the_draft(agent: ModuleType) -> None:
-    result, state = read(agent, json.dumps(REPORT))
-    assert state["verdicts"] == REPORT  # where the reviser will read it
-    assert result["review"] == DRAFT["review"]
-    assert result["checker"] == REPORT
-    assert result["checks"]["every citation checked by the checker"] is True
-    assert result["checks"]["every [n] is a paper we found"] is True  # check_draft's checks kept
+def test_a_report_is_saved_and_the_reviser_gets_the_review_and_verdicts(agent: ModuleType) -> None:
+    message, state = read(agent, json.dumps(REPORT))
+    assert state["verdicts"] == REPORT  # where the reviser and final_review read it
+    assert message == (
+        "Review:\nRetrieval helps code models [1].\n\n"
+        'Checked claims:\n[1] supported: "Retrieval helps code models": r'
+    )
 
 
 def test_no_reply_means_not_checked_and_says_how_to_start_the_server(agent: ModuleType) -> None:
-    result, state = read(agent, None)
+    message, state = read(agent, None)
     assert state["verdicts"]["is_error"] is True
+    assert state["verdicts"]["verdicts"] is None
     assert "python -m checker.server" in state["verdicts"]["reply"]
-    assert result["checks"]["every citation checked by the checker"] is False
-    assert result["review"] == DRAFT["review"]  # the review isn't lost
+    assert message.endswith("Checked claims:\n(none)")
 
 
 def test_a_reply_that_isnt_json_is_reported(agent: ModuleType) -> None:
-    result, state = read(agent, "Send one text part holding JSON: ...")
+    _, state = read(agent, "Send one text part holding JSON: ...")
     assert state["verdicts"]["reply"] == "The checker's reply wasn't JSON."
-    assert result["checks"]["every citation checked by the checker"] is False
-
-
-def test_a_report_with_problems_or_an_error_isnt_fully_checked(agent: ModuleType) -> None:
-    with_problems = REPORT | {"problems": ["no verdict for [2]"]}
-    failed = REPORT | {"verdicts": None, "is_error": True, "reply": "API Error"}
-    for report in (with_problems, failed):
-        result, _ = read(agent, json.dumps(report))
-        assert result["checks"]["every citation checked by the checker"] is False
-        assert result["checker"] == report
 
 
 def test_the_checker_runs_after_check_draft(agent: ModuleType) -> None:
     edges = {(edge.from_node.name, edge.to_node.name) for edge in agent.root_agent.graph.edges}
     assert ("check_draft", "citation_checker") in edges
     assert ("citation_checker", "read_verdicts") in edges
+    assert ("read_verdicts", "reviser") in edges
+    assert ("reviser", "final_review") in edges
 
 
 def test_the_message_part_is_plain_text(agent: ModuleType) -> None:

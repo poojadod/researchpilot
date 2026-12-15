@@ -1,0 +1,116 @@
+"""Tests for the reviser step in agents/researchpilot/agent.py. Offline: no model is called.
+
+Covers the reviser's prompt, when it is skipped, and final_review's checks on the revision.
+"""
+
+from types import ModuleType, SimpleNamespace
+from typing import Any
+
+from google.adk.events import Event
+from google.genai import types
+
+
+def source(n: int) -> dict[str, Any]:
+    """One numbered paper, as rank_papers saves it in state["sources"]."""
+    return {"n": n, "id": f"arXiv:2401.{n:05d}", "title": f"Paper {n}", "year": 2024, "url": f"u{n}", "abstract": "a"}
+
+
+def verdict(n: int, kind: str, claim: str = "a claim") -> dict[str, Any]:
+    """One verdict, as the checker returns it."""
+    return {"n": n, "claim": claim, "verdict": kind, "reason": "r"}
+
+
+SOURCES = [source(n) for n in (1, 2, 3)]
+DRAFT_REVIEW = "Claim one [1]. Claim two [2]. Claim three [3]."
+
+
+def state_with(verdicts: list[dict[str, Any]] | None, problems: list[str] | None = None) -> dict[str, Any]:
+    """Session state as it is when the reviser runs."""
+    return {
+        "sources": SOURCES,
+        "draft": {"review": DRAFT_REVIEW},
+        "verdicts": {"verdicts": verdicts, "problems": problems or [], "is_error": verdicts is None, "reply": "r"},
+    }
+
+
+def test_the_prompt_has_the_question_and_every_rule(agent: ModuleType) -> None:
+    question = Event(invocation_id="run", author="user", content=types.Content(role="user", parts=[types.Part(text="How is RAG used for code?")]))
+    ctx = SimpleNamespace(invocation_id="run", session=SimpleNamespace(events=[question]))
+    prompt = agent.reviser_prompt(ctx)
+    assert "Question: How is RAG used for code?" in prompt
+    for rule in ("- supported:", "- partial:", "- unchecked:", "- unsupported or not_found:"):
+        assert rule in prompt
+    assert "don't renumber the [n]" in prompt
+
+
+def test_the_reviser_is_skipped_when_there_are_no_verdicts(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(state=state_with(None))
+    reply = agent.skip_when_nothing_to_fix(ctx, None)
+    assert reply.content.parts[0].text == DRAFT_REVIEW  # unchanged, no model call
+
+
+def test_the_reviser_is_skipped_when_every_claim_is_supported(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(state=state_with([verdict(1, "supported"), verdict(2, "supported")]))
+    assert agent.skip_when_nothing_to_fix(ctx, None).content.parts[0].text == DRAFT_REVIEW
+
+
+def test_the_reviser_runs_when_something_needs_fixing(agent: ModuleType) -> None:
+    for kind in ("partial", "unsupported", "not_found", "unchecked"):
+        ctx = SimpleNamespace(state=state_with([verdict(1, "supported"), verdict(2, kind)]))
+        assert agent.skip_when_nothing_to_fix(ctx, None) is None, kind
+
+
+def finish(agent: ModuleType, revised: str, verdicts: list[dict[str, Any]] | None, **extra: Any) -> dict[str, Any]:
+    """Run final_review on `revised` with these verdicts."""
+    return agent.final_review(SimpleNamespace(state=state_with(verdicts, **extra)), revised)
+
+
+def test_a_rejected_paper_that_was_removed_passes(agent: ModuleType) -> None:
+    verdicts = [verdict(1, "supported"), verdict(2, "unsupported"), verdict(3, "partial")]
+    final = finish(agent, "Claim one [1]. Narrower claim three [3].", verdicts)
+    assert final["review"] == "Claim one [1]. Narrower claim three [3]."
+    assert final["first_draft"] == DRAFT_REVIEW
+    assert [s["n"] for s in final["sources"]] == [1, 3]  # only papers still cited
+    assert final["rejected_but_still_cited"] == []
+    assert final["checks"]["no rejected paper still cited"] is True
+    assert final["checks"]["every citation checked by the checker"] is True
+    assert final["checker"]["verdicts"] == verdicts
+
+
+def test_a_rejected_paper_still_cited_fails(agent: ModuleType) -> None:
+    verdicts = [verdict(1, "supported"), verdict(2, "not_found")]
+    final = finish(agent, DRAFT_REVIEW, verdicts)
+    assert final["rejected_but_still_cited"] == [2]
+    assert final["checks"]["no rejected paper still cited"] is False
+
+
+def test_a_paper_with_one_good_claim_may_stay_cited(agent: ModuleType) -> None:
+    """Only the bad claim goes; a paper that also supports another claim isn't rejected."""
+    verdicts = [verdict(2, "supported", "claim two"), verdict(2, "unsupported", "another claim")]
+    final = finish(agent, DRAFT_REVIEW, verdicts)
+    assert final["checks"]["no rejected paper still cited"] is True
+
+
+def test_without_verdicts_the_review_is_unchanged_and_marked_unchecked(agent: ModuleType) -> None:
+    final = finish(agent, DRAFT_REVIEW, None)
+    assert final["review"] == DRAFT_REVIEW
+    assert final["checks"]["every citation checked by the checker"] is False
+    assert final["checks"]["no rejected paper still cited"] is True  # nothing was rejected
+
+
+def test_problems_in_the_report_mean_not_fully_checked(agent: ModuleType) -> None:
+    final = finish(agent, DRAFT_REVIEW, [verdict(1, "supported")], problems=["no verdict for [2]"])
+    assert final["checks"]["every citation checked by the checker"] is False
+
+
+def test_the_revision_is_checked_like_the_draft(agent: ModuleType) -> None:
+    final = finish(agent, "Claim one [1]. A made-up one [9].", [verdict(1, "supported")])
+    assert final["unknown_citations"] == [9]
+    assert final["checks"]["every [n] is a paper we found"] is False
+    assert final["words"] == 5  # "Claim one. A made-up one.": no [n], no stray "."
+
+
+def test_punctuation_left_by_a_removed_marker_isnt_a_word(agent: ModuleType) -> None:
+    """ "helps [1], [2]; it scales [3]." used to count ",", ";" and "." as words."""
+    final = finish(agent, "RAG helps [1], [2]; it scales [3].", [verdict(1, "supported")])
+    assert final["words"] == 4
