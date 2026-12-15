@@ -2,7 +2,8 @@
 
 It trusts nothing the writer says. It gets the review and its numbered sources, looks
 every cited paper up itself through our Semantic Scholar and arXiv MCP servers, and
-judges each claim only from that paper's title and abstract.
+judges each claim only from that paper's title and abstract. It hands back one verdict
+per claim and paper: supported, partial, unsupported, not_found or unchecked.
 
 It runs on the Claude Agent SDK. `query()` starts the Claude Code program that comes
 inside the SDK as a child process. That program starts our two MCP servers (as ADK
@@ -20,9 +21,10 @@ Locked down on purpose:
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from claude_agent_sdk import ClaudeAgentOptions, ProcessError, ResultMessage, query
+from pydantic import BaseModel, Field, ValidationError
 
 # The project folder: this file is checker/agent.py, one level below it. The Claude
 # Code program runs from here, so `python -m servers.…` finds our servers.
@@ -33,7 +35,8 @@ AWS_PROFILE = "default"
 AWS_REGION = "us-east-1"
 
 # Hard caps for one check. A turn is one Claude reply: about 1 lookup, a second lookup
-# if Semantic Scholar has no abstract for an arXiv paper, then the verdicts.
+# if Semantic Scholar has no abstract for an arXiv paper, then the verdicts (and a retry
+# if Claude Code finds they don't fit the Verdicts shape).
 MAX_TURNS = 6
 MAX_BUDGET_USD = 0.05
 
@@ -47,19 +50,55 @@ MAX_MODEL_RETRIES = 3
 LOOKUP_TOOLS = ["mcp__scholar__get_scholar_papers", "mcp__arxiv__get_arxiv_papers"]
 # The checker judges the papers it is given; it doesn't go looking for new ones.
 SEARCH_TOOLS = ["mcp__scholar__search_scholar", "mcp__arxiv__search_arxiv"]
+# output_format adds this tool: Claude hands in its verdicts by calling it. Allowed by
+# name, so the final answer is never stopped by a permission check.
+ANSWER_TOOL = "StructuredOutput"
 
 CHECKER_PROMPT = """\
 You check the citations in a short literature review.
 The message has the review and its numbered sources: [n], the paper's id and its title.
 1. Call get_scholar_papers once, with the ids of all the sources.
 2. If a paper comes back without an abstract and its id starts with arXiv:, look it up
-   with get_arxiv_papers. An id listed in not_found doesn't exist.
-3. For each sentence that cites [n], compare its claim with paper n's title and abstract.
-   Judge only from the title and abstract, never from what you remember about the paper.
-4. If a lookup fails, say which claims you could not check. Don't guess.
-Reply with one line per cited claim: the claim, its [n], and whether the abstract
-supports it.
+   with get_arxiv_papers.
+3. Give one verdict for each paper each sentence cites. Copy the claim from the review.
+   If a sentence cites several papers for different parts, judge each paper only on its part.
+4. Judge only from the paper's title and abstract, never from what you remember about it.
+
+Verdicts:
+- supported: the title or abstract says it, or something that directly implies it.
+  Different wording is fine; the numbers, the direction (better or worse) and the scope
+  must match.
+- partial: the abstract backs part of the claim, but the claim goes further: broader
+  ("for code" when the paper tested only Python), stronger ("proves" when it "suggests"),
+  or with a detail or number the abstract doesn't have.
+- unsupported: the abstract doesn't say it, or says something different or opposite.
+  Being on the same topic isn't enough.
+- not_found: the lookup listed the paper's id in not_found: it isn't a real paper.
+- unchecked: the paper exists but has no abstract in either source, or the lookup failed,
+  so the claim can't be judged. Don't guess.
+Between two verdicts, pick the weaker one.
+Give each verdict a one-line reason that points at what the abstract says or leaves out.
 """
+
+
+class Verdict(BaseModel):
+    """The checker's judgment of one claim against one cited paper."""
+
+    n: int = Field(description="The paper's number in the sources, as cited: [n]")
+    claim: str = Field(description="The claim, copied from the review")
+    verdict: Literal["supported", "partial", "unsupported", "not_found", "unchecked"]
+    reason: str = Field(description="One line: what the abstract says or leaves out")
+
+
+class Verdicts(BaseModel):
+    """Everything the checker hands back: one verdict per paper per citing sentence."""
+
+    verdicts: list[Verdict]
+
+
+# What Claude Code is told to reply with. It checks the reply against this JSON schema
+# and asks Claude again if it doesn't fit; the reply arrives in ResultMessage.structured_output.
+OUTPUT_FORMAT = {"type": "json_schema", "schema": Verdicts.model_json_schema()}
 
 
 def checker_model() -> str:
@@ -100,8 +139,8 @@ def mcp_servers() -> dict[str, dict[str, Any]]:
 def checker_options() -> ClaudeAgentOptions:
     """The checker's settings for the Claude Agent SDK.
 
-    - tools=[] turns off every built-in tool; allowed_tools lets the two lookups run
-      without asking, and disallowed_tools blocks the two searches.
+    - tools=[] turns off every built-in tool; allowed_tools lets the two lookups and
+      the answer tool run without asking, and disallowed_tools blocks the two searches.
     - setting_sources=[] loads no settings files. By default the SDK loads all of them,
       including your own ~/.claude/settings.json with its hooks, and CLAUDE.md files.
     - env sends Claude Code to Bedrock with our AWS profile. ANTHROPIC_DEFAULT_HAIKU_MODEL
@@ -109,6 +148,7 @@ def checker_options() -> ClaudeAgentOptions:
       CLAUDE_CODE_MAX_RETRIES caps its retries of a failed model call, and
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC turns off telemetry and update checks.
     - system_prompt as a plain string replaces Claude Code's coding prompt entirely.
+    - output_format makes the reply a Verdicts object instead of free text.
     """
     model = checker_model()
     return ClaudeAgentOptions(
@@ -116,11 +156,12 @@ def checker_options() -> ClaudeAgentOptions:
         system_prompt=CHECKER_PROMPT,
         tools=[],
         mcp_servers=mcp_servers(),
-        allowed_tools=LOOKUP_TOOLS,
+        allowed_tools=[*LOOKUP_TOOLS, ANSWER_TOOL],
         disallowed_tools=SEARCH_TOOLS,
         setting_sources=[],
         max_turns=MAX_TURNS,
         max_budget_usd=MAX_BUDGET_USD,
+        output_format=OUTPUT_FORMAT,
         cwd=PROJECT_ROOT,
         env={
             "CLAUDE_CODE_USE_BEDROCK": "1",
@@ -169,17 +210,43 @@ async def ask_claude(prompt: str, options: ClaudeAgentOptions) -> ResultMessage:
     return result
 
 
-async def check_citations(review: str, sources: list[dict[str, Any]]) -> dict[str, Any]:
-    """Check every cited claim in `review` against its source's abstract.
+def verdict_problems(verdicts: Verdicts, sources: list[dict[str, Any]]) -> list[str]:
+    """What's wrong with a set of verdicts, as short lines; an empty list means nothing.
 
-    Returns Claude's reply (plain text for now; step 3.4 turns it into verdicts), whether
-    the run failed and why (for example "error_max_turns"), its turns and its cost.
+    Every source we sent was cited in the review, so each needs at least one verdict,
+    and a verdict may only name a paper we sent.
+    """
+    sent = {source["n"] for source in sources}
+    judged = {verdict.n for verdict in verdicts.verdicts}
+    return [f"no verdict for [{n}]" for n in sorted(sent - judged)] + [
+        f"a verdict for [{n}], a paper we didn't send" for n in sorted(judged - sent)
+    ]
+
+
+async def check_citations(review: str, sources: list[dict[str, Any]]) -> dict[str, Any]:
+    """Check every cited claim in `review` against its source's title and abstract.
+
+    Returns the verdicts as plain dicts (None if the run failed or they don't fit the
+    Verdicts shape), any problems with them, and the run's details: whether it failed
+    (read is_error: a failed model call still has stop "success"), why it stopped,
+    Claude's text reply (the error message when it failed), turns and cost.
     """
     result = await ask_claude(checker_message(review, sources), checker_options())
+    verdicts, problems = None, []
+    if not result.is_error:
+        try:
+            checked = Verdicts.model_validate(result.structured_output)
+        except ValidationError as error:
+            problems = [f"the verdicts don't fit the Verdicts shape: {error.error_count()} errors"]
+        else:
+            verdicts = [verdict.model_dump() for verdict in checked.verdicts]
+            problems = verdict_problems(checked, sources)
     return {
-        "reply": result.result,
+        "verdicts": verdicts,
+        "problems": problems,
         "is_error": result.is_error,
         "stop": result.subtype,
+        "reply": result.result,
         "turns": result.num_turns,
         "cost_usd": result.total_cost_usd,
     }

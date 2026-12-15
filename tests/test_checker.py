@@ -28,8 +28,17 @@ def checker_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("S2_API_KEY", raising=False)
 
 
+# A good reply to SOURCES: one verdict for each of the two papers.
+VERDICTS = {
+    "verdicts": [
+        {"n": 1, "claim": "Retrieval helps code models", "verdict": "supported", "reason": "The abstract says so."},
+        {"n": 2, "claim": "for every language", "verdict": "partial", "reason": "It tested only Python."},
+    ]
+}
+
+
 def fake_result(**changes: Any) -> ResultMessage:
-    """A finished check as the SDK would report it; `changes` overrides any field."""
+    """A finished check as the SDK would report it, with VERDICTS; `changes` overrides any field."""
     fields = {
         "subtype": "success",
         "duration_ms": 1200,
@@ -38,7 +47,8 @@ def fake_result(**changes: Any) -> ResultMessage:
         "num_turns": 2,
         "session_id": "s1",
         "total_cost_usd": 0.0021,
-        "result": "Retrieval helps code models [1]: supported.",
+        "result": "Done.",
+        "structured_output": VERDICTS,
     }
     return ResultMessage(**(fields | changes))
 
@@ -61,11 +71,12 @@ def test_options_lock_the_checker_down() -> None:
     options = checker.checker_options()
     assert options.model == MODEL
     assert options.tools == []  # no built-in tools at all
-    assert options.allowed_tools == checker.LOOKUP_TOOLS
+    assert options.allowed_tools == [*checker.LOOKUP_TOOLS, "StructuredOutput"]
     assert options.disallowed_tools == checker.SEARCH_TOOLS
     assert options.setting_sources == []  # none of your own settings, hooks or CLAUDE.md
     assert options.system_prompt == checker.CHECKER_PROMPT
     assert (options.max_turns, options.max_budget_usd) == (6, 0.05)
+    assert options.output_format == checker.OUTPUT_FORMAT
     assert options.cwd == checker.PROJECT_ROOT
 
 
@@ -113,24 +124,64 @@ def test_the_message_has_the_review_and_one_line_per_source() -> None:
     )
 
 
-async def test_check_citations_returns_the_reply_cost_and_turns(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_reply_shape_is_the_verdicts_schema() -> None:
+    schema = checker.OUTPUT_FORMAT["schema"]
+    assert checker.OUTPUT_FORMAT["type"] == "json_schema"
+    assert schema["required"] == ["verdicts"]
+    assert schema["$defs"]["Verdict"]["properties"]["verdict"]["enum"] == [
+        "supported", "partial", "unsupported", "not_found", "unchecked",
+    ]
+
+
+def test_the_prompt_defines_every_verdict() -> None:
+    for verdict in ("supported", "partial", "unsupported", "not_found", "unchecked"):
+        assert f"- {verdict}:" in checker.CHECKER_PROMPT
+    assert "pick the weaker one" in checker.CHECKER_PROMPT
+
+
+def use_fake_claude(monkeypatch: pytest.MonkeyPatch, result: ResultMessage) -> dict[str, Any]:
+    """Replace ask_claude with a fake returning `result`; returns what it was sent."""
     sent: dict[str, Any] = {}
 
     async def fake_ask(prompt: str, options: ClaudeAgentOptions) -> ResultMessage:
         sent["prompt"], sent["options"] = prompt, options
-        return fake_result()
+        return result
 
     monkeypatch.setattr(checker, "ask_claude", fake_ask)
-    outcome = await checker.check_citations("Retrieval helps code models [1].", SOURCES)
+    return sent
+
+
+async def test_check_citations_returns_the_verdicts(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent = use_fake_claude(monkeypatch, fake_result())
+    outcome = await checker.check_citations("Retrieval helps code models [1], for every language [2].", SOURCES)
     assert outcome == {
-        "reply": "Retrieval helps code models [1]: supported.",
+        "verdicts": VERDICTS["verdicts"],
+        "problems": [],
         "is_error": False,
         "stop": "success",
+        "reply": "Done.",
         "turns": 2,
         "cost_usd": 0.0021,
     }
-    assert sent["prompt"].startswith("Review:\nRetrieval helps code models [1].")
+    assert sent["prompt"].startswith("Review:\nRetrieval helps code models [1]")
     assert sent["options"].model == MODEL
+
+
+async def test_a_paper_without_a_verdict_and_an_unknown_one_are_problems(monkeypatch: pytest.MonkeyPatch) -> None:
+    wrong = {"verdicts": [{"n": 1, "claim": "c", "verdict": "supported", "reason": "r"},
+                          {"n": 7, "claim": "c", "verdict": "unsupported", "reason": "r"}]}
+    use_fake_claude(monkeypatch, fake_result(structured_output=wrong))
+    outcome = await checker.check_citations("Claim [1], claim [2].", SOURCES)
+    assert outcome["problems"] == ["no verdict for [2]", "a verdict for [7], a paper we didn't send"]
+    assert len(outcome["verdicts"]) == 2  # still handed back, with the problems
+
+
+@pytest.mark.parametrize("bad", [None, {"verdicts": [{"n": 1, "verdict": "true"}]}, "plain text"])
+async def test_verdicts_that_dont_fit_the_shape_are_a_problem(monkeypatch: pytest.MonkeyPatch, bad: Any) -> None:
+    use_fake_claude(monkeypatch, fake_result(structured_output=bad))
+    outcome = await checker.check_citations("Claim [1].", SOURCES)
+    assert outcome["verdicts"] is None
+    assert outcome["problems"][0].startswith("the verdicts don't fit the Verdicts shape")
 
 
 def fake_query(*messages: Any, then_exit_code: int | None = None):
@@ -152,7 +203,7 @@ def fake_query(*messages: Any, then_exit_code: int | None = None):
 async def test_ask_claude_returns_the_final_result(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(checker, "query", fake_query(fake_result()))
     result = await checker.ask_claude("prompt", checker.checker_options())
-    assert result.result == "Retrieval helps code models [1]: supported."
+    assert result.structured_output == VERDICTS
 
 
 async def test_a_failed_model_call_returns_its_error_result(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -176,9 +227,10 @@ async def test_no_result_at_all_is_an_error(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 async def test_a_run_stopped_by_a_cap_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def fake_ask(prompt: str, options: ClaudeAgentOptions) -> ResultMessage:
-        return fake_result(subtype="error_max_turns", is_error=True, num_turns=6, result=None)
-
-    monkeypatch.setattr(checker, "ask_claude", fake_ask)
+    use_fake_claude(
+        monkeypatch,
+        fake_result(subtype="error_max_turns", is_error=True, num_turns=6, result=None, structured_output=None),
+    )
     outcome = await checker.check_citations("Claim [1].", SOURCES)
     assert (outcome["is_error"], outcome["stop"], outcome["reply"]) == (True, "error_max_turns", None)
+    assert (outcome["verdicts"], outcome["problems"]) == (None, [])  # the error says what happened
