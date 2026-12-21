@@ -88,3 +88,10 @@ def agent(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     for role in ("PLANNER_MODEL", "SEARCH_MODEL", "WRITER_MODEL", "REVISER_MODEL"):
         monkeypatch.setenv(role, "test-model")
     return importlib.import_module("agents.researchpilot.agent")
+
+
+@pytest.fixture
+def baseline(agent: ModuleType, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """Import agents/baseline/agent.py, the single-agent baseline, after the pipeline it reuses."""
+    monkeypatch.setenv("BASELINE_MODEL", "test-model")
+    return importlib.import_module("agents.baseline.agent")
