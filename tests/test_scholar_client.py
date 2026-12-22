@@ -140,6 +140,34 @@ async def test_get_papers_pairs_each_answer_with_its_id() -> None:
 
 
 @respx.mock
+async def test_resolve_maps_each_id_as_given_to_its_paper() -> None:
+    """Two forms of one paper's id map to the same Paper, so the benchmark can match them."""
+    respx.post(**BATCH).mock(return_value=httpx.Response(200, json=[ATTENTION, ATTENTION, None]))
+    async with ScholarClient(api_key="test-key") as client:
+        answers = await client.resolve(["1706.03762v7", "CorpusId:13756489", "nonsense-id"])
+    assert answers["1706.03762v7"].id == answers["CorpusId:13756489"].id == "arXiv:1706.03762"
+    assert answers["nonsense-id"] is None
+
+
+@respx.mock
+async def test_a_batch_of_only_unknown_ids_is_not_found_not_an_error() -> None:
+    """Semantic Scholar answers 400 "No valid paper ids given" when no id in a batch is known."""
+    respx.post(**BATCH).mock(return_value=httpx.Response(400, json={"error": "No valid paper ids given"}))
+    async with ScholarClient(api_key="test-key") as client:
+        lookup = await client.get_papers(["arXiv:9999.99999", "arXiv:2210.03629"])
+    assert lookup.papers == []
+    assert lookup.not_found == ["arXiv:9999.99999", "arXiv:2210.03629"]
+
+
+@respx.mock
+async def test_any_other_400_is_still_an_error() -> None:
+    respx.post(**BATCH).mock(return_value=httpx.Response(400, json={"error": "Unrecognized field"}))
+    async with ScholarClient(api_key="test-key") as client:
+        with pytest.raises(httpx.HTTPStatusError):
+            await client.get_papers(["arXiv:1706.03762"])
+
+
+@respx.mock
 async def test_get_papers_fetches_only_ids_the_cache_doesnt_know(cache: PaperCache) -> None:
     route = respx.post(**BATCH).mock(
         side_effect=[

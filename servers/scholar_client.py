@@ -71,6 +71,15 @@ def lookup_id(raw: str) -> str:
     return s
 
 
+def no_valid_ids(response: httpx.Response) -> bool:
+    """True for Semantic Scholar's 400 answer to a batch in which no id is known.
+
+    A batch with at least one known id gets a normal answer, with null for each unknown
+    id; a batch with none gets this error instead.
+    """
+    return response.status_code == 400 and "No valid paper ids" in response.text
+
+
 def _paper_id(external_ids: dict[str, Any]) -> str | None:
     """Give a Semantic Scholar paper our id: arXiv first, then DOI, then CorpusId.
 
@@ -207,12 +216,14 @@ class ScholarClient:
             self._cache.put_search("semantic_scholar", query, max_results, papers)
         return papers
 
-    async def get_papers(self, ids: list[str]) -> PaperLookup:
-        """Look papers up by id, many per request, and report the ids that found nothing.
+    async def resolve(self, ids: list[str]) -> dict[str, Paper | None]:
+        """Look papers up by id, many per request: {each id as given: its Paper, or None}.
 
-        Ids may be arXiv ids, DOIs or CorpusIds, in any common form. Two ids for the same
-        paper (say its arXiv id and its CorpusId) return it once. Unlike arXiv, Semantic
-        Scholar answers null for an unknown or junk id instead of failing the whole batch.
+        Ids may be arXiv ids, DOIs or CorpusIds, in any common form. Each Paper carries our
+        own id (arXiv first, then DOI, then CorpusId), so two ids for the same paper come
+        back with the same Paper.id: that's how the benchmark matches a DOI citation to an
+        arXiv must-cite. Unlike arXiv, Semantic Scholar answers null for an unknown or junk
+        id instead of failing the whole batch.
         """
         # Keep each distinct id once, in the order given, and drop blank ones.
         wanted = list(dict.fromkeys(raw.strip() for raw in ids if raw.strip()))
@@ -234,12 +245,19 @@ class ScholarClient:
 
         for start in range(0, len(to_fetch), IDS_PER_REQUEST):
             batch = to_fetch[start : start + IDS_PER_REQUEST]
-            results = await self._request(
-                "POST",
-                "/paper/batch",
-                params={"fields": FIELDS},
-                json={"ids": [lookup_id(raw) for raw in batch]},
-            )
+            try:
+                results = await self._request(
+                    "POST",
+                    "/paper/batch",
+                    params={"fields": FIELDS},
+                    json={"ids": [lookup_id(raw) for raw in batch]},
+                )
+            except httpx.HTTPStatusError as error:
+                if not no_valid_ids(error.response):
+                    raise
+                # When none of a batch's ids is known, Semantic Scholar answers 400 "No valid
+                # paper ids given" instead of a list of nulls: every id in it is not found.
+                results = [None] * len(batch)
             # The reply is a list in the same order as the ids sent, with null where
             # nothing matched, so each answer is paired with the id that asked for it.
             for raw, item in zip(batch, results, strict=True):
@@ -247,11 +265,18 @@ class ScholarClient:
                 if self._cache:
                     self._cache.put_lookup("semantic_scholar", lookup_id(raw), answers[raw])
 
+        return {raw: answers[raw] for raw in wanted}
+
+    async def get_papers(self, ids: list[str]) -> PaperLookup:
+        """Look papers up by id and report the ids that found nothing (see resolve).
+
+        Two ids for the same paper (say its arXiv id and its CorpusId) return it once.
+        """
+        answers = await self.resolve(ids)
         # Build the result in the order the ids were given.
         papers: dict[str, Paper] = {}
         not_found: list[str] = []
-        for raw in wanted:
-            paper = answers[raw]
+        for raw, paper in answers.items():
             if paper is None:
                 not_found.append(raw)
             else:
