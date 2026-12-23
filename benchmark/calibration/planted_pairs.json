@@ -1,0 +1,222 @@
+[
+  {
+    "pair": "x01",
+    "source_pair": "p02",
+    "change": "number",
+    "claim": "Simply-Scalable Speculative Decoding (SSSD) is a training-free method based on n-gram matching and hardware-aware speculation that reduces latency by up to 4.9× relative to standard autoregressive decoding.",
+    "sentence_text": "Simply-Scalable Speculative Decoding (SSSD) is a training-free method based on n-gram matching and hardware-aware speculation that reduces latency by up to 4.9× relative to standard autoregressive decoding.",
+    "id": "arXiv:2411.05894",
+    "title": "SSSD: Simply-Scalable Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x02",
+    "source_pair": "p04",
+    "change": "setting",
+    "claim": "Speculative sampling uses a modified rejection-sampling scheme and achieves a 2–2.5× decoding speedup on a 7-billion-parameter model while preserving the target distribution.",
+    "sentence_text": "Speculative sampling uses a modified rejection-sampling scheme and achieves a 2–2.5× decoding speedup on a 7-billion-parameter model while preserving the target distribution.",
+    "id": "arXiv:2302.01318",
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "also_cites": []
+  },
+  {
+    "pair": "x03",
+    "source_pair": "p05",
+    "change": "direction",
+    "claim": "TPP-SD uses a larger draft transformer to propose candidate events that a smaller target model then verifies in parallel, achieving 2–6× acceleration.",
+    "sentence_text": "TPP-SD uses a larger draft transformer to propose candidate events that a smaller target model then verifies in parallel, achieving 2–6× acceleration.",
+    "id": "arXiv:2507.09252",
+    "title": "TPP-SD: Accelerating Transformer Point Process Sampling with Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x04",
+    "source_pair": "p07",
+    "change": "direction",
+    "claim": "A secure, institution-deployed radiology RAG system significantly outperforms GPT-4-Consensus on citation relevance while remaining on-premise.",
+    "sentence_text": "A secure, institution-deployed radiology RAG system significantly outperforms GPT-4-Consensus on citation relevance while remaining on-premise.",
+    "id": "DOI:10.3390/inventions10040055",
+    "title": "Custom-Tailored Radiology Research via Retrieval-Augmented Generation: A Secure Institutionally Deployed Large Language Model System",
+    "also_cites": []
+  },
+  {
+    "pair": "x05",
+    "source_pair": "p11",
+    "change": "number",
+    "claim": "LayerSkip combines early-exit training with self-speculative decoding, achieving up to 3.16× speed-up on summarization while using less memory than other speculative decoders.",
+    "sentence_text": "LayerSkip combines early-exit training with self-speculative decoding, achieving up to 3.16× speed-up on summarization while using less memory than other speculative decoders.",
+    "id": "arXiv:2404.16710",
+    "title": "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x06",
+    "source_pair": "p12",
+    "change": "setting",
+    "claim": "Parallel Token Prediction (PTP) predicts multiple tokens in a single model call and achieves a 2.4× speedup on a code-generation-only benchmark.",
+    "sentence_text": "Parallel Token Prediction (PTP) predicts multiple tokens in a single model call and achieves a 2.4× speedup on a code-generation-only benchmark.",
+    "id": "arXiv:2512.21323",
+    "title": "Parallel Token Prediction for Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "x07",
+    "source_pair": "p15",
+    "change": "metric",
+    "claim": "A low-memory local RAG system with Llama-3.2-1B-Instruct and pgvector HNSW indexing over the Sahih al-Bukhari corpus reports a 117% improvement in answer relevance and a 50% boost in faithfulness.",
+    "sentence_text": "A low-memory local RAG system with Llama-3.2-1B-Instruct and pgvector HNSW indexing over the Sahih al-Bukhari corpus reports a 117% improvement in answer relevance and a 50% boost in faithfulness.",
+    "id": "DOI:10.47065/josh.v7i4.10467",
+    "title": "Optimasi Model Retrieval-Augmented Generation Menggunakan Algoritma Indeks HNSW Lokal pada Small Language Model untuk Mitigasi Halusinasi Hadis Bukhari",
+    "also_cites": []
+  },
+  {
+    "pair": "x08",
+    "source_pair": "p16",
+    "change": "number",
+    "claim": "Hierarchical citation graphs with five layers let agents traverse scholarly lineage and produce structured multi-level survey summaries.",
+    "sentence_text": "Hierarchical citation graphs with five layers let agents traverse scholarly lineage and produce structured multi-level survey summaries.",
+    "id": "arXiv:2510.07733",
+    "title": "SurveyG: A Multi-Agent LLM Framework with Hierarchical Citation Graph for Automated Survey Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "x09",
+    "source_pair": "p17",
+    "change": "setting",
+    "claim": "STree applies tree-based speculative verification to pure Transformer models and outperforms EAGLE on three benchmarks.",
+    "sentence_text": "STree applies tree-based speculative verification to pure Transformer models and outperforms EAGLE on three benchmarks.",
+    "id": "arXiv:2505.14969",
+    "title": "STree: Speculative Tree Decoding for Hybrid State-Space Models",
+    "also_cites": []
+  },
+  {
+    "pair": "x10",
+    "source_pair": "p19",
+    "change": "number",
+    "claim": "Across 20 datasets in 26 languages, the method raises average citation accuracy by 18.3% and answer accuracy by 3.0% without manually labelled data.",
+    "sentence_text": "Across 20 datasets in 26 languages, the method raises average citation accuracy by 18.3% and answer accuracy by 3.0% without manually labelled data.",
+    "id": "arXiv:2501.11929",
+    "title": "ALoFTRAG: Automatic Local Fine Tuning for Retrieval Augmented Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "x11",
+    "source_pair": "p20",
+    "change": "method",
+    "claim": "ParallelVLM fine-tunes its draft model on video data and achieves 2.42–3.36× speedups on large video-language models.",
+    "sentence_text": "ParallelVLM fine-tunes its draft model on video data and achieves 2.42–3.36× speedups on large video-language models.",
+    "id": "arXiv:2603.19610",
+    "title": "ParallelVLM: Lossless Video-LLM Acceleration with Visual Alignment Aware Parallel Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x12",
+    "source_pair": "p21",
+    "change": "strength",
+    "claim": "Speculative sampling shows that scoring short draft continuations in parallel costs ten times less than sampling a single token from the large target model.",
+    "sentence_text": "Speculative sampling shows that scoring short draft continuations in parallel costs ten times less than sampling a single token from the large target model.",
+    "id": "arXiv:2302.01318",
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "also_cites": []
+  },
+  {
+    "pair": "x13",
+    "source_pair": "p22",
+    "change": "direction",
+    "claim": "In multi-draft speculative decoding, sampling drafts with replacement attains higher optimal acceptance rates than sampling without replacement.",
+    "sentence_text": "In multi-draft speculative decoding, sampling drafts with replacement attains higher optimal acceptance rates than sampling without replacement.",
+    "id": "arXiv:2502.18779",
+    "title": "Towards Optimal Multi-draft Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x14",
+    "source_pair": "p23",
+    "change": "strength",
+    "claim": "Mamba-based drafters surpass all state-of-the-art self-speculation approaches while using less memory.",
+    "sentence_text": "Mamba-based drafters surpass all state-of-the-art self-speculation approaches while using less memory.",
+    "id": "arXiv:2506.01206",
+    "title": "Mamba Drafters for Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x15",
+    "source_pair": "p25",
+    "change": "metric",
+    "claim": "The study shows that up to 57% of citations in RAG systems fail the citation-correctness test, i.e. the cited documents don't support the statements.",
+    "sentence_text": "The study shows that up to 57% of citations in RAG systems fail the citation-correctness test, i.e. the cited documents don't support the statements.",
+    "id": "DOI:10.1145/3731120.3744592",
+    "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+    "also_cites": []
+  },
+  {
+    "pair": "x16",
+    "source_pair": "p34",
+    "change": "number",
+    "claim": "Dynamic speculation lookahead (DISCO) selects the lookahead per iteration and improves speed by an average of 40% over the best static lookahead.",
+    "sentence_text": "Dynamic speculation lookahead (DISCO) selects the lookahead per iteration and improves speed by an average of 40% over the best static lookahead.",
+    "id": "arXiv:2405.04304",
+    "title": "Dynamic Speculation Lookahead Accelerates Speculative Decoding of Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "x17",
+    "source_pair": "p36",
+    "change": "direction",
+    "claim": "AdaEDL's entropy-based early stopping outperforms static draft lengths by 10–57% but loses its advantage under high-temperature sampling.",
+    "sentence_text": "AdaEDL's entropy-based early stopping outperforms static draft lengths by 10–57% but loses its advantage under high-temperature sampling.",
+    "id": "arXiv:2410.18351",
+    "title": "AdaEDL: Early Draft Stopping for Speculative Decoding of Large Language Models via an Entropy-based Lower Bound on Token Acceptance Probability",
+    "also_cites": []
+  },
+  {
+    "pair": "x18",
+    "source_pair": "p38",
+    "change": "setting",
+    "claim": "ReDrafter uses an RNN draft model with dynamic tree attention to achieve 2.8× faster Vicuna inference on Apple Silicon chips and 2.3× on Nvidia H100 GPUs.",
+    "sentence_text": "ReDrafter uses an RNN draft model with dynamic tree attention to achieve 2.8× faster Vicuna inference on Apple Silicon chips and 2.3× on Nvidia H100 GPUs.",
+    "id": "arXiv:2403.09919",
+    "title": "Recurrent Drafter for Fast Speculative Decoding in Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "x19",
+    "source_pair": "p39",
+    "change": "setting",
+    "claim": "SVIP adapts draft length to the draft model's entropy, achieving up to 17% speedup on MT-Bench at 32K context.",
+    "sentence_text": "SVIP adapts draft length to the draft model's entropy, achieving up to 17% speedup on MT-Bench at 32K context.",
+    "id": "arXiv:2411.18462",
+    "title": "Draft Model Knows When to Stop: Self-Verification Speculative Decoding for Long-Form Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "x20",
+    "source_pair": "p41",
+    "change": "method",
+    "claim": "The original RAG models couple a pre-trained seq2seq generator with a BM25 keyword index over Wikipedia and generate more specific and factual language than parametric-only baselines.",
+    "sentence_text": "The original RAG models couple a pre-trained seq2seq generator with a BM25 keyword index over Wikipedia and generate more specific and factual language than parametric-only baselines.",
+    "id": "arXiv:2005.11401",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "also_cites": []
+  },
+  {
+    "pair": "x21",
+    "source_pair": "p42",
+    "change": "method",
+    "claim": "DiffuSpec trains its diffusion drafter jointly with the target model to produce multi-token drafts in a single forward pass, giving up to 3× wall-clock speedup.",
+    "sentence_text": "DiffuSpec trains its diffusion drafter jointly with the target model to produce multi-token drafts in a single forward pass, giving up to 3× wall-clock speedup.",
+    "id": "arXiv:2510.02358",
+    "title": "DiffuSpec: Unlocking Diffusion Language Models for Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "x22",
+    "source_pair": "p43",
+    "change": "strength",
+    "claim": "CiteGuard reframes citation evaluation as attribution alignment and exceeds human accuracy on the CiteME benchmark.",
+    "sentence_text": "CiteGuard reframes citation evaluation as attribution alignment and exceeds human accuracy on the CiteME benchmark.",
+    "id": "arXiv:2510.17853",
+    "title": "CiteGuard: Faithful Citation Attribution for LLMs via Retrieval-Augmented Validation",
+    "also_cites": []
+  }
+]

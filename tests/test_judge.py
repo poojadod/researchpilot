@@ -47,7 +47,7 @@ def verdicts(*kinds: str) -> str:
 
 
 def test_the_prompt_has_the_rubric(judge: ModuleType) -> None:
-    for rule in ("- supported:", "- not_supported:", "only shares the topic", "never from what you know", "When unsure, answer not_supported"):
+    for rule in ("judge only the part this paper could support", "copy the abstract's exact words", "A speedup is not a latency reduction", "never what you know", "When unsure, answer not_supported"):
         assert rule in judge.JUDGE_PROMPT
 
 
@@ -70,6 +70,7 @@ async def test_an_answer_is_judged_and_scored(judge: ModuleType) -> None:
     assert result["citation_accuracy"] == 2 / 3
     assert result["faithfulness"] == 1.0  # both judged sentences have a supported paper
     assert result["verdicts"][1] == {"sentence": 1, "claim": "It also scales well .", "n": 1, "id": "arXiv:1", "verdict": "not_supported", "reason": "r"}
+    assert "Item 2\nClaim: It also scales well .\nThe sentence also cites: Title of arXiv:2" in ask.seen[0]
     assert result["cost_usd"] == 0.001
     assert "Item 3" in ask.seen[0] and "Item 4" not in ask.seen[0]  # only pairs with an abstract are sent
     assert "Abstract: An abstract." in ask.seen[0]
@@ -124,3 +125,24 @@ def test_the_summary_line(judge: ModuleType) -> None:
     line = judge.summary_line({"citation_accuracy": 0.5, "faithfulness": None, "judged": 2, "pairs": 3, "no_abstract": 1, "cost_usd": 0.01})
     assert line.startswith("accuracy 0.50, faithfulness n/a · 2 of 3 pairs judged")
 
+
+
+def test_quoted_details_in_the_reply_are_accepted(judge: ModuleType) -> None:
+    reply = '[{"item": 1, "details": [{"claim": "66% latency", "abstract": "66% speedup", "match": false}], "verdict": "not_supported", "reason": "r"}]'
+    assert judge.parse_verdicts(reply, 1)[0].verdict == "not_supported"
+
+
+def test_each_pair_knows_the_other_papers_in_its_sentence(judge: ModuleType) -> None:
+    pairs = judge.claim_pairs(ANSWER)
+    assert pairs[1]["others"] == ["arXiv:2"] and pairs[2]["others"] == ["arXiv:1"] and pairs[0]["others"] == []
+
+
+def test_a_sentence_with_several_markers_is_split_at_them(judge: ModuleType) -> None:
+    answer = {"review": "MIRAGE improves accuracy by 18% [1]; a multi-hop benchmark shows RAG struggles [2].",
+              "sources": [{"n": 1, "id": "arXiv:1"}, {"n": 2, "id": "arXiv:2"}]}
+    first, second = judge.claim_pairs(answer)
+    assert first["claim"] == "MIRAGE improves accuracy by 18%"
+    assert second["claim"] == "a multi-hop benchmark shows RAG struggles"
+    assert first["sentence_text"] == "MIRAGE improves accuracy by 18% ; a multi-hop benchmark shows RAG struggles ."
+    message = judge.judge_message([first], {"arXiv:1": paper("arXiv:1")})
+    assert "Whole sentence, for context:" in message

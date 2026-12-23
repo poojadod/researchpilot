@@ -1,0 +1,23 @@
+{
+  "pairs": 47,
+  "agreement": 0.7872340425531915,
+  "kappa": 0.2563291139240507,
+  "both_supported": 34,
+  "both_not": 3,
+  "you_yes_judge_no": 3,
+  "you_no_judge_yes": 7,
+  "disagreements": [
+    "p06",
+    "p08",
+    "p13",
+    "p14",
+    "p18",
+    "p24",
+    "p28",
+    "p29",
+    "p31",
+    "p45"
+  ],
+  "judge_model": "global.amazon.nova-2-lite-v1:0",
+  "cost_usd": 0.012046
+}

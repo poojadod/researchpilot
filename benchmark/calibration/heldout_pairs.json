@@ -1,0 +1,504 @@
+[
+  {
+    "pair": "p01",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "The authors report that this “zero‑resource” approach improves balanced accuracy by 2.3 percentage points and attains an AUC of 0.832 without any retrieval or white‑box access.",
+    "sentence_text": "The authors report that this “zero‑resource” approach improves balanced accuracy by 2.3 percentage points and attains an AUC of 0.832 without any retrieval or white‑box access.",
+    "id": "DOI:10.1631/fitee.2500180",
+    "title": "Multi-perspective consistency checking for large language model hallucination detection: a black-box zero-resource approach",
+    "also_cites": []
+  },
+  {
+    "pair": "p02",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "MELoRA proposes a mini‑ensemble of low‑rank adapters that retain a higher effective rank while using eight‑fold fewer trainable parameters than LoRA on NLU tasks and 36‑fold fewer on instruction‑following tasks .",
+    "sentence_text": "MELoRA proposes a mini‑ensemble of low‑rank adapters that retain a higher effective rank while using eight‑fold fewer trainable parameters than LoRA on NLU tasks and 36‑fold fewer on instruction‑following tasks .",
+    "id": "arXiv:2402.17263",
+    "title": "Mini-Ensemble Low-Rank Adapters for Parameter-Efficient Fine-Tuning",
+    "also_cites": []
+  },
+  {
+    "pair": "p03",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "Building on this, a **confidence‑aware framework** estimates a response‑level confidence score, triggers evidence‑based verification when confidence is low, and applies dynamic correction, yielding high detection accuracy across diverse application domains.",
+    "sentence_text": "Building on this, a **confidence‑aware framework** estimates a response‑level confidence score, triggers evidence‑based verification when confidence is low, and applies dynamic correction, yielding high detection accuracy across diverse application domains.",
+    "id": "DOI:10.1109/aipeg72053.2026.11824504",
+    "title": "Confidence-Aware Hallucination Detection and Mitigation for Reliable Large Language Model Applications",
+    "also_cites": []
+  },
+  {
+    "pair": "p04",
+    "system": "pipeline",
+    "question": "q24",
+    "claim": "Looping the middle layers of a MoE transformer twice (the SMELT recipe) matches token‑level FLOPs, non‑embedding parameters, and KV‑cache size while reducing training FLOPs by 6.8–18 % on the compute‑optimal frontier; the gain is especially pronounced on code tasks and long contexts .",
+    "sentence_text": "Looping the middle layers of a MoE transformer twice (the SMELT recipe) matches token‑level FLOPs, non‑embedding parameters, and KV‑cache size while reducing training FLOPs by 6.8–18 % on the compute‑optimal frontier; the gain is especially pronounced on code tasks and long contexts .",
+    "id": "arXiv:2609.01343",
+    "title": "SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers",
+    "also_cites": []
+  },
+  {
+    "pair": "p05",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "A recent **survey of internal and external approaches** systematically classifies these techniques, highlighting trade‑offs between reliance on external tools, latency, and the depth of factual reasoning required.",
+    "sentence_text": "A recent **survey of internal and external approaches** systematically classifies these techniques, highlighting trade‑offs between reliance on external tools, latency, and the depth of factual reasoning required.",
+    "id": "DOI:10.1109/icecte69292.2026.11429437",
+    "title": "Hallucination Detection in Large Language Model Generated Texts: A Survey of Internal and External Approaches",
+    "also_cites": []
+  },
+  {
+    "pair": "p06",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "Black‑box approaches like Finch‑Zk compare fine‑grained outputs of diverse models prompted with semantically equivalent queries, revealing inconsistencies that signal hallucinations and even providing targeted mitigation .",
+    "sentence_text": "Black‑box approaches like Finch‑Zk compare fine‑grained outputs of diverse models prompted with semantically equivalent queries, revealing inconsistencies that signal hallucinations and even providing targeted mitigation .",
+    "id": "arXiv:2508.14314",
+    "title": "Zero-knowledge LLM hallucination detection and mitigation through fine-grained cross-model consistency",
+    "also_cites": []
+  },
+  {
+    "pair": "p07",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "indicates that re‑using dense checkpoints as seeds for MoE training can cut pre‑training time, but only when the interaction between dense and MoE data regimes is carefully balanced .",
+    "sentence_text": "indicates that re‑using dense checkpoints as seeds for MoE training can cut pre‑training time, but only when the interaction between dense and MoE data regimes is carefully balanced .",
+    "id": "arXiv:2502.03009",
+    "title": "Scaling Laws for Upcycling Mixture-of-Experts Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p08",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "P‑Tuning v2 confirms this universality across a wide range of natural‑language‑understanding tasks, matching fine‑tuning while tuning just 0.1–3 % of parameters .",
+    "sentence_text": "P‑Tuning v2 confirms this universality across a wide range of natural‑language‑understanding tasks, matching fine‑tuning while tuning just 0.1–3 % of parameters .",
+    "id": "arXiv:2110.07602",
+    "title": "P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks",
+    "also_cites": [
+      "P-Tuning: Prompt Tuning Can Be Comparable to Fine-tuning Across Scales and Tasks"
+    ]
+  },
+  {
+    "pair": "p09",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "The UP‑Person framework demonstrates that integrating Prefix, LoRA, and Adapter modules can achieve state‑of‑the‑art results on multimodal retrieval while tuning less than 5 % of parameters .",
+    "sentence_text": "The UP‑Person framework demonstrates that integrating Prefix, LoRA, and Adapter modules can achieve state‑of‑the‑art results on multimodal retrieval while tuning less than 5 % of parameters .",
+    "id": "arXiv:2504.10084",
+    "title": "UP-Person: Unified Parameter-Efficient Transfer Learning for Text-Based Person Retrieval",
+    "also_cites": []
+  },
+  {
+    "pair": "p10",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "The LLM‑Adapters framework aggregates diverse adapter families (Series, Parallel, Prompt‑based, Re‑parameterization) for open‑access LLMs such as LLaMA, BLOOM, and GPT‑J, and shows that 7 B models equipped with adapters can equal or exceed the zero‑shot performance of 175 B models on arithmetic and commonsense reasoning tasks .",
+    "sentence_text": "The LLM‑Adapters framework aggregates diverse adapter families (Series, Parallel, Prompt‑based, Re‑parameterization) for open‑access LLMs such as LLaMA, BLOOM, and GPT‑J, and shows that 7 B models equipped with adapters can equal or exceed the zero‑shot performance of 175 B models on arithmetic and commonsense reasoning tasks .",
+    "id": "arXiv:2304.01933",
+    "title": "LLM-Adapters: An Adapter Family for Parameter-Efficient Fine-Tuning of Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p11",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "By contrast, a lightweight classification framework called the **Hughes Hallucination Evaluation Model (HHEM)** bypasses LLM‑based judgments entirely, achieving the highest reported accuracy of 82.2 % on QA and summarisation tasks while reducing evaluation time from hours to minutes.",
+    "sentence_text": "By contrast, a lightweight classification framework called the **Hughes Hallucination Evaluation Model (HHEM)** bypasses LLM‑based judgments entirely, achieving the highest reported accuracy of 82.2 % on QA and summarisation tasks while reducing evaluation time from hours to minutes.",
+    "id": "arXiv:2512.22416",
+    "title": "Hallucination Detection and Evaluation of Large Language Model",
+    "also_cites": []
+  },
+  {
+    "pair": "p12",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "Compacter further compresses adapters using low‑rank hypercomplex weight matrices, training merely 0.047 % of the parameters yet matching full fine‑tuning on GLUE and surpassing it on SuperGLUE and low‑resource settings .",
+    "sentence_text": "Compacter further compresses adapters using low‑rank hypercomplex weight matrices, training merely 0.047 % of the parameters yet matching full fine‑tuning on GLUE and surpassing it on SuperGLUE and low‑resource settings .",
+    "id": "arXiv:2106.04647",
+    "title": "Compacter: Efficient Low-Rank Hypercomplex Adapter Layers",
+    "also_cites": []
+  },
+  {
+    "pair": "p13",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "**Multi‑Model Contrastive Decoding (MCD)** introduces an “evil” model that flags potentially hallucinatory tokens and a “truthful” model that confirms factuality; the decoder only selects tokens supported by the truthful model, thereby reducing hallucinations and providing a token‑level detection signal.",
+    "sentence_text": "**Multi‑Model Contrastive Decoding (MCD)** introduces an “evil” model that flags potentially hallucinatory tokens and a “truthful” model that confirms factuality; the decoder only selects tokens supported by the truthful model, thereby reducing hallucinations and providing a token‑level detection signal.",
+    "id": "DOI:10.52202/085713-5513",
+    "title": "Alleviating Hallucinations in Large Language Models through Multi-Model Contrastive Decoding and Dynamic Hallucination Detection",
+    "also_cites": []
+  },
+  {
+    "pair": "p14",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "Recognizing an inherent trade‑off in the original prefix architecture, PrefixMemory‑Tuning decouples the prefix from the attention head, enhancing expressiveness and consistently outperforming prior prefix methods on modern LLM benchmarks .",
+    "sentence_text": "Recognizing an inherent trade‑off in the original prefix architecture, PrefixMemory‑Tuning decouples the prefix from the attention head, enhancing expressiveness and consistently outperforming prior prefix methods on modern LLM benchmarks .",
+    "id": "arXiv:2506.13674",
+    "title": "PrefixMemory-Tuning: Modernizing Prefix-Tuning by Decoupling the Prefix from Attention",
+    "also_cites": []
+  },
+  {
+    "pair": "p15",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "Empirical studies across domains show that LoRA often yields the highest BLEU scores among PEFT methods, especially for generation‑heavy tasks .",
+    "sentence_text": "Empirical studies across domains show that LoRA often yields the highest BLEU scores among PEFT methods, especially for generation‑heavy tasks .",
+    "id": "DOI:10.28995/2686-679x-2026-3-8-25",
+    "title": "PARAMETER-EFFICIENT FINE-TUNING METHODS FOR SPECIALIZED LARGE LANGUAGE MODELS",
+    "also_cites": []
+  },
+  {
+    "pair": "p16",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "A later overview expands this schema to cover domain‑specific manifestations such as medical or vision‑language errors, and also introduces a separate taxonomy for LLM‑based agents that distinguishes hallucinations arising at planning, reasoning, or execution stages .",
+    "sentence_text": "A later overview expands this schema to cover domain‑specific manifestations such as medical or vision‑language errors, and also introduces a separate taxonomy for LLM‑based agents that distinguishes hallucinations arising at planning, reasoning, or execution stages .",
+    "id": "arXiv:2509.18970",
+    "title": "LLM-based Agents Suffer from Hallucinations: A Survey of Taxonomy, Methods, and Directions",
+    "also_cites": []
+  },
+  {
+    "pair": "p17",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "This design enables a 2 B‑parameter MoE to achieve performance comparable to a 2.9 B GShard model while using only 40 % of the computation, and it scales up to 145 B parameters with similar efficiency gains .",
+    "sentence_text": "This design enables a 2 B‑parameter MoE to achieve performance comparable to a 2.9 B GShard model while using only 40 % of the computation, and it scales up to 145 B parameters with similar efficiency gains .",
+    "id": "arXiv:2401.06066",
+    "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p18",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "In continual‑learning scenarios, InfLoRA designs a subspace that eliminates interference between sequential tasks, achieving a superior stability‑plasticity trade‑off compared to existing PEFT‑based continual methods .",
+    "sentence_text": "In continual‑learning scenarios, InfLoRA designs a subspace that eliminates interference between sequential tasks, achieving a superior stability‑plasticity trade‑off compared to existing PEFT‑based continual methods .",
+    "id": "arXiv:2404.00228",
+    "title": "InfLoRA: Interference-Free Low-Rank Adaptation for Continual Learning",
+    "also_cites": []
+  },
+  {
+    "pair": "p19",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "The Lory system further showed that a *fully differentiable* MoE (SMEAR‑style) can be scaled to autoregressive pre‑training; by grouping similar documents during batching, it encourages domain‑level expert specialization and achieves up to 13.9 % lower perplexity than dense models of equal size .",
+    "sentence_text": "The Lory system further showed that a *fully differentiable* MoE (SMEAR‑style) can be scaled to autoregressive pre‑training; by grouping similar documents during batching, it encourages domain‑level expert specialization and achieves up to 13.9 % lower perplexity than dense models of equal size .",
+    "id": "arXiv:2405.03133",
+    "title": "Lory: Fully Differentiable Mixture-of-Experts for Autoregressive Language Model Pre-training",
+    "also_cites": []
+  },
+  {
+    "pair": "p20",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "The surveys also catalog root causes—including data contamination, model architecture choices, and inference strategies—providing a conceptual foundation for later detection and evaluation efforts .",
+    "sentence_text": "The surveys also catalog root causes—including data contamination, model architecture choices, and inference strategies—providing a conceptual foundation for later detection and evaluation efforts .",
+    "id": "arXiv:2510.06265",
+    "title": "Large Language Models Hallucination: A Comprehensive Survey",
+    "also_cites": []
+  },
+  {
+    "pair": "p21",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "The earliest large‑scale demonstration is GLaM, a 1.2‑trillion‑parameter MoE model that matches or exceeds GPT‑3 while using roughly one‑third the training energy and half the inference FLOPs of a dense counterpart .",
+    "sentence_text": "The earliest large‑scale demonstration is GLaM, a 1.2‑trillion‑parameter MoE model that matches or exceeds GPT‑3 while using roughly one‑third the training energy and half the inference FLOPs of a dense counterpart .",
+    "id": "arXiv:2112.06905",
+    "title": "GLaM: Efficient Scaling of Language Models with Mixture-of-Experts",
+    "also_cites": []
+  },
+  {
+    "pair": "p22",
+    "system": "pipeline",
+    "question": "q24",
+    "claim": "For FPGA deployment, MoE‑Sched coordinates multilevel scheduling—from fine‑grained streaming to module reuse—and applies hardware‑aware quantization, achieving near‑100 FPS throughput and >75 % energy savings while preserving accuracy .",
+    "sentence_text": "For FPGA deployment, MoE‑Sched coordinates multilevel scheduling—from fine‑grained streaming to module reuse—and applies hardware‑aware quantization, achieving near‑100 FPS throughput and >75 % energy savings while preserving accuracy .",
+    "id": "DOI:10.1109/tvlsi.2025.3604705",
+    "title": "MoE-Sched: Enabling Efficient FPGA Deployment of Mixture-of-Experts Vision Transformers via Coordinated Scheduling",
+    "also_cites": []
+  },
+  {
+    "pair": "p23",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "BitFit, which updates only bias terms, is the fastest to train and excels in perplexity reduction, making it attractive for rapid prototyping in low‑resource environments .",
+    "sentence_text": "BitFit, which updates only bias terms, is the fastest to train and excels in perplexity reduction, making it attractive for rapid prototyping in low‑resource environments .",
+    "id": "DOI:10.28995/2686-679x-2026-3-8-25",
+    "title": "PARAMETER-EFFICIENT FINE-TUNING METHODS FOR SPECIALIZED LARGE LANGUAGE MODELS",
+    "also_cites": []
+  },
+  {
+    "pair": "p24",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "Prefix‑tuning augments GPT‑2 and BART with a sequence of virtual tokens, training only 0.1 % of the parameters and achieving generation quality comparable to full fine‑tuning, especially in low‑data regimes .",
+    "sentence_text": "Prefix‑tuning augments GPT‑2 and BART with a sequence of virtual tokens, training only 0.1 % of the parameters and achieving generation quality comparable to full fine‑tuning, especially in low‑data regimes .",
+    "id": "arXiv:2101.00190",
+    "title": "Prefix-Tuning: Optimizing Continuous Prompts for Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p25",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "The adaptive PEFT framework extends this idea to cloud environments, automatically switching among LoRA, QLoRA, adapters, and prefix‑tuning based on real‑time GPU memory, latency, and cost constraints .",
+    "sentence_text": "The adaptive PEFT framework extends this idea to cloud environments, automatically switching among LoRA, QLoRA, adapters, and prefix‑tuning based on real‑time GPU memory, latency, and cost constraints .",
+    "id": "DOI:10.1109/icscsa69367.2026.11707985",
+    "title": "Adaptive Parameter-Efficient Fine-Tuning for Cost- Efficient LLM Adaptation in Low-Resource Clouds",
+    "also_cites": []
+  },
+  {
+    "pair": "p26",
+    "system": "pipeline",
+    "question": "q24",
+    "claim": "DanceMoE moves inference to collaborative edge clusters by placing experts where their activations are most likely, using an activation‑aware placement algorithm and lightweight migration to cut latency by up to 30.6 % and reduce cross‑server traffic .",
+    "sentence_text": "DanceMoE moves inference to collaborative edge clusters by placing experts where their activations are most likely, using an activation‑aware placement algorithm and lightweight migration to cut latency by up to 30.6 % and reduce cross‑server traffic .",
+    "id": "arXiv:2508.12851",
+    "title": "DanceMoE: Collaborative MoE Inference at the Edge via Activation-Aware Expert Placement",
+    "also_cites": []
+  },
+  {
+    "pair": "p27",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "studied reasoning versus memorization and identified two governing principles: (i) *active FLOPs*—models with the same pre‑training loss but higher active compute attain better reasoning accuracy; (ii) *tokens‑per‑parameter*—reasoning benefits from higher data exposure per active parameter, while memorization gains from sheer parameter count .",
+    "sentence_text": "studied reasoning versus memorization and identified two governing principles: (i) *active FLOPs*—models with the same pre‑training loss but higher active compute attain better reasoning accuracy; (ii) *tokens‑per‑parameter*—reasoning benefits from higher data exposure per active parameter, while memorization gains from sheer parameter count .",
+    "id": "arXiv:2508.18672",
+    "title": "Optimal Sparsity of Mixture-of-Experts Language Models for Reasoning Tasks",
+    "also_cites": []
+  },
+  {
+    "pair": "p28",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "Finally, MoA introduces a heterogeneous mixture of adapters, dynamically fusing or sparsely activating experts with complementary structures, which empirically outperforms homogeneous MoE‑LoRA designs in both accuracy and parameter efficiency .",
+    "sentence_text": "Finally, MoA introduces a heterogeneous mixture of adapters, dynamically fusing or sparsely activating experts with complementary structures, which empirically outperforms homogeneous MoE‑LoRA designs in both accuracy and parameter efficiency .",
+    "id": "arXiv:2506.05928",
+    "title": "MoA: Heterogeneous Mixture of Adapters for Parameter-Efficient Fine-Tuning of Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p29",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "A survey of UQ methods categorises epistemic and aleatoric sources and evaluates several techniques, showing that higher uncertainty correlates with hallucination prevalence across benchmarks.",
+    "sentence_text": "A survey of UQ methods categorises epistemic and aleatoric sources and evaluates several techniques, showing that higher uncertainty correlates with hallucination prevalence across benchmarks.",
+    "id": "arXiv:2510.12040",
+    "title": "Uncertainty Quantification for Hallucination Detection in Large Language Models: Foundations, Methodology, and Future Directions",
+    "also_cites": []
+  },
+  {
+    "pair": "p30",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "LLaMA‑Adapter extends this idea to instruction tuning of a 7 B LLaMA model by prepending learnable adaption prompts and a zero‑initialized attention gate, introducing only 1.2 M parameters and completing training in under an hour on eight A100 GPUs while matching Alpaca’s quality .",
+    "sentence_text": "LLaMA‑Adapter extends this idea to instruction tuning of a 7 B LLaMA model by prepending learnable adaption prompts and a zero‑initialized attention gate, introducing only 1.2 M parameters and completing training in under an hour on eight A100 GPUs while matching Alpaca’s quality .",
+    "id": "arXiv:2303.16199",
+    "title": "LLaMA-Adapter: Efficient Fine-tuning of Language Models with Zero-init Attention",
+    "also_cites": []
+  },
+  {
+    "pair": "p31",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "**SelfCheckHybrid**, which combines a natural‑language‑inference (NLI) model with tailored prompting, attains an AUC‑PR above 80 % on a Vietnamese hallucination benchmark, indicating that simple NLI checks can be adapted to less‑resource languages.",
+    "sentence_text": "**SelfCheckHybrid**, which combines a natural‑language‑inference (NLI) model with tailored prompting, attains an AUC‑PR above 80 % on a Vietnamese hallucination benchmark, indicating that simple NLI checks can be adapted to less‑resource languages.",
+    "id": "DOI:10.15625/vap.2025.0315",
+    "title": "Hallucination Detection Model in Generative Outputs of Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p32",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "Across these works, the authors emphasize that hallucinations are not merely factuality lapses but may involve fabricated entities, incorrect attributes, or incoherent relationships, especially in multimodal settings .",
+    "sentence_text": "Across these works, the authors emphasize that hallucinations are not merely factuality lapses but may involve fabricated entities, incorrect attributes, or incoherent relationships, especially in multimodal settings .",
+    "id": "arXiv:2404.14233",
+    "title": "Detecting and Mitigating Hallucination in Large Vision Language Models via Fine-Grained AI Feedback",
+    "also_cites": []
+  },
+  {
+    "pair": "p33",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "A related line of work probes hidden activations: **cross‑model span‑level detection** inspects layer‑wise activation patterns of a “observer” model watching another model’s generation, successfully localising hallucination onsets at the token span level.",
+    "sentence_text": "A related line of work probes hidden activations: **cross‑model span‑level detection** inspects layer‑wise activation patterns of a “observer” model watching another model’s generation, successfully localising hallucination onsets at the token span level.",
+    "id": "arXiv:2610.02066",
+    "title": "External Observers May See More Clearly: Cross-Model Span-Level Hallucination Detection in Large Language Models via Hidden State Probing",
+    "also_cites": []
+  },
+  {
+    "pair": "p34",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "Prompt‑aligned Gradient (ProGrad) mitigates the common collapse of prompt tuning under few‑shot conditions by updating only gradient directions aligned with the pretrained knowledge, thereby improving generalization on vision‑language tasks .",
+    "sentence_text": "Prompt‑aligned Gradient (ProGrad) mitigates the common collapse of prompt tuning under few‑shot conditions by updating only gradient directions aligned with the pretrained knowledge, thereby improving generalization on vision‑language tasks .",
+    "id": "arXiv:2205.14865",
+    "title": "Prompt-aligned Gradient for Prompt Tuning",
+    "also_cites": []
+  },
+  {
+    "pair": "p35",
+    "system": "baseline",
+    "question": "q19",
+    "claim": "**TraceDet** extracts the entire denoising trace of a diffusion LLM, identifying sub‑traces most informative of hallucinated content and improving AUROC by 15 % over baselines designed for auto‑regressive models.",
+    "sentence_text": "**TraceDet** extracts the entire denoising trace of a diffusion LLM, identifying sub‑traces most informative of hallucinated content and improving AUROC by 15 % over baselines designed for auto‑regressive models.",
+    "id": "arXiv:2510.01274",
+    "title": "TraceDet: Hallucination Detection from the Decoding Trace of Diffusion Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p36",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "Probabilistic frameworks such as Belief Tree Propagation construct structured sets of logically related statements and integrate continuous belief scores in a hidden‑Markov tree, improving AUROC and AUC‑PR on multiple benchmarks .",
+    "sentence_text": "Probabilistic frameworks such as Belief Tree Propagation construct structured sets of logically related statements and integrate continuous belief scores in a hidden‑Markov tree, improving AUROC and AUC‑PR on multiple benchmarks .",
+    "id": "arXiv:2406.06950",
+    "title": "A Probabilistic Framework for LLM Hallucination Detection via Belief Tree Propagation",
+    "also_cites": []
+  },
+  {
+    "pair": "p37",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "By aggregating only the non‑zero rank segments, the method prevents dilution from weaker clients and yields superior accuracy and ROUGE‑L scores under rank‑heterogeneous participation .",
+    "sentence_text": "By aggregating only the non‑zero rank segments, the method prevents dilution from weaker clients and yields superior accuracy and ROUGE‑L scores under rank‑heterogeneous participation .",
+    "id": "arXiv:2606.15963",
+    "title": "PreLort: Prefix-Nested LoRA for Federated Fine-Tuning under Rank Heterogeneity",
+    "also_cites": []
+  },
+  {
+    "pair": "p38",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "LoRA inserts trainable rank‑decomposition matrices into each transformer layer, freezing the pretrained weights; this reduces trainable parameters by up to 10 000 × and memory by three‑fold while delivering on‑par or superior quality on models from RoBERTa to GPT‑3 .",
+    "sentence_text": "LoRA inserts trainable rank‑decomposition matrices into each transformer layer, freezing the pretrained weights; this reduces trainable parameters by up to 10 000 × and memory by three‑fold while delivering on‑par or superior quality on models from RoBERTa to GPT‑3 .",
+    "id": "arXiv:2106.09685",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p39",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "This enables downstream systems to gauge confidence and to reuse the posterior as a prior for sequential fine‑tuning on emerging data .",
+    "sentence_text": "This enables downstream systems to gauge confidence and to reuse the posterior as a prior for sequential fine‑tuning on emerging data .",
+    "id": "arXiv:2508.02711",
+    "title": "A Bayesian Hybrid Parameter-Efficient Fine-Tuning Method for Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p40",
+    "system": "pipeline",
+    "question": "q24",
+    "claim": "Finally, Distributionally‑Robust Gradient Routing (DRGR) formulates routing as a bilevel sparse‑optimization problem that minimizes worst‑case loss under compute budgets, providing provable descent, gradient‑traffic regularization, and robustness to domain shift while respecting strict FLOP constraints .",
+    "sentence_text": "Finally, Distributionally‑Robust Gradient Routing (DRGR) formulates routing as a bilevel sparse‑optimization problem that minimizes worst‑case loss under compute budgets, providing provable descent, gradient‑traffic regularization, and robustness to domain shift while respecting strict FLOP constraints .",
+    "id": "DOI:10.21203/rs.3.rs-8381882/v1",
+    "title": "Distributionally-Robust Gradient Routing: A Bilevel Sparse Optimization Problem for Compute-Aware Mixture-of-Experts Training",
+    "also_cites": []
+  },
+  {
+    "pair": "p41",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "Complementary evidence comes from the FLAME‑MoE platform, which released fully reproducible training pipelines and demonstrated that experts naturally specialize on distinct token subsets, with co‑activation matrices remaining sparse throughout training .",
+    "sentence_text": "Complementary evidence comes from the FLAME‑MoE platform, which released fully reproducible training pipelines and demonstrated that experts naturally specialize on distinct token subsets, with co‑activation matrices remaining sparse throughout training .",
+    "id": "arXiv:2505.20225",
+    "title": "FLAME-MoE: A Transparent End-to-End Research Platform for Mixture-of-Experts Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p42",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "Token‑level uncertainty quantification measures how confident a model is about each atomic claim, with the Claim‑Conditioned Probability (CCP) estimator isolating uncertainty about factual content and achieving strong fact‑checking performance on biography generation .",
+    "sentence_text": "Token‑level uncertainty quantification measures how confident a model is about each atomic claim, with the Claim‑Conditioned Probability (CCP) estimator isolating uncertainty about factual content and achieving strong fact‑checking performance on biography generation .",
+    "id": "arXiv:2403.04696",
+    "title": "Fact-Checking the Output of Large Language Models via Token-Level Uncertainty Quantification",
+    "also_cites": []
+  },
+  {
+    "pair": "p43",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "examined “Parameters vs FLOPs” scaling laws for MoE LLMs and found an *optimal sparsity level* that maximizes performance for a given compute budget, showing that beyond a certain point additional inactive parameters cease to improve downstream few‑shot ability .",
+    "sentence_text": "examined “Parameters vs FLOPs” scaling laws for MoE LLMs and found an *optimal sparsity level* that maximizes performance for a given compute budget, showing that beyond a certain point additional inactive parameters cease to improve downstream few‑shot ability .",
+    "id": "arXiv:2501.12370",
+    "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p44",
+    "system": "pipeline",
+    "question": "q24",
+    "claim": "By varying sparsity levels, researchers identified an optimal fraction of inactive parameters that improves both pre‑training efficiency and downstream few‑shot performance, clarifying the trade‑off between parameter count and FLOPs .",
+    "sentence_text": "By varying sparsity levels, researchers identified an optimal fraction of inactive parameters that improves both pre‑training efficiency and downstream few‑shot performance, clarifying the trade‑off between parameter count and FLOPs .",
+    "id": "arXiv:2501.12370",
+    "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p45",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "A recent gradient‑free tuning method transfers modules learned on a small “bridge” model to a larger target model, eliminating back‑propagation while achieving comparable SuperGLUE scores and up to 5.7× memory savings .",
+    "sentence_text": "A recent gradient‑free tuning method transfers modules learned on a small “bridge” model to a larger target model, eliminating back‑propagation while achieving comparable SuperGLUE scores and up to 5.7× memory savings .",
+    "id": "DOI:10.18653/v1/2023.emnlp-main.22",
+    "title": "Parameter-efficient Tuning for Large Language Model without Calculating Its Gradients",
+    "also_cites": []
+  },
+  {
+    "pair": "p46",
+    "system": "pipeline",
+    "question": "q19",
+    "claim": "For abstractive summarization, ACUEval decomposes summaries into atomic content units and validates each against the source, achieving higher correlation with human judgments and offering actionable feedback for correction .",
+    "sentence_text": "For abstractive summarization, ACUEval decomposes summaries into atomic content units and validates each against the source, achieving higher correlation with human judgments and offering actionable feedback for correction .",
+    "id": "DOI:10.18653/v1/2024.findings-acl.597",
+    "title": "ACUEval: Fine-grained Hallucination Evaluation and Correction for Abstractive Summarization",
+    "also_cites": []
+  },
+  {
+    "pair": "p47",
+    "system": "baseline",
+    "question": "q11",
+    "claim": "PEFT‑Assess systematically benchmarks LoRA, QLoRA, Adapter, and Prefix‑Tuning across speed, memory, and accuracy dimensions, then trains a gradient‑boosting model to recommend the optimal method for a given resource budget and task .",
+    "sentence_text": "PEFT‑Assess systematically benchmarks LoRA, QLoRA, Adapter, and Prefix‑Tuning across speed, memory, and accuracy dimensions, then trains a gradient‑boosting model to recommend the optimal method for a given resource budget and task .",
+    "id": "DOI:10.1117/12.3121435",
+    "title": "Adaptability assessment and optimal strategy selection for parameter-efficient fine-tuning of large language models",
+    "also_cites": []
+  },
+  {
+    "pair": "p48",
+    "system": "pipeline",
+    "question": "q11",
+    "claim": "SD‑LoRA extends this idea to class‑incremental learning, decoupling magnitude and direction updates without rehearsal, and attains strong performance while preserving the parameter‑efficiency of standard LoRA .",
+    "sentence_text": "SD‑LoRA extends this idea to class‑incremental learning, decoupling magnitude and direction updates without rehearsal, and attains strong performance while preserving the parameter‑efficiency of standard LoRA .",
+    "id": "arXiv:2501.13198",
+    "title": "SD-LoRA: Scalable Decoupled Low-Rank Adaptation for Class Incremental Learning",
+    "also_cites": []
+  },
+  {
+    "pair": "p49",
+    "system": "baseline",
+    "question": "q24",
+    "claim": "introduced the Efficiency Leverage (EL) metric and derived a unified scaling law that predicts EL from the expert activation ratio and total compute, identifying a narrow range of *expert granularity* that yields the best trade‑off between active FLOPs and parameter count .",
+    "sentence_text": "introduced the Efficiency Leverage (EL) metric and derived a unified scaling law that predicts EL from the expert activation ratio and total compute, identifying a narrow range of *expert granularity* that yields the best trade‑off between active FLOPs and parameter count .",
+    "id": "arXiv:2507.17702",
+    "title": "Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p50",
+    "system": "pipeline",
+    "question": "q24",
+    "claim": "A binary‑integer‑programming (BIP) algorithm further guarantees exact load balance from the first training step, achieving the lowest perplexities and at least 13 % pre‑training time savings versus prior loss‑controlled methods .",
+    "sentence_text": "A binary‑integer‑programming (BIP) algorithm further guarantees exact load balance from the first training step, achieving the lowest perplexities and at least 13 % pre‑training time savings versus prior loss‑controlled methods .",
+    "id": "arXiv:2502.15451",
+    "title": "Binary-Integer-Programming Based Algorithm for Expert Load Balancing in Mixture-of-Experts Models",
+    "also_cites": []
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "system": "baseline",
+  "question": "q11",
+  "seconds": 20.5,
+  "tokens_in": 5637,
+  "tokens_out": 1521,
+  "cost_usd": 0.001758,
+  "answer": {
+    "review": "Parameter‑efficient fine‑tuning (PEFT) has become the de‑facto approach for adapting large language models (LLMs) when full‑parameter updates are prohibitive.  A broad consensus now views PEFT as a family of lightweight modules—adapters, low‑rank adaptations, prompts, and bias‑only updates—that are inserted into a frozen backbone and trained on a downstream task.  Recent work not only refines individual techniques but also explores hybrid, adaptive, and resource‑aware designs that broaden the applicability of PEFT.\n\nLow‑rank adaptation (LoRA) remains the most widely cited baseline.  By factorising weight updates into two small matrices, LoRA reduces trainable parameters by two orders of magnitude while preserving performance on benchmarks such as GLUE and SuperGLUE.  Empirical studies across domains show that LoRA often yields the highest BLEU scores among PEFT methods, especially for generation‑heavy tasks [3].  BitFit, which updates only bias terms, is the fastest to train and excels in perplexity reduction, making it attractive for rapid prototyping in low‑resource environments [3].\n\nAdapter‑based modules, introduced as bottleneck feed‑forward layers, provide a richer representational capacity than bias‑only updates.  They are particularly effective when combined with LoRA or prefix‑tuning, forming unified architectures that exploit complementary strengths.  The UP‑Person framework demonstrates that integrating Prefix, LoRA, and Adapter modules can achieve state‑of‑the‑art results on multimodal retrieval while tuning less than 5 % of parameters [8].  This “unified PETL” strategy underscores the benefit of co‑training heterogeneous modules for tasks that demand both local (prompt‑style) and global (adapter‑style) adaptations.\n\nBeyond static modules, recent research investigates dynamic selection and hybridisation.  PEFT‑Assess systematically benchmarks LoRA, QLoRA, Adapter, and Prefix‑Tuning across speed, memory, and accuracy dimensions, then trains a gradient‑boosting model to recommend the optimal method for a given resource budget and task [2].  The adaptive PEFT framework extends this idea to cloud environments, automatically switching among LoRA, QLoRA, adapters, and prefix‑tuning based on real‑time GPU memory, latency, and cost constraints [4].  Such cost‑aware orchestration makes large‑scale fine‑tuning feasible for startups and academic labs with limited cloud credits.\n\nUncertainty quantification and continual learning have also entered the PEFT landscape.  A Bayesian hybrid approach combines Adapter, LoRA, and prefix‑tuning into a probabilistic model, allowing posterior distributions over the added parameters.  This enables downstream systems to gauge confidence and to reuse the posterior as a prior for sequential fine‑tuning on emerging data [1].  By treating PEFT parameters as random variables, the method bridges the gap between efficient adaptation and robust decision‑making.\n\nGradient computation, the major memory bottleneck even for PEFT, can be avoided altogether.  A recent gradient‑free tuning method transfers modules learned on a small “bridge” model to a larger target model, eliminating back‑propagation while achieving comparable SuperGLUE scores and up to 5.7× memory savings [5].  This approach opens the door to fine‑tuning on devices that lack sufficient GPU memory for even low‑rank gradient updates.\n\nFinally, the federated setting exposes heterogeneity in client resources.  PreLort introduces a nested LoRA formulation where low‑rank “prefix” dimensions capture task‑relevant information and higher‑rank slots add capacity.  By aggregating only the non‑zero rank segments, the method prevents dilution from weaker clients and yields superior accuracy and ROUGE‑L scores under rank‑heterogeneous participation [6].  This illustrates that PEFT can be molded to respect privacy and distribution constraints without sacrificing performance.\n\nCollectively, these studies delineate a clear trajectory: from isolated lightweight modules to hybrid, adaptive, and uncertainty‑aware systems that respect computational budgets, cloud costs, and privacy requirements.  As LLMs continue to scale, the next frontier for PEFT will likely involve principled composition of multiple modules, automated method selection, and seamless integration with continual‑learning pipelines, ensuring that powerful models remain accessible across diverse real‑world settings.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2508.02711",
+        "title": "A Bayesian Hybrid Parameter-Efficient Fine-Tuning Method for Large Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/767edd5335c5f68c8284e4634e18f2d42f4f75ef"
+      },
+      {
+        "n": 2,
+        "id": "DOI:10.1117/12.3121435",
+        "title": "Adaptability assessment and optimal strategy selection for parameter-efficient fine-tuning of large language models",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/4e2cc6f8bb102e1a2c82ffe2571e1f865be27fa9"
+      },
+      {
+        "n": 3,
+        "id": "DOI:10.28995/2686-679x-2026-3-8-25",
+        "title": "PARAMETER-EFFICIENT FINE-TUNING METHODS FOR SPECIALIZED LARGE LANGUAGE MODELS",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/fe0075a420866d373bc1fbe81a54b477192a4b8c"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.1109/icscsa69367.2026.11707985",
+        "title": "Adaptive Parameter-Efficient Fine-Tuning for Cost- Efficient LLM Adaptation in Low-Resource Clouds",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/1e3883decb1cc6d000be144339908f534d4ab2f5"
+      },
+      {
+        "n": 5,
+        "id": "DOI:10.18653/v1/2023.emnlp-main.22",
+        "title": "Parameter-efficient Tuning for Large Language Model without Calculating Its Gradients",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/4540d2f5be6563ea91a56aef36b8354aac197303"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2606.15963",
+        "title": "PreLort: Prefix-Nested LoRA for Federated Fine-Tuning under Rank Heterogeneity",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/49189846ededd176a9cf4e2eb0af28f560023193"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2504.10084",
+        "title": "UP-Person: Unified Parameter-Efficient Transfer Learning for Text-Based Person Retrieval",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/201595daf25b1c0e1a3035048ffdb3108b7750c7"
+      }
+    ],
+    "words": 577,
+    "papers_cited": 7,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": false,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

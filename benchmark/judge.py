@@ -1,9 +1,10 @@
 """The LLM judge (step 4.4): does each cited paper's abstract support the claim that cites it?
 
 Python can check that a citation exists (benchmark/score.py), not what a paper says. The
-judge, Amazon Nova 2 Lite (JUDGE_MODEL), reads each claim beside the cited paper's title
-and abstract and answers supported or not_supported. Nova is a different model family
-from the agents (gpt-oss) and the checker (Claude), so it has no reason to favour either.
+judge (JUDGE_MODEL) reads each claim beside the cited paper's title and abstract, quotes
+the abstract's words for each detail, and answers supported or not_supported. It is the
+model that agreed best with careful labels in step 4.5 (DeepSeek V3.2), and comes from a
+different family than the agents (gpt-oss) and the checker (Claude), so it favours neither.
 
     answer (either system) -> each cited sentence x each paper it cites = one pair
       -> abstracts from the same independent lookup as score.py (neither system's own copy)
@@ -27,24 +28,30 @@ from typing import Any, Literal
 import litellm
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from agents.researchpilot.agent import CITATION, cited_numbers
+from agents.researchpilot.agent import CITATION, cited_numbers, normalize_citations
 from servers.paper import Paper
 
 JUDGE_PROMPT = """\
 You check whether a paper's abstract supports a claim in a literature review.
 Each item has one claim (a sentence from the review) and the cited paper's title and abstract.
-- supported: the title or abstract states the claim, or directly implies it. Different wording
-  is fine; numbers, direction (better or worse) and scope must match.
-- not_supported: the abstract doesn't say it, says something narrower, weaker or different,
-  or only shares the topic.
-Judge only from the title and abstract, never from what you know about the paper.
-When unsure, answer not_supported.
+Some sentences also cite other papers; those are listed, and the parts of the sentence about
+their work are not this paper's job: judge only the part this paper could support.
+For each item:
+1. List the claim's specific details that this paper is cited for: each number with what it
+   measures, each named method, model, dataset, setting or comparison, each strong word
+   ("all", "dominant", "proves", "guarantees").
+2. For each detail, copy the abstract's exact words about it, or "" if it has none, and say
+   whether they match. A speedup is not a latency reduction; an average is not a maximum;
+   "responses" are not "citations".
+3. supported only if every detail matches; otherwise not_supported. Only the title and
+   abstract count, never what you know about the paper. When unsure, answer not_supported.
 Reply with only a JSON list, one object per item, in order:
-[{"item": 1, "verdict": "supported", "reason": "one short sentence"}]
+[{"item": 1, "details": [{"claim": "66% latency reduction", "abstract": "up to 66% speedup", "match": false}],
+  "verdict": "not_supported", "reason": "one short sentence"}]
 """
 
-# About 30 pairs per answer: a verdict and a short reason each.
-JUDGE_REPLY_TOKENS = 4096
+# About 30 pairs per answer: details with quotes, a verdict and a short reason each.
+JUDGE_REPLY_TOKENS = 8192
 # One more try if the reply isn't the JSON list asked for.
 JUDGE_TRIES = 2
 # Sentences end at . ! or ? followed by a space; "[3]." stays with its sentence.
@@ -67,33 +74,53 @@ def judge_model() -> str:
     """The judge's Bedrock model id, from JUDGE_MODEL in .env."""
     model = os.environ.get("JUDGE_MODEL", "").strip()
     if not model:
-        raise RuntimeError("Set JUDGE_MODEL in .env (Amazon Nova 2 Lite).")
+        raise RuntimeError("Set JUDGE_MODEL in .env (the judge chosen in step 4.5).")
     return model
 
 
 def claim_pairs(answer: dict[str, Any]) -> list[dict[str, Any]]:
     """Every (cited sentence, cited paper) pair in an answer.
 
-    Each pair has the sentence's number, the claim without its [n] markers, the [n] and the
-    paper id from the answer's sources. A sentence citing [2, 5] makes two pairs; an [n]
+    Each pair has the sentence's number, the claim without its [n] markers, the whole sentence,
+    the [n], the paper id from the answer's sources, and the other papers the same sentence
+    cites. A sentence with several citation markers is split at them: each paper's claim is
+    the text since the previous marker, because a marker follows the words it supports. A sentence citing [2, 5] makes two pairs; an [n]
     with no source is skipped (check_draft and read_baseline already report it).
     """
     ids = {source["n"]: source["id"] for source in answer.get("sources") or [] if source.get("id")}
     pairs = []
-    for s, sentence in enumerate(SENTENCE_END.split(answer.get("review") or "")):
-        claim = " ".join(CITATION.sub("", sentence).split())
-        for n in dict.fromkeys(cited_numbers(sentence)):
-            if n in ids:
-                pairs.append({"sentence": s, "claim": claim, "n": n, "id": ids[n]})
+    for s, sentence in enumerate(SENTENCE_END.split(normalize_citations(answer.get("review") or ""))):
+        full = " ".join(CITATION.sub("", sentence).split())
+        markers = list(CITATION.finditer(sentence))
+        cited = list(dict.fromkeys(ids[n] for n in cited_numbers(sentence) if n in ids))
+        start, seen = 0, set()
+        for marker in markers:
+            # A citation marker follows the words it supports: with several markers in one
+            # sentence, each paper gets the text since the previous marker.
+            part = " ".join(CITATION.sub("", sentence[start:marker.start()]).split()).strip(" ,;:—–-")
+            claim = part if len(markers) > 1 and part else full
+            start = marker.end()
+            for n in cited_numbers(marker.group(0)):
+                if n in ids and n not in seen:
+                    seen.add(n)
+                    others = [i for i in cited if i != ids[n]]
+                    pairs.append({"sentence": s, "claim": claim, "sentence_text": full, "n": n, "id": ids[n], "others": others})
     return pairs
 
 
 def judge_message(items: list[dict[str, Any]], papers: dict[str, Paper]) -> str:
-    """The judge's message: one numbered item per pair, with the paper's title and abstract."""
-    blocks = [
-        f"Item {i}\nClaim: {pair['claim']}\nPaper: {papers[pair['id']].title}\nAbstract: {papers[pair['id']].abstract}"
-        for i, pair in enumerate(items, 1)
-    ]
+    """The judge's message: one numbered item per pair, with the paper's title and abstract.
+
+    When the sentence also cites other papers, their titles are listed, so the judge can
+    leave those parts of the claim to them.
+    """
+    blocks = []
+    for i, pair in enumerate(items, 1):
+        also = pair.get("also_cites") or [getattr(papers.get(o), "title", o) for o in pair.get("others") or []]
+        line = f"\nThe sentence also cites: {'; '.join(also)}" if also else ""
+        whole = pair.get("sentence_text") or pair["claim"]
+        context = f"\nWhole sentence, for context: {whole}" if whole != pair["claim"] else ""
+        blocks.append(f"Item {i}\nClaim: {pair['claim']}{context}{line}\nPaper: {papers[pair['id']].title}\nAbstract: {papers[pair['id']].abstract}")
     return "\n\n".join(blocks)
 
 
@@ -149,7 +176,8 @@ async def judge_answer(answer: dict[str, Any], resolved: dict[str, Paper | None]
                 break
             except ValueError as error:
                 problem = str(error)
-    judged = [pair | {"verdict": v.verdict, "reason": v.reason} for pair, v in zip(items, verdicts, strict=False)]
+    judged = [{k: pair[k] for k in ("sentence", "claim", "n", "id")} | {"verdict": v.verdict, "reason": v.reason}
+              for pair, v in zip(items, verdicts, strict=False)]
     supported = [pair for pair in judged if pair["verdict"] == "supported"]
     sentences = {pair["sentence"] for pair in judged}
     backed = {pair["sentence"] for pair in supported}

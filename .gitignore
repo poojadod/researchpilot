@@ -24,3 +24,6 @@ wheels/
 # Private working notes: the build plan and the decision log stay on this Mac, not on GitHub.
 docs/PLAN.md
 docs/DECISIONS.md
+
+# Semantic Scholar abstracts kept for local use only (they must not be published)
+*.local.json

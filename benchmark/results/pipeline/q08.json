@@ -1,0 +1,136 @@
+{
+  "system": "pipeline",
+  "question": "q08",
+  "seconds": 29.8,
+  "tokens_in": 87631,
+  "tokens_out": 5938,
+  "cost_usd": 0.016707,
+  "answer": {
+    "review": "Speculative decoding accelerates large‑language‑model (LLM) inference by allowing a lightweight draft model to propose multiple tokens that are subsequently verified in parallel by the target model, thereby reducing the number of sequential forward passes required for autoregressive generation.  \n\nThe fundamentals of speculative decoding have recently broadened beyond traditional autoregressive (AR) drafters. DiffuSpec demonstrates that a pretrained diffusion language model can generate a multi‑token draft in a single forward pass, creating a token lattice that is later resolved into a causal path via a causal‑consistency search, and achieving up to 3× wall‑clock speedup when coupled with an adaptive draft‑length controller [1]. Recurrent Drafter (ReDrafter) further leverages a recurrent neural network conditioned on the target LLM’s hidden states, a dynamic tree‑attention beam search to prune duplicate prefixes, and knowledge‑distilled training to obtain 2.8× faster Vicuna inference on GPUs and 2.3× on Apple Silicon chips [2]. Speculative Streaming folds drafting directly into the target model by reshaping the fine‑tuning objective from next‑token to future n‑gram prediction, delivering 1.8–3.1× speedups across diverse tasks while using roughly 10 000× fewer extra parameters than auxiliary‑model approaches [3]. Dynamic speculation lookahead (DISCO) shows that a static speculation lookahead (the number of draft tokens per iteration) is suboptimal; by selecting the lookahead dynamically per iteration, DISCO improves speed by an average of 10 % without changing the generated text [4]. Finally, AdaEDL provides a training‑free entropy‑based early‑stopping rule for draft generation, adapting the draft length on‑the‑fly and consistently outperforming static‑length baselines by 10–57 % while remaining robust to high‑temperature sampling [5].\n\nAlgorithmic advances clarify how draft generation and verification interact to maximize efficiency. Speculative sampling introduces a modified rejection‑sampling scheme that lets a fast draft model generate short continuations whose parallel verification by the large target model yields a 2–2.5× decoding speedup for a 70‑billion‑parameter model, preserving the target distribution without model modifications [6]. In the multi‑draft setting, optimal‑transport analysis reveals that the acceptance rate depends critically on the draft sampling method; sampling without replacement attains higher optimal acceptance rates than with replacement, and existing verification algorithms fall short of the theoretical upper bound, suggesting room for improved verifier design [7]. Self‑Verification Speculative Decoding (SVIP) ties the draft’s prediction entropy to a dynamic length policy, achieving up to 17 % speedup on 8 K‑context MT‑Bench runs and 22 % on long‑form reasoning tasks by adapting draft lengths to entropy‑driven acceptance estimates [8]. PARD‑2 reorients draft‑model training toward maximizing consecutive token acceptance via a Confidence‑Adaptive Token objective, enabling a single draft model to operate in both target‑dependent and target‑independent modes and attaining up to 6.94× lossless acceleration on Llama 3.1‑8B, surpassing prior dual‑mode methods [9]. Parallel Token Prediction (PTP) reframes future tokens as deterministic functions of random inputs, allowing a single model call to predict multiple tokens jointly; distilled or inverse‑autoregressive training yields a 2.4× speedup on a broad speculative decoding benchmark [10].\n\nBenchmarks and system‑level implementations confirm that these algorithmic gains translate into tangible deployment benefits. Reward‑Guided Speculative Decoding (RSD) augments standard speculative decoding with a lightweight reward model that biases draft selection toward high‑reward outputs, cutting FLOPs by up to 4.4× and improving accuracy on Olympiad‑level reasoning tasks compared with parallel decoding baselines [11]. SPEED‑Bench supplies a unified, diverse benchmark suite that evaluates speculative decoding across semantic domains, batch sizes, and production serving stacks, exposing how synthetic workloads can overestimate throughput and revealing optimal draft‑length and bias settings for real‑world deployments [12]. ParallelVLM applies a training‑free draft‑then‑verify pipeline to video‑LLMs, expanding the draft window by 1.6–1.8× and achieving 2.42–3.36× speedups on large multimodal models by aligning draft and target attention through unbiased verifier‑guided pruning [13]. For sparse Mixture‑of‑Experts backbones, EVICT introduces adaptive verification that truncates inefficient draft tree branches before target verification, delivering up to 2.35× latency reduction over autoregressive decoding and 1.21× over the state‑of‑the‑art EAGLE‑3 while curbing unnecessary expert activations [14]. Simply‑Scalable Speculative Decoding (SSSD) offers a training‑free approach based on lightweight n‑gram matching and hardware‑aware speculation, matching the performance of training‑based methods while attaining up to 2.9× latency reduction and showing superior robustness under domain and language shift [15]. Collectively, these works illustrate a rapidly maturing ecosystem in which speculative decoding, through both novel drafting mechanisms and system‑level optimizations, consistently compresses LLM inference latency without compromising output quality.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2510.02358",
+        "title": "DiffuSpec: Unlocking Diffusion Language Models for Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7ab357e8e8fa692d25580ab115c8f51f581468ce"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2403.09919",
+        "title": "Recurrent Drafter for Fast Speculative Decoding in Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/a8dcaddc541b3f54a513eb1a4d3310d26fd9a761"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2402.11131",
+        "title": "Speculative Streaming: Fast LLM Inference without Auxiliary Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/25218efe864ee83bea43f8d1b0e0ed4ed81a0581"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2405.04304",
+        "title": "Dynamic Speculation Lookahead Accelerates Speculative Decoding of Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/f1aea9fe99826b63d8c546cd2be724e8724332cb"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2410.18351",
+        "title": "AdaEDL: Early Draft Stopping for Speculative Decoding of Large Language Models via an Entropy-based Lower Bound on Token Acceptance Probability",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5da1821c201f28bc5e09831c6dd96f8085fc3317"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2302.01318",
+        "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a1f8082505c7e90b0a033e1b9da0a97d67aad66c"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2502.18779",
+        "title": "Towards Optimal Multi-draft Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e04daa347c939e04c898a8a70b0cb40189125d5e"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2411.18462",
+        "title": "Draft Model Knows When to Stop: Self-Verification Speculative Decoding for Long-Form Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/1154ef4ba126a2adae3a8568f93fa72031dc693f"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2605.08632",
+        "title": "PARD-2: Target-Aligned Parallel Draft Model for Dual-Mode Speculative Decoding",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/c34208804a76f2cd56b0aefed4044eeae9135a09"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2512.21323",
+        "title": "Parallel Token Prediction for Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/38c5addc6beec271b0001bc189ff47963fac1a44"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2501.19324",
+        "title": "Reward-Guided Speculative Decoding for Efficient LLM Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7099d7a8ee2c95ecbe0e32f6b40ffa65857fcdfe"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2604.09557",
+        "title": "SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/243214a2a2fbd8546762b79047b89e21a4f41d15"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2603.19610",
+        "title": "ParallelVLM: Lossless Video-LLM Acceleration with Visual Alignment Aware Parallel Speculative Decoding",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/e27cf2695d48ab9d4fc715fc2f2712491fb78f7f"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2605.00342",
+        "title": "Making Every Verified Token Count: Adaptive Verification for MoE Speculative Decoding",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d76f0a9287944f756eb3032a77711b33db573323"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2411.05894",
+        "title": "SSSD: Simply-Scalable Speculative Decoding",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/f6d7d2eb033876daa2a97881a3a5e78abf220302"
+      }
+    ],
+    "words": 685,
+    "papers_cited": 15,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": false,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Speculative decoding accelerates large‑language‑model (LLM) inference by allowing a lightweight draft model to propose multiple tokens that are subsequently verified in parallel by the target model, thereby reducing the number of sequential forward passes required for autoregressive generation.  \n\nThe fundamentals of speculative decoding have recently broadened beyond traditional autoregressive (AR) drafters. DiffuSpec demonstrates that a pretrained diffusion language model can generate a multi‑token draft in a single forward pass, creating a token lattice that is later resolved into a causal path via a causal‑consistency search, and achieving up to 3× wall‑clock speedup when coupled with an adaptive draft‑length controller [1]. Recurrent Drafter (ReDrafter) further leverages a recurrent neural network conditioned on the target LLM’s hidden states, a dynamic tree‑attention beam search to prune duplicate prefixes, and knowledge‑distilled training to obtain 2.8× faster Vicuna inference on GPUs and 2.3× on Apple Silicon chips [2]. Speculative Streaming folds drafting directly into the target model by reshaping the fine‑tuning objective from next‑token to future n‑gram prediction, delivering 1.8–3.1× speedups across diverse tasks while using roughly 10 000× fewer extra parameters than auxiliary‑model approaches [3]. Dynamic speculation lookahead (DISCO) shows that a static speculation lookahead (the number of draft tokens per iteration) is suboptimal; by selecting the lookahead dynamically per iteration, DISCO improves speed by an average of 10 % without changing the generated text [4]. Finally, AdaEDL provides a training‑free entropy‑based early‑stopping rule for draft generation, adapting the draft length on‑the‑fly and consistently outperforming static‑length baselines by 10–57 % while remaining robust to high‑temperature sampling [5].\n\nAlgorithmic advances clarify how draft generation and verification interact to maximize efficiency. Speculative sampling introduces a modified rejection‑sampling scheme that lets a fast draft model generate short continuations whose parallel verification by the large target model yields a 2–2.5× decoding speedup for a 70‑billion‑parameter model, preserving the target distribution without model modifications [6]. In the multi‑draft setting, optimal‑transport analysis reveals that the acceptance rate depends critically on the draft sampling method; sampling without replacement attains higher optimal acceptance rates than with replacement, and existing verification algorithms fall short of the theoretical upper bound, suggesting room for improved verifier design [7]. Self‑Verification Speculative Decoding (SVIP) ties the draft’s prediction entropy to a dynamic length policy, achieving up to 17 % speedup on 8 K‑context MT‑Bench runs and 22 % on long‑form reasoning tasks by adapting draft lengths to entropy‑driven acceptance estimates [8]. PARD‑2 reorients draft‑model training toward maximizing consecutive token acceptance via a Confidence‑Adaptive Token objective, enabling a single draft model to operate in both target‑dependent and target‑independent modes and attaining up to 6.94× lossless acceleration on Llama 3.1‑8B, surpassing prior dual‑mode methods [9]. Parallel Token Prediction (PTP) reframes future tokens as deterministic functions of random inputs, allowing a single model call to predict multiple tokens jointly; distilled or inverse‑autoregressive training yields a 2.4× speedup on a broad speculative decoding benchmark [10].\n\nBenchmarks and system‑level implementations confirm that these algorithmic gains translate into tangible deployment benefits. Reward‑Guided Speculative Decoding (RSD) augments standard speculative decoding with a lightweight reward model that biases draft selection toward high‑reward outputs, cutting FLOPs by up to 4.4× and improving accuracy on Olympiad‑level reasoning tasks compared with parallel decoding baselines [11]. SPEED‑Bench supplies a unified, diverse benchmark suite that evaluates speculative decoding across semantic domains, batch sizes, and production serving stacks, exposing how synthetic workloads can overestimate throughput and revealing optimal draft‑length and bias settings for real‑world deployments [12]. ParallelVLM applies a training‑free draft‑then‑verify pipeline to video‑LLMs, expanding the draft window by 1.6–1.8× and achieving 2.42–3.36× speedups on large multimodal models by aligning draft and target attention through unbiased verifier‑guided pruning [13]. For sparse Mixture‑of‑Experts backbones, EVICT introduces adaptive verification that truncates inefficient draft tree branches before target verification, delivering up to 2.35× latency reduction over autoregressive decoding and 1.21× over the state‑of‑the‑art EAGLE‑3 while curbing unnecessary expert activations [14]. Simply‑Scalable Speculative Decoding (SSSD) offers a training‑free approach based on lightweight n‑gram matching and hardware‑aware speculation, matching the performance of training‑based methods while attaining up to 2.9× latency reduction and showing superior robustness under domain and language shift [15]. Collectively, these works illustrate a rapidly maturing ecosystem in which speculative decoding, through both novel drafting mechanisms and system‑level optimizations, consistently compresses LLM inference latency without compromising output quality.",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  }
+}

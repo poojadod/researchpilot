@@ -1,0 +1,129 @@
+{
+  "system": "pipeline",
+  "question": "q24",
+  "seconds": 51.1,
+  "tokens_in": 63014,
+  "tokens_out": 5588,
+  "cost_usd": 0.012805,
+  "answer": {
+    "review": "Mixture‑of‑Experts (MoE) models achieve efficient scaling of large language models by decoupling parameter growth from per‑token compute through conditional activation of a subset of specialized expert sub‑networks.  \n\n**MoE Architecture and Routing.**  Recent work shows that careful expert allocation and routing can dramatically reduce the parameter overhead required for multilingual expansion and balanced inference.  A layer‑wise allocation scheme called LayerMoE quantifies inter‑language similarity per layer and adds fewer experts where representations are similar, cutting the number of added experts by up to 60 % while preserving older languages [1].  At inference time, LASER adapts the routing decision to the shape of the gate‑score distribution, steering tokens toward under‑loaded experts when scores are uniform and preserving accuracy, thereby lowering latency and raising throughput without retraining [2].  Beyond heuristic gating, optimal‑transport‑based routing replaces the traditional Top‑k selector with a Sinkhorn‑regularized matching, yielding a >2× speedup in convergence and better GLUE/SuperGLUE performance under the same compute budget [3].  A binary‑integer‑programming (BIP) algorithm further guarantees exact load balance from the first training step, achieving the lowest perplexities and at least 13 % pre‑training time savings versus prior loss‑controlled methods [4].  Finally, Distributionally‑Robust Gradient Routing (DRGR) formulates routing as a bilevel sparse‑optimization problem that minimizes worst‑case loss under compute budgets, providing provable descent, gradient‑traffic regularization, and robustness to domain shift while respecting strict FLOP constraints [5].  \n\n**Training Efficiency and Scaling Laws.**  Scaling laws specific to sparse MoE architectures reveal how to allocate compute for maximal return.  By varying sparsity levels, researchers identified an optimal fraction of inactive parameters that improves both pre‑training efficiency and downstream few‑shot performance, clarifying the trade‑off between parameter count and FLOPs [6].  Looping the middle layers of a MoE transformer twice (the SMELT recipe) matches token‑level FLOPs, non‑embedding parameters, and KV‑cache size while reducing training FLOPs by 6.8–18 % on the compute‑optimal frontier; the gain is especially pronounced on code tasks and long contexts [7].  Communication‑efficient MoE parallelism (Multi‑Head LatentMoE with Head Parallel) reduces expert‑parallel traffic to O(1) regardless of the number of activated experts, delivering up to 1.61× faster training with identical accuracy [8].  Fully Sharded Sparse Data Parallelism (FSSDP) eliminates explicit expert migration by reshaping placement each iteration, yielding 1.26–2.42× speedups over expert‑rearrangement baselines [9].  The Complete‑muE framework transfers hyperparameters from dense to any MoE configuration via two bridge mappings, enabling “tune dense once, transfer to all” and achieving accelerated convergence without costly search across expert count, capacity, or granularity [10].  \n\n**Inference, Deployment, and Hardware Utilization.**  On the inference side, MoE‑Infinity exploits the high reuse of a few experts during single‑token generation on personal machines, maintaining a sparsity‑aware expert cache that prefetches and evicts experts based on observed activation traces, resulting in 3.1–16.7× per‑token latency reductions over systems such as vLLM and DeepSpeed [11].  DanceMoE moves inference to collaborative edge clusters by placing experts where their activations are most likely, using an activation‑aware placement algorithm and lightweight migration to cut latency by up to 30.6 % and reduce cross‑server traffic [13].  For FPGA deployment, MoE‑Sched coordinates multilevel scheduling—from fine‑grained streaming to module reuse—and applies hardware‑aware quantization, achieving near‑100 FPS throughput and >75 % energy savings while preserving accuracy [14].  A systematic latency study of MoE decoding reveals that expert intermediate width dominates memory pressure and that batching benefits plateau for wider experts, indicating that design choices affecting expert size and activation pattern have non‑trivial system‑level consequences beyond FLOP counts [15].  \n\nTogether, advances in expert allocation, load‑balanced routing, sparsity‑aware training recipes, and hardware‑conscious inference pipelines demonstrate that MoE models can scale language model capacity far beyond dense baselines while keeping compute, memory, and latency at practical levels.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2505.22582",
+        "title": "Less, but Better: Efficient Multilingual Expansion for LLMs via Layer-wise Mixture-of-Experts",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/adad9043d8f7714f428637d3530dd32e03729a27"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2510.03293",
+        "title": "From Score Distributions to Balance: Plug-and-Play Mixture-of-Experts Routing",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/ad46c815860cc5e93a0f991ae86970307a5aa6a8"
+      },
+      {
+        "n": 3,
+        "id": "DOI:10.1109/ijcnn60899.2024.10650737",
+        "title": "Efficient Routing in Sparse Mixture-of-Experts",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/6420b93373e8e95571471e672e3581b6e5335211"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2502.15451",
+        "title": "Binary-Integer-Programming Based Algorithm for Expert Load Balancing in Mixture-of-Experts Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/9e6169bad4a56fd94046dfa39111b458bbef8466"
+      },
+      {
+        "n": 5,
+        "id": "DOI:10.21203/rs.3.rs-8381882/v1",
+        "title": "Distributionally-Robust Gradient Routing: A Bilevel Sparse Optimization Problem for Compute-Aware Mixture-of-Experts Training",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/c63d8586fdfbd282df105d704345fe7fdccea112"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2501.12370",
+        "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2559ddde36d4a861ab54b881bbd15eb40918b159"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2609.01343",
+        "title": "SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/932212d447db50b8c350e730c17281ffe0a287bb"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2602.04870",
+        "title": "Multi-Head LatentMoE and Head Parallel: Communication-Efficient and Deterministic MoE Parallelism",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/f63748d569ba477979487b09cbf6f831ae52312e"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2502.02581",
+        "title": "Themis: Efficient Sparse Model Training Through Fully Sharded Sparse Data Parallelism",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1b02e4d80a917534afef43c17c0f8c8a4db35314"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2605.23893",
+        "title": "Complete-muE: Optimal Hyperparameter Transfer and Scaling for MoE Models",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/5979771f16b6529824468fc8f586487e0be01cfc"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2401.14361",
+        "title": "MoE-Infinity: Efficient MoE Inference on Personal Machines with Sparsity-Aware Expert Cache",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/acd9ecf5857c9e6540736295d5f3caf2002f1fb7"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2508.12851",
+        "title": "DanceMoE: Collaborative MoE Inference at the Edge via Activation-Aware Expert Placement",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/48a016d41933267f84ea6f7dbc0e6b7522aa9548"
+      },
+      {
+        "n": 14,
+        "id": "DOI:10.1109/tvlsi.2025.3604705",
+        "title": "MoE-Sched: Enabling Efficient FPGA Deployment of Mixture-of-Experts Vision Transformers via Coordinated Scheduling",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d74a252ebf5182cd0f6afa1e0458b03ee1343e3a"
+      },
+      {
+        "n": 15,
+        "id": "DOI:10.1145/3805621.3807659",
+        "title": "The Cost of Expertise: Understanding MoE Decode Performance",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/cfaa56c217d48b5efdcfbdcb907954faad3947a6"
+      }
+    ],
+    "words": 577,
+    "papers_cited": 14,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Mixture‑of‑Experts (MoE) models achieve efficient scaling of large language models by decoupling parameter growth from per‑token compute through conditional activation of a subset of specialized expert sub‑networks.  \n\n**MoE Architecture and Routing.**  Recent work shows that careful expert allocation and routing can dramatically reduce the parameter overhead required for multilingual expansion and balanced inference.  A layer‑wise allocation scheme called LayerMoE quantifies inter‑language similarity per layer and adds fewer experts where representations are similar, cutting the number of added experts by up to 60 % while preserving older languages [1].  At inference time, LASER adapts the routing decision to the shape of the gate‑score distribution, steering tokens toward under‑loaded experts when scores are uniform and preserving accuracy, thereby lowering latency and raising throughput without retraining [2].  Beyond heuristic gating, optimal‑transport‑based routing replaces the traditional Top‑k selector with a Sinkhorn‑regularized matching, yielding a >2× speedup in convergence and better GLUE/SuperGLUE performance under the same compute budget [3].  A binary‑integer‑programming (BIP) algorithm further guarantees exact load balance from the first training step, achieving the lowest perplexities and at least 13 % pre‑training time savings versus prior loss‑controlled methods [4].  Finally, Distributionally‑Robust Gradient Routing (DRGR) formulates routing as a bilevel sparse‑optimization problem that minimizes worst‑case loss under compute budgets, providing provable descent, gradient‑traffic regularization, and robustness to domain shift while respecting strict FLOP constraints [5].  \n\n**Training Efficiency and Scaling Laws.**  Scaling laws specific to sparse MoE architectures reveal how to allocate compute for maximal return.  By varying sparsity levels, researchers identified an optimal fraction of inactive parameters that improves both pre‑training efficiency and downstream few‑shot performance, clarifying the trade‑off between parameter count and FLOPs [6].  Looping the middle layers of a MoE transformer twice (the SMELT recipe) matches token‑level FLOPs, non‑embedding parameters, and KV‑cache size while reducing training FLOPs by 6.8–18 % on the compute‑optimal frontier; the gain is especially pronounced on code tasks and long contexts [7].  Communication‑efficient MoE parallelism (Multi‑Head LatentMoE with Head Parallel) reduces expert‑parallel traffic to O(1) regardless of the number of activated experts, delivering up to 1.61× faster training with identical accuracy [8].  Fully Sharded Sparse Data Parallelism (FSSDP) eliminates explicit expert migration by reshaping placement each iteration, yielding 1.26–2.42× speedups over expert‑rearrangement baselines [9].  The Complete‑muE framework transfers hyperparameters from dense to any MoE configuration via two bridge mappings, enabling “tune dense once, transfer to all” and achieving accelerated convergence without costly search across expert count, capacity, or granularity [10].  \n\n**Inference, Deployment, and Hardware Utilization.**  On the inference side, MoE‑Infinity exploits the high reuse of a few experts during single‑token generation on personal machines, maintaining a sparsity‑aware expert cache that prefetches and evicts experts based on observed activation traces, resulting in 3.1–16.7× per‑token latency reductions over systems such as vLLM and DeepSpeed [11].  DanceMoE moves inference to collaborative edge clusters by placing experts where their activations are most likely, using an activation‑aware placement algorithm and lightweight migration to cut latency by up to 30.6 % and reduce cross‑server traffic [13].  For FPGA deployment, MoE‑Sched coordinates multilevel scheduling—from fine‑grained streaming to module reuse—and applies hardware‑aware quantization, achieving near‑100 FPS throughput and >75 % energy savings while preserving accuracy [14].  A systematic latency study of MoE decoding reveals that expert intermediate width dominates memory pressure and that batching benefits plateau for wider experts, indicating that design choices affecting expert size and activation pattern have non‑trivial system‑level consequences beyond FLOP counts [15].  \n\nTogether, advances in expert allocation, load‑balanced routing, sparsity‑aware training recipes, and hardware‑conscious inference pipelines demonstrate that MoE models can scale language model capacity far beyond dense baselines while keeping compute, memory, and latency at practical levels.",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  }
+}

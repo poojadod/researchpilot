@@ -1,0 +1,25 @@
+{
+  "pairs": 47,
+  "agreement": 0.7446808510638298,
+  "kappa": 0.3349056603773584,
+  "both_supported": 29,
+  "both_not": 6,
+  "you_yes_judge_no": 8,
+  "you_no_judge_yes": 4,
+  "disagreements": [
+    "p08",
+    "p09",
+    "p13",
+    "p14",
+    "p18",
+    "p24",
+    "p27",
+    "p28",
+    "p30",
+    "p39",
+    "p40",
+    "p47"
+  ],
+  "judge_model": "mistral.mistral-large-3-675b-instruct",
+  "cost_usd": 0.025612
+}

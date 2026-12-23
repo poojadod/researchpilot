@@ -116,3 +116,8 @@ def test_the_baseline_is_one_agent_then_one_python_step(baseline: ModuleType) ->
     assert ("single_agent", "read_baseline") in edges
     assert len(edges) == 2  # START -> single_agent -> read_baseline, nothing else
     assert baseline.single_agent.tools[0] is baseline.scholar_tools
+
+
+def test_read_baseline_reads_gpt_oss_style_citations(baseline: ModuleType) -> None:
+    out = baseline.read_baseline(ctx_with([search_event([paper(1)])]), "Claim 【1】.\nReferences\n【1】 arXiv:2401.00001")
+    assert out["papers_cited"] == 1 and out["made_up_ids"] == []

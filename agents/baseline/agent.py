@@ -138,7 +138,7 @@ def read_baseline(ctx: Context, node_input: str) -> dict[str, Any]:
     reference id must be a paper search_scholar returned in this run (a made-up id is
     listed in made_up_ids). Ids are compared without regard to case.
     """
-    review, refs = split_references(node_input or "")
+    review, refs = split_references(pipeline.normalize_citations(node_input or ""))
     found = {paper_id.lower(): paper for paper_id, paper in pipeline.found_papers(ctx, AGENT_NAME).items()}
     numbers = set(pipeline.cited_numbers(review))
     cited = sorted(n for n in numbers if n in refs)

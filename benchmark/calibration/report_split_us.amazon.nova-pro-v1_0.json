@@ -1,0 +1,20 @@
+{
+  "pairs": 47,
+  "agreement": 0.851063829787234,
+  "kappa": 0.46677471636953005,
+  "both_supported": 36,
+  "both_not": 4,
+  "you_yes_judge_no": 0,
+  "you_no_judge_yes": 7,
+  "disagreements": [
+    "p06",
+    "p13",
+    "p14",
+    "p24",
+    "p28",
+    "p30",
+    "p31"
+  ],
+  "judge_model": "us.amazon.nova-pro-v1:0",
+  "cost_usd": 0.044206
+}

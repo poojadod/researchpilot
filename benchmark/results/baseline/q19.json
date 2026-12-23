@@ -1,0 +1,87 @@
+{
+  "system": "baseline",
+  "question": "q19",
+  "seconds": 22.7,
+  "tokens_in": 5112,
+  "tokens_out": 1559,
+  "cost_usd": 0.001702,
+  "answer": {
+    "review": "Hallucination detection in large language models (LLMs) has become a central research focus because erroneous but confident outputs undermine real‑world deployment. Recent work can be grouped around three complementary axes: external verification, internal signal probing, and uncertainty‑driven classification.\n\nA prominent external‑resource‑free strategy is **multi‑perspective consistency checking**, which treats the LLM as a black box and aggregates consistency scores from both the original query and the model’s own response. The authors report that this “zero‑resource” approach improves balanced accuracy by 2.3 percentage points and attains an AUC of 0.832 without any retrieval or white‑box access[1]. By contrast, a lightweight classification framework called the **Hughes Hallucination Evaluation Model (HHEM)** bypasses LLM‑based judgments entirely, achieving the highest reported accuracy of 82.2 % on QA and summarisation tasks while reducing evaluation time from hours to minutes[2]. Both methods illustrate that external signals (consistency across prompts or a dedicated classifier) can be harnessed efficiently.\n\nInternal‑signal approaches aim to exploit information already present in the generator. **Multi‑Model Contrastive Decoding (MCD)** introduces an “evil” model that flags potentially hallucinatory tokens and a “truthful” model that confirms factuality; the decoder only selects tokens supported by the truthful model, thereby reducing hallucinations and providing a token‑level detection signal[3]. A related line of work probes hidden activations: **cross‑model span‑level detection** inspects layer‑wise activation patterns of a “observer” model watching another model’s generation, successfully localising hallucination onsets at the token span level[7]. This demonstrates that internal representations, even from a different model, can reveal factual drift without external knowledge.\n\nUncertainty quantification (UQ) offers a principled way to flag low‑confidence generations. A survey of UQ methods categorises epistemic and aleatoric sources and evaluates several techniques, showing that higher uncertainty correlates with hallucination prevalence across benchmarks[8]. Building on this, a **confidence‑aware framework** estimates a response‑level confidence score, triggers evidence‑based verification when confidence is low, and applies dynamic correction, yielding high detection accuracy across diverse application domains[5].\n\nPrompt‑based self‑check methods also play a role. **SelfCheckHybrid**, which combines a natural‑language‑inference (NLI) model with tailored prompting, attains an AUC‑PR above 80 % on a Vietnamese hallucination benchmark, indicating that simple NLI checks can be adapted to less‑resource languages[4]. A recent **survey of internal and external approaches** systematically classifies these techniques, highlighting trade‑offs between reliance on external tools, latency, and the depth of factual reasoning required[6].\n\nFinally, hallucination detection for emerging diffusion‑based LLMs requires new signals. **TraceDet** extracts the entire denoising trace of a diffusion LLM, identifying sub‑traces most informative of hallucinated content and improving AUROC by 15 % over baselines designed for auto‑regressive models[9]. This illustrates that detection methods must evolve alongside generation architectures.\n\nCollectively, the literature converges on a multi‑pronged toolkit: consistency‑based external checks, internal activation or contrastive signals, uncertainty‑driven thresholds, and architecture‑specific tracing. Future research will likely blend these signals in unified, low‑latency systems that can both detect and mitigate hallucinations in real time.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "DOI:10.1631/fitee.2500180",
+        "title": "Multi-perspective consistency checking for large language model hallucination detection: a black-box zero-resource approach",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/aba67f81338e275f5ce00282f3746f021edfbfa1"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2512.22416",
+        "title": "Hallucination Detection and Evaluation of Large Language Model",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/68da1f19392c7e26b78f0038198b53a6ada66ba9"
+      },
+      {
+        "n": 3,
+        "id": "DOI:10.52202/085713-5513",
+        "title": "Alleviating Hallucinations in Large Language Models through Multi-Model Contrastive Decoding and Dynamic Hallucination Detection",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/59bcf0ba7176013fef6e916939e756356a57e54e"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.15625/vap.2025.0315",
+        "title": "Hallucination Detection Model in Generative Outputs of Large Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/9f553ab6ae3b457cdbe91295e7305a4f099bbd05"
+      },
+      {
+        "n": 5,
+        "id": "DOI:10.1109/aipeg72053.2026.11824504",
+        "title": "Confidence-Aware Hallucination Detection and Mitigation for Reliable Large Language Model Applications",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/aea109b72a587b2adfcd990bce95d9ba22dc755b"
+      },
+      {
+        "n": 6,
+        "id": "DOI:10.1109/icecte69292.2026.11429437",
+        "title": "Hallucination Detection in Large Language Model Generated Texts: A Survey of Internal and External Approaches",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/a3ba272171c72bd31d2755c5f32966db847209bd"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2610.02066",
+        "title": "External Observers May See More Clearly: Cross-Model Span-Level Hallucination Detection in Large Language Models via Hidden State Probing",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/fcad8191e71b37778997ea067983f5895a9d0766"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2510.12040",
+        "title": "Uncertainty Quantification for Hallucination Detection in Large Language Models: Foundations, Methodology, and Future Directions",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/76912e6ea42bdebb2795708dac381a9b268b391c"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2510.01274",
+        "title": "TraceDet: Hallucination Detection from the Decoding Trace of Diffusion Large Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/ba93810b44b5529d62e2e24abd50b171baf1837b"
+      }
+    ],
+    "words": 467,
+    "papers_cited": 9,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

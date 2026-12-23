@@ -582,6 +582,16 @@ MIN_PAPERS_CITED = 8
 
 # A citation in the review: [3], [3, 5], [3; 5] or a range such as [6-8] or [6–8].
 CITATION = re.compile(r"\[(\d+(?:\s*[,;–-]\s*\d+)*)\]")
+# gpt-oss sometimes writes citations its own way: 【3】, 【3†source】 or full-width ［3］.
+OTHER_CITATION = re.compile(r"[【［]\s*(\d+(?:\s*[,;–-]\s*\d+)*)[^】］\]\n]*[】］]")
+
+
+def normalize_citations(text: str) -> str:
+    """Turn every 【3】-style citation into a plain [3], so the checks and the checker see it.
+
+    Without this, a review citing 【1】…【15】 counted as citing nothing (found in step 4.5).
+    """
+    return OTHER_CITATION.sub(lambda m: f"[{m.group(1)}]", text)
 
 
 def cited_numbers(review: str) -> list[int]:
@@ -647,7 +657,7 @@ def check_draft(ctx: Context, node_input: str) -> dict[str, Any]:
     The result is also saved in state["draft"]: the citation checker sends its review and
     sources from there, and the reviser and final_review read it.
     """
-    draft = draft_checks(node_input, ctx.state["sources"])
+    draft = draft_checks(normalize_citations(node_input), ctx.state["sources"])
     ctx.state["draft"] = draft
     return draft
 
@@ -802,7 +812,7 @@ def final_review(ctx: Context, node_input: str) -> dict[str, Any]:
     draft = ctx.state["draft"]
     report = ctx.state["verdicts"]
     verdicts = report.get("verdicts") or []
-    final = draft_checks(node_input, ctx.state["sources"])
+    final = draft_checks(normalize_citations(node_input), ctx.state["sources"])
     by_paper: dict[int, set[str]] = {}
     for verdict in verdicts:
         by_paper.setdefault(verdict["n"], set()).add(verdict["verdict"])

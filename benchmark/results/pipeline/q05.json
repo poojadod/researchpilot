@@ -1,0 +1,129 @@
+{
+  "system": "pipeline",
+  "question": "q05",
+  "seconds": 23.4,
+  "tokens_in": 51363,
+  "tokens_out": 5646,
+  "cost_usd": 0.011092,
+  "answer": {
+    "review": "How language models can produce text that is explicitly tied to verifiable sources hinges on three complementary advances: retrieval‑augmented generation that supplies factual evidence, prompting or formatting strategies that make citations appear inline, and rigorous evaluation methods that check whether the cited material truly supports the generated claim.  \n\nRetrieval‑augmented generation (RAG) equips a model with a non‑parametric memory so that it can retrieve passages from an external corpus and condition its output on them, thereby creating a natural conduit for provenance.  The original RAG recipe couples a pre‑trained seq2seq generator with a dense Wikipedia index accessed by a neural retriever and shows that such systems generate more specific, diverse, and factual language than parametric‑only baselines [1].  A recent survey confirms that this paradigm mitigates hallucinations, enables continuous knowledge updates, and is now the dominant solution for knowledge‑intensive tasks [2].  Extending the idea to structured knowledge, GraphRAG adds graph‑based indexing and graph‑guided retrieval, allowing the model to capture relational information among entities for more precise, context‑aware citations [3].  Domain‑specific studies illustrate the practical impact: in medicine, a benchmark (MIRAGE) demonstrates that a carefully configured RAG pipeline improves answer accuracy by up to 18 % and reveals scaling properties of the retrieval component [4]; meanwhile, a multi‑hop benchmark shows that current RAG systems still struggle when several evidence pieces must be chained together [5].  Together, these works establish RAG as the core mechanism that supplies authentic source material for downstream citation.  \n\nBeyond the retrieval backbone, the way prompts are written and the format of the generated output strongly influence whether citations appear and are correctly placed.  Explicit “citation‑format” instructions in the prompt raise the proportion of generated sentences that contain an inline reference from 4 % to 93 % in a multi‑turn RAG setting [9].  Hierarchical citation graphs that encode foundation, development, and frontier layers enable agents to traverse scholarly lineage and produce structured, multi‑level summaries with coherent taxonomies [6].  Incorporating knowledge‑graph relations into the prompt further improves citation‑generation scores, as shown by a framework that feeds graph‑derived cues to large language models [7].  Instruction‑distillation techniques that reward format compliance can also enhance the consistency of citation styling while preserving answer quality [8].  Finally, studies on prompt compression reveal that shortening the retrieved evidence may preserve answer correctness but can cause a 40–50 % drop in grounding, underscoring the need to retain citation‑relevant spans in the prompt [10].  These findings suggest that carefully engineered prompts and formatting directives are essential for turning retrieved evidence into visible, correctly styled citations.  \n\nEvaluating whether the produced citations are faithful to the retrieved sources requires dedicated metrics and verification pipelines.  CiteGuard treats citation evaluation as attribution alignment, comparing model‑generated references with those a human would select, and achieves near‑human accuracy on a benchmark of citation‑matching tasks [13].  ProvenanceGuard goes further by parsing model traces, routing each claim to its originating source, and checking that the claimed attribution matches the evidence, thereby detecting cross‑source conflation in medical‑domain agents [14].  Domain‑specific systems such as LITERAS report 99.8 % citation‑matching accuracy by coupling robust PubMed search with multi‑agent verification loops [12], while SurveyForge introduces a multi‑dimensional evaluation suite (reference, outline, content) that quantifies citation correctness alongside overall survey quality [11].  Collectively, these evaluation frameworks provide the feedback loop needed to refine both retrieval‑augmented pipelines and prompting strategies, ensuring that generated text not only contains citations but that those citations reliably ground the statements they accompany.  \n\nBy integrating retrieval‑augmented generation, prompt‑driven citation formatting, and fine‑grained verification, language models are increasingly capable of emitting text with accurate, source‑grounded citations, moving from opaque hallucinations toward transparent, trustworthy scholarly writing.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/659bf9ce7175e1ec266ff54359e2bd76e0b7ff31"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/46f9f7b8f88f72e12cbdb21e3311f995eb6e65c5"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2408.08921",
+        "title": "Graph Retrieval-Augmented Generation: A Survey",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9ab45aa875b56335303398e84a59a3756cd9d530"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2402.13178",
+        "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b798cf6af813638fab09a8af6ad0f3df6c241485"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2401.15391",
+        "title": "MultiHop-RAG: Benchmarking Retrieval-Augmented Generation for Multi-Hop Queries",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/4e71624e90960cb003e311a0fe3b8be4c2863239"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2510.07733",
+        "title": "SurveyG: A Multi-Agent LLM Framework with Hierarchical Citation Graph for Automated Survey Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e5003e78784837b73cc0f1340993436dbe0e0d63"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2404.09763",
+        "title": "KG-CTG: Citation Generation Through Knowledge Graph-Guided Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/369167166539257852eb89d0ebb47ea703dfdb8c"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2510.20449",
+        "title": "LM-mixup: Text Data Augmentation via Language Model based Mixup",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3e2680ed21b5620800a94453b3a76e579a6306e8"
+      },
+      {
+        "n": 9,
+        "id": "DOI:10.18653/v1/2026.semeval-1.198",
+        "title": "PFW Task 8 at SemEval-2026 Task 8: Lightweight Tri-Fusion Retrieval with Prompt-Engineered Faithful Generation for Multi-Turn RAG",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/dd07921c1c9644b036207cc901a13989806d9817"
+      },
+      {
+        "n": 10,
+        "id": "DOI:10.18653/v1/2026.customnlp4u-1.19",
+        "title": "Efficiency vs. Verifiability in Evidence-Aware RAG: Does Prompt Compression Preserve Citation Grounding?",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/9d8f833e9ad4d51014d1c95366ac9fde48366798"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2503.04629",
+        "title": "SurveyForge: On the Outline Heuristics, Memory-Driven Generation, and Multi-dimensional Evaluation for Automated Survey Writing",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/235992701c6e70872f5292fd5818d5c5719063de"
+      },
+      {
+        "n": 12,
+        "id": "DOI:10.1016/j.compbiomed.2025.110363",
+        "title": "LITERAS: Biomedical literature review and citation retrieval agents",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a9ddffc92014f55ed8f9de7e27f2baf6a85644c4"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2510.17853",
+        "title": "CiteGuard: Faithful Citation Attribution for LLMs via Retrieval-Augmented Validation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/083862f590801e0b131dcbaf2173b70c5ac0b047"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2606.18037",
+        "title": "ProvenanceGuard: Source-Aware Factuality Verification for MCP-Based LLM Agents",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/18b94da685f999b80cb50da82bca6881dea377ac"
+      }
+    ],
+    "words": 578,
+    "papers_cited": 14,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "How language models can produce text that is explicitly tied to verifiable sources hinges on three complementary advances: retrieval‑augmented generation that supplies factual evidence, prompting or formatting strategies that make citations appear inline, and rigorous evaluation methods that check whether the cited material truly supports the generated claim.  \n\nRetrieval‑augmented generation (RAG) equips a model with a non‑parametric memory so that it can retrieve passages from an external corpus and condition its output on them, thereby creating a natural conduit for provenance.  The original RAG recipe couples a pre‑trained seq2seq generator with a dense Wikipedia index accessed by a neural retriever and shows that such systems generate more specific, diverse, and factual language than parametric‑only baselines [1].  A recent survey confirms that this paradigm mitigates hallucinations, enables continuous knowledge updates, and is now the dominant solution for knowledge‑intensive tasks [2].  Extending the idea to structured knowledge, GraphRAG adds graph‑based indexing and graph‑guided retrieval, allowing the model to capture relational information among entities for more precise, context‑aware citations [3].  Domain‑specific studies illustrate the practical impact: in medicine, a benchmark (MIRAGE) demonstrates that a carefully configured RAG pipeline improves answer accuracy by up to 18 % and reveals scaling properties of the retrieval component [4]; meanwhile, a multi‑hop benchmark shows that current RAG systems still struggle when several evidence pieces must be chained together [5].  Together, these works establish RAG as the core mechanism that supplies authentic source material for downstream citation.  \n\nBeyond the retrieval backbone, the way prompts are written and the format of the generated output strongly influence whether citations appear and are correctly placed.  Explicit “citation‑format” instructions in the prompt raise the proportion of generated sentences that contain an inline reference from 4 % to 93 % in a multi‑turn RAG setting [9].  Hierarchical citation graphs that encode foundation, development, and frontier layers enable agents to traverse scholarly lineage and produce structured, multi‑level summaries with coherent taxonomies [6].  Incorporating knowledge‑graph relations into the prompt further improves citation‑generation scores, as shown by a framework that feeds graph‑derived cues to large language models [7].  Instruction‑distillation techniques that reward format compliance can also enhance the consistency of citation styling while preserving answer quality [8].  Finally, studies on prompt compression reveal that shortening the retrieved evidence may preserve answer correctness but can cause a 40–50 % drop in grounding, underscoring the need to retain citation‑relevant spans in the prompt [10].  These findings suggest that carefully engineered prompts and formatting directives are essential for turning retrieved evidence into visible, correctly styled citations.  \n\nEvaluating whether the produced citations are faithful to the retrieved sources requires dedicated metrics and verification pipelines.  CiteGuard treats citation evaluation as attribution alignment, comparing model‑generated references with those a human would select, and achieves near‑human accuracy on a benchmark of citation‑matching tasks [13].  ProvenanceGuard goes further by parsing model traces, routing each claim to its originating source, and checking that the claimed attribution matches the evidence, thereby detecting cross‑source conflation in medical‑domain agents [14].  Domain‑specific systems such as LITERAS report 99.8 % citation‑matching accuracy by coupling robust PubMed search with multi‑agent verification loops [12], while SurveyForge introduces a multi‑dimensional evaluation suite (reference, outline, content) that quantifies citation correctness alongside overall survey quality [11].  Collectively, these evaluation frameworks provide the feedback loop needed to refine both retrieval‑augmented pipelines and prompting strategies, ensuring that generated text not only contains citations but that those citations reliably ground the statements they accompany.  \n\nBy integrating retrieval‑augmented generation, prompt‑driven citation formatting, and fine‑grained verification, language models are increasingly capable of emitting text with accurate, source‑grounded citations, moving from opaque hallucinations toward transparent, trustworthy scholarly writing.",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  }
+}

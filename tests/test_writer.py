@@ -101,3 +101,17 @@ def test_the_workflow_ends_with_the_writer_then_the_check(agent: ModuleType) -> 
     edges = {(edge.from_node.name, edge.to_node.name) for edge in agent.root_agent.graph.edges}
     assert ("rank_papers", "writer") in edges
     assert ("writer", "check_draft") in edges
+
+
+def test_gpt_oss_style_citations_become_plain_ones(agent: ModuleType) -> None:
+    """Found in step 4.5: a review citing 【1】 counted as citing nothing."""
+    text = "A [1]. B 【2】. C 【3†source】. D ［4］. E 【5, 6】. F 【7–8】."
+    assert agent.normalize_citations(text) == "A [1]. B [2]. C [3]. D [4]. E [5, 6]. F [7–8]."
+    assert agent.normalize_citations("No 【citation】 here.") == "No 【citation】 here."
+
+
+def test_check_draft_reads_gpt_oss_style_citations(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(state={"sources": [source(1), source(2)]})
+    result = agent.check_draft(ctx, "One claim 【1】. Another 【2†source】.")
+    assert result["papers_cited"] == 2
+    assert result["review"] == "One claim [1]. Another [2]."

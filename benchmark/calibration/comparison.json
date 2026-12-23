@@ -1,0 +1,76 @@
+{
+  "labels": "47 pairs labelled by Claude (Opus 5.5) at your request, blind to the judges; p30 corrected to match the rubric's own speedup rule; your spot-check pending",
+  "chosen": "DeepSeek V3.2, split at citation markers",
+  "runs": [
+    {
+      "model": "Nova 2 Lite",
+      "setup": "original rubric",
+      "agreement": 0.787,
+      "kappa": 0.256,
+      "cost_usd": 0.012046,
+      "report": "report_v1.json"
+    },
+    {
+      "model": "Nova Pro",
+      "setup": "quote-first rubric, whole sentences",
+      "agreement": 0.766,
+      "kappa": 0.275,
+      "cost_usd": 0.043484,
+      "report": "report_us.amazon.nova-pro-v1_0.json"
+    },
+    {
+      "model": "DeepSeek V3.2",
+      "setup": "quote-first rubric, whole sentences",
+      "agreement": 0.787,
+      "kappa": 0.408,
+      "cost_usd": 0.030985,
+      "report": "report_deepseek.v3.2.json"
+    },
+    {
+      "model": "Mistral Large 3",
+      "setup": "quote-first rubric, whole sentences",
+      "agreement": 0.745,
+      "kappa": 0.335,
+      "cost_usd": 0.025612,
+      "report": "report_mistral.mistral-large-3-675b-instruct.json"
+    },
+    {
+      "model": "Nova 2 Lite",
+      "setup": "quote-first rubric, split at citation markers",
+      "agreement": 0.766,
+      "kappa": 0.326,
+      "cost_usd": 0.029018,
+      "report": "report_split_global.amazon.nova-2-lite-v1_0.json"
+    },
+    {
+      "model": "Nova Pro",
+      "setup": "quote-first rubric, split at citation markers",
+      "agreement": 0.851,
+      "kappa": 0.467,
+      "cost_usd": 0.044206,
+      "report": "report_split_us.amazon.nova-pro-v1_0.json"
+    },
+    {
+      "model": "DeepSeek V3.2",
+      "setup": "quote-first rubric, split at citation markers",
+      "agreement": 0.851,
+      "kappa": 0.571,
+      "cost_usd": 0.030941,
+      "report": "report_split_deepseek.v3.2.json"
+    },
+    {
+      "model": "Qwen3-Next 80B",
+      "setup": "quote-first rubric, whole sentences",
+      "agreement": null,
+      "kappa": null,
+      "note": "reply was not valid JSON"
+    },
+    {
+      "model": "GLM 5.4",
+      "setup": "quote-first rubric, whole sentences",
+      "agreement": null,
+      "kappa": null,
+      "note": "refused by AWS (Marketplace model)"
+    }
+  ]
+}

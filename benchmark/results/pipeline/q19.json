@@ -1,0 +1,129 @@
+{
+  "system": "pipeline",
+  "question": "q19",
+  "seconds": 37.2,
+  "tokens_in": 66537,
+  "tokens_out": 5440,
+  "cost_usd": 0.013245,
+  "answer": {
+    "review": "Detecting and measuring hallucinations in large language models (LLMs) has become a central research focus because these systems can produce fluent yet factually incorrect statements that jeopardize trust and downstream reliability.  \n\nThe first step toward systematic measurement is a clear taxonomy of what constitutes a hallucination. Comprehensive surveys delineate two broad families: **intrinsic hallucinations**, where generated text deviates from the model’s training data, and **extrinsic hallucinations**, which conflict with external reality or user intent [1, 2]. A later overview expands this schema to cover domain‑specific manifestations such as medical or vision‑language errors, and also introduces a separate taxonomy for LLM‑based agents that distinguishes hallucinations arising at planning, reasoning, or execution stages [5]. Across these works, the authors emphasize that hallucinations are not merely factuality lapses but may involve fabricated entities, incorrect attributes, or incoherent relationships, especially in multimodal settings [4]. The surveys also catalog root causes—including data contamination, model architecture choices, and inference strategies—providing a conceptual foundation for later detection and evaluation efforts [3]. Together, these taxonomies create a shared vocabulary that makes empirical comparison of detection methods feasible.  \n\nBuilding on that vocabulary, a growing body of automated detection techniques exploits model‑internal signals or cross‑model consistency without always requiring external knowledge bases. Token‑level uncertainty quantification measures how confident a model is about each atomic claim, with the Claim‑Conditioned Probability (CCP) estimator isolating uncertainty about factual content and achieving strong fact‑checking performance on biography generation [6]. Complementary to token‑level scores, pre‑trained uncertainty‑quantification heads leverage attention‑map features to predict claim‑level hallucinations, delivering state‑of‑the‑art results across languages and domains [7]. Probabilistic frameworks such as Belief Tree Propagation construct structured sets of logically related statements and integrate continuous belief scores in a hidden‑Markov tree, improving AUROC and AUC‑PR on multiple benchmarks [8]. Black‑box approaches like Finch‑Zk compare fine‑grained outputs of diverse models prompted with semantically equivalent queries, revealing inconsistencies that signal hallucinations and even providing targeted mitigation [9]. Finally, signal‑processing methods scan hidden‑layer activations over time, applying Fast Fourier Transform to capture anomalous frequency components that correlate with erroneous reasoning steps, thereby offering a fast, knowledge‑free detector [10]. Collectively, these methods illustrate a spectrum from uncertainty‑driven introspection to cross‑model consensus as viable detection strategies.  \n\nMeasuring hallucination severity and prevalence relies on carefully constructed benchmarks and metrics. HalluLens introduces a dynamic benchmark that separates extrinsic from intrinsic hallucinations, regenerates test sets to prevent data leakage, and critiques existing suites for saturation [2]. Knowledge‑graph‑based evaluation frameworks such as GraphEval map generated statements onto KG triples, enabling explainable detection of specific factual gaps and even corrective rewriting via GraphCorrect [12]. Domain‑specific suites like MedVH focus on medical LVLMs, exposing heightened hallucination rates despite strong task performance and providing six task‑level metrics to quantify errors [14]. For abstractive summarization, ACUEval decomposes summaries into atomic content units and validates each against the source, achieving higher correlation with human judgments and offering actionable feedback for correction [15]. Broad reviews of fact‑checking practices further highlight the limitations of current metrics, argue for external evidence integration, and call for more nuanced, context‑aware evaluation protocols [11]. Together, these benchmarks and metrics supply the empirical grounding needed to assess detection methods, compare models, and track progress toward more truthful LLMs.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2311.05232",
+        "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/1e909e2a8cdacdcdff125ebcc566f37cb869a1c8"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2504.17550",
+        "title": "HalluLens: LLM Hallucination Benchmark",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/51fe85e30a4c9d66a3fa127946d1f87a6fabeac7"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2510.06265",
+        "title": "Large Language Models Hallucination: A Comprehensive Survey",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f4ed9658fa19fecd63e0daf83b3a83255ec1eac2"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2404.14233",
+        "title": "Detecting and Mitigating Hallucination in Large Vision Language Models via Fine-Grained AI Feedback",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/27d55a944b5c02b8c10eb250773d8eb082e06476"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2509.18970",
+        "title": "LLM-based Agents Suffer from Hallucinations: A Survey of Taxonomy, Methods, and Directions",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7d99c6fb68ef2de8dc2a1c67937d86b4a9e8f817"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2403.04696",
+        "title": "Fact-Checking the Output of Large Language Models via Token-Level Uncertainty Quantification",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/8c5acaafe43e710d55b08c63d567550ad26ec437"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2505.08200",
+        "title": "A Head to Predict and a Head to Question: Pre-trained Uncertainty Quantification Heads for Hallucination Detection in LLM Outputs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cca687992c11d54daed5d0c6e4d60c7f1e71bcbd"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2406.06950",
+        "title": "A Probabilistic Framework for LLM Hallucination Detection via Belief Tree Propagation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/3c030e889661048040d864450754b3f4a38ebd2b"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2508.14314",
+        "title": "Zero-knowledge LLM hallucination detection and mitigation through fine-grained cross-model consistency",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/868b62765e7f42a26938faf33d938e8070b0eecf"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2509.13154",
+        "title": "LLM Hallucination Detection: A Fast Fourier Transform Method Based on Hidden Layer Temporal Signals",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3b0531744415d84f84295251fe7761b1379d0094"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2508.03860",
+        "title": "Hallucination to truth: a review of fact-checking and factuality evaluation in large language models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f60bb389d81905a12c3bc2fe329419d11358c214"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2407.10793",
+        "title": "GraphEval: A Knowledge-Graph Based LLM Hallucination Evaluation Framework",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/8129729be4fffcf1ecad00325ee809cde46dec23"
+      },
+      {
+        "n": 14,
+        "id": "DOI:10.1002/aisy.202500255",
+        "title": "MedVH: Toward Systematic Evaluation of Hallucination for Large Vision Language Models in the Medical Context",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/d6220ba1d53eed960b07d64ed68d71f3bf669589"
+      },
+      {
+        "n": 15,
+        "id": "DOI:10.18653/v1/2024.findings-acl.597",
+        "title": "ACUEval: Fine-grained Hallucination Evaluation and Correction for Abstractive Summarization",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/170abc1fbb39c49c5fb1fd2b1273239826739a3f"
+      }
+    ],
+    "words": 511,
+    "papers_cited": 14,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Detecting and measuring hallucinations in large language models (LLMs) has become a central research focus because these systems can produce fluent yet factually incorrect statements that jeopardize trust and downstream reliability.  \n\nThe first step toward systematic measurement is a clear taxonomy of what constitutes a hallucination. Comprehensive surveys delineate two broad families: **intrinsic hallucinations**, where generated text deviates from the model’s training data, and **extrinsic hallucinations**, which conflict with external reality or user intent [1, 2]. A later overview expands this schema to cover domain‑specific manifestations such as medical or vision‑language errors, and also introduces a separate taxonomy for LLM‑based agents that distinguishes hallucinations arising at planning, reasoning, or execution stages [5]. Across these works, the authors emphasize that hallucinations are not merely factuality lapses but may involve fabricated entities, incorrect attributes, or incoherent relationships, especially in multimodal settings [4]. The surveys also catalog root causes—including data contamination, model architecture choices, and inference strategies—providing a conceptual foundation for later detection and evaluation efforts [3]. Together, these taxonomies create a shared vocabulary that makes empirical comparison of detection methods feasible.  \n\nBuilding on that vocabulary, a growing body of automated detection techniques exploits model‑internal signals or cross‑model consistency without always requiring external knowledge bases. Token‑level uncertainty quantification measures how confident a model is about each atomic claim, with the Claim‑Conditioned Probability (CCP) estimator isolating uncertainty about factual content and achieving strong fact‑checking performance on biography generation [6]. Complementary to token‑level scores, pre‑trained uncertainty‑quantification heads leverage attention‑map features to predict claim‑level hallucinations, delivering state‑of‑the‑art results across languages and domains [7]. Probabilistic frameworks such as Belief Tree Propagation construct structured sets of logically related statements and integrate continuous belief scores in a hidden‑Markov tree, improving AUROC and AUC‑PR on multiple benchmarks [8]. Black‑box approaches like Finch‑Zk compare fine‑grained outputs of diverse models prompted with semantically equivalent queries, revealing inconsistencies that signal hallucinations and even providing targeted mitigation [9]. Finally, signal‑processing methods scan hidden‑layer activations over time, applying Fast Fourier Transform to capture anomalous frequency components that correlate with erroneous reasoning steps, thereby offering a fast, knowledge‑free detector [10]. Collectively, these methods illustrate a spectrum from uncertainty‑driven introspection to cross‑model consensus as viable detection strategies.  \n\nMeasuring hallucination severity and prevalence relies on carefully constructed benchmarks and metrics. HalluLens introduces a dynamic benchmark that separates extrinsic from intrinsic hallucinations, regenerates test sets to prevent data leakage, and critiques existing suites for saturation [2]. Knowledge‑graph‑based evaluation frameworks such as GraphEval map generated statements onto KG triples, enabling explainable detection of specific factual gaps and even corrective rewriting via GraphCorrect [12]. Domain‑specific suites like MedVH focus on medical LVLMs, exposing heightened hallucination rates despite strong task performance and providing six task‑level metrics to quantify errors [14]. For abstractive summarization, ACUEval decomposes summaries into atomic content units and validates each against the source, achieving higher correlation with human judgments and offering actionable feedback for correction [15]. Broad reviews of fact‑checking practices further highlight the limitations of current metrics, argue for external evidence integration, and call for more nuanced, context‑aware evaluation protocols [11]. Together, these benchmarks and metrics supply the empirical grounding needed to assess detection methods, compare models, and track progress toward more truthful LLMs.",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  }
+}

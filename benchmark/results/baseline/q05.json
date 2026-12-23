@@ -1,0 +1,87 @@
+{
+  "system": "baseline",
+  "question": "q05",
+  "seconds": 14.1,
+  "tokens_in": 5857,
+  "tokens_out": 1882,
+  "cost_usd": 0.002008,
+  "answer": {
+    "review": "Retrieval‑augmented generation (RAG) has become the dominant paradigm for producing language‑model outputs that are anchored in external evidence.  In a typical RAG pipeline the model first queries a searchable knowledge base, retrieves the most relevant documents, and then conditions its generative component on those passages so that the final answer can be accompanied by explicit citations.  Recent work explores several orthogonal design choices that together determine how faithfully a model can cite its sources.\n\n**Retrieval and indexing.**  Small‑scale deployments that must run on modest hardware have turned to efficient vector indexes such as HNSW.  Putra et al. demonstrate a “low‑memory, local RAG” system that couples Llama‑3.2‑1B‑Instruct with PostgreSQL pgvector and HNSW indexing to retrieve passages from the Sahih al‑Bukhari corpus, reporting a 117 % improvement in the RAGAS faithfulness metric and a 50 % boost in answer relevance [3].  In the legal domain, Awasthi and Khaparde benchmark five small language models on a BM25‑based retriever over a public case‑law corpus, introducing the notions of “citation‑grounded response rate” and “citation precision” to quantify how often retrieved cases are actually cited [5].\n\n**Prompting and self‑citation.**  Large models can be coaxed into producing citations by inserting a “self‑citation” instruction in the prompt.  However, Wallat et al. find that many such citations are post‑rationalised: the model mentions a source without having used its content in the generation.  Their analysis distinguishes “citation correctness” (the source does support the statement) from “citation faithfulness” (the model truly relied on the source), showing that up to 57 % of citations fail the latter test [1].  To address this, Qi et al. propose MIRAGE, which extracts model‑internal saliency signals to pair answer tokens with the retrieved documents that most influenced them.  Human‑aligned evaluations on multilingual QA show that MIRAGE achieves citation quality comparable to self‑citation while guaranteeing a tighter link between the text and the evidence [8].\n\n**Domain‑specific adaptations.**  Across specialized fields, integrating domain‑tailored corpora and evaluation criteria improves both accuracy and citation relevance.  A secure, institution‑deployed radiology RAG system achieves citation relevance scores indistinguishable from GPT‑4‑Consensus while remaining on‑premise, confirming that privacy‑preserving RAG can match commercial baselines [2].  In nursing, the NurRAG framework adds a supervised question‑filter and evidence‑conditioned generation module, yielding a rise in ROUGE‑L from ≈30 % to ≈64 % and a 26 % absolute gain in answer accuracy, together with substantially fewer hallucinated citations [4].  For ESG reporting, EcoSmartGuide leverages an LLM‑RAG stack to generate regulatory disclosures with a reported 95 % citation accuracy, highlighting the practical impact of citation‑grounded generation for sustainability analytics [7].\n\n**Improving citation quality without labelled data.**  Automatic local fine‑tuning (ALoFTRAG) generates synthetic training pairs by prompting the base model, filters them, and applies LoRA adaptation.  Across 20 datasets in 26 languages the method raises average citation accuracy by 8.3 % and answer correctness by 3.0 %, demonstrating that high‑quality citation behaviour can be obtained without expensive human annotations [6].\n\n**Multilingual and cross‑lingual evidence.**  Most RACG research focuses on English, but Liang et al. introduce a plug‑and‑play multilingual retriever and citation generator (RAMCG) that draws evidence from a multilingual knowledge base and produces citations in the query language.  Experiments show superior multilingual citation precision relative to baselines, suggesting a path toward globally trustworthy LLM assistants [9].\n\nTaken together, these studies outline a recipe for citation‑enabled generation: (1) build a high‑recall, low‑latency retriever with appropriate indexing; (2) condition generation on retrieved passages using evidence‑aware prompting or model‑internal attribution; (3) evaluate both citation correctness and faithfulness; and (4) adapt the pipeline to domain constraints through local fine‑tuning or privacy‑preserving deployment.  By jointly addressing retrieval quality, attribution fidelity, and domain adaptation, language models can produce text that not only cites sources but does so in a verifiable and trustworthy manner.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "DOI:10.1145/3731120.3744592",
+        "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cdfe1fd4bae2e2e2b335621e3f97d5b963be3870"
+      },
+      {
+        "n": 2,
+        "id": "DOI:10.3390/inventions10040055",
+        "title": "Custom-Tailored Radiology Research via Retrieval-Augmented Generation: A Secure Institutionally Deployed Large Language Model System",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a10ab6d0d0a547323aadccd7ee0380f5bcd33ed4"
+      },
+      {
+        "n": 3,
+        "id": "DOI:10.47065/josh.v7i4.10467",
+        "title": "Optimasi Model Retrieval-Augmented Generation Menggunakan Algoritma Indeks HNSW Lokal pada Small Language Model untuk Mitigasi Halusinasi Hadis Bukhari",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/f311e949335828c573f86e84a93c5eb4077ca753"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.1016/j.ijnss.2025.10.005",
+        "title": "Nursing Retrieval-Augmented Generation: Retrieval augmented generation for nursing question answering with large language models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b6e84aa610d02a9476e6d3c0f9329b5ad0d51c8c"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2612.01130",
+        "title": "Benchmarking Small Language Models for Legal Retrieval-Augmented Generation: Structural Validity, Citation Compliance, and Inference Efficiency",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d091f8b27a526b32065ae4a6274d27673a91f61e"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2501.11929",
+        "title": "ALoFTRAG: Automatic Local Fine Tuning for Retrieval Augmented Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/c43001708b4b7979dc452f48fbf088be005eadf0"
+      },
+      {
+        "n": 7,
+        "id": "DOI:10.1109/ecbios61468.2024.10885500",
+        "title": "EcoSmartGuide: Language Learning Model and Retrieval-Augmented Generation-Based Platform for Streamlined Environmental, Social, and Governance Information Access and Report Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/69fdbb4443090f3b3a8a13c650a580c242a44f36"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2406.13663",
+        "title": "Model Internals-based Answer Attribution for Trustworthy Retrieval-Augmented Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/90193735c3a84cf608409007df1bf409fd6635c6"
+      },
+      {
+        "n": 9,
+        "id": "DOI:10.1109/icassp49660.2025.10888712",
+        "title": "Retrieval-Augmented Multilingual Citation Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cb062e518c4e53117241cd4bad134628d9635bcf"
+      }
+    ],
+    "words": 598,
+    "papers_cited": 9,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

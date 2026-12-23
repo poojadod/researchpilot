@@ -1,0 +1,23 @@
+{
+  "pairs": 47,
+  "agreement": 0.7872340425531915,
+  "kappa": 0.4080604534005037,
+  "both_supported": 31,
+  "both_not": 6,
+  "you_yes_judge_no": 6,
+  "you_no_judge_yes": 4,
+  "disagreements": [
+    "p01",
+    "p06",
+    "p14",
+    "p18",
+    "p24",
+    "p28",
+    "p30",
+    "p32",
+    "p44",
+    "p45"
+  ],
+  "judge_model": "deepseek.v3.2",
+  "cost_usd": 0.030985
+}

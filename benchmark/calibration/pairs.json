@@ -1,0 +1,480 @@
+[
+  {
+    "pair": "p01",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "Experiments show superior multilingual citation precision relative to baselines, suggesting a path toward globally trustworthy LLM assistants .",
+    "sentence_text": "Experiments show superior multilingual citation precision relative to baselines, suggesting a path toward globally trustworthy LLM assistants .",
+    "id": "DOI:10.1109/icassp49660.2025.10888712",
+    "title": "Retrieval-Augmented Multilingual Citation Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p02",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Simply‑Scalable Speculative Decoding (SSSD) offers a training‑free approach based on lightweight n‑gram matching and hardware‑aware speculation, matching the performance of training‑based methods while attaining up to 2.9× latency reduction and showing superior robustness under domain and language shift .",
+    "sentence_text": "Simply‑Scalable Speculative Decoding (SSSD) offers a training‑free approach based on lightweight n‑gram matching and hardware‑aware speculation, matching the performance of training‑based methods while attaining up to 2.9× latency reduction and showing superior robustness under domain and language shift .",
+    "id": "arXiv:2411.05894",
+    "title": "SSSD: Simply-Scalable Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p03",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "In mobile‑NPU environments, the sd.npu framework pipelines graph loading with chunked pre‑fill and employs a “NPU‑centric speculative decoding” that fills idle cycles with validated draft tokens, reporting 1.06‑3.81× speed‑ups across Retrieval‑Augmented Generation tasks .",
+    "sentence_text": "In mobile‑NPU environments, the sd.npu framework pipelines graph loading with chunked pre‑fill and employs a “NPU‑centric speculative decoding” that fills idle cycles with validated draft tokens, reporting 1.06‑3.81× speed‑ups across Retrieval‑Augmented Generation tasks .",
+    "id": "arXiv:2510.22641",
+    "title": "FastVLM: Self-Speculative Decoding for Fast Vision-Language Model Inference",
+    "also_cites": []
+  },
+  {
+    "pair": "p04",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Speculative sampling introduces a modified rejection‑sampling scheme that lets a fast draft model generate short continuations whose parallel verification by the large target model yields a 2–2.5× decoding speedup for a 70‑billion‑parameter model, preserving the target distribution without model modifications .",
+    "sentence_text": "Speculative sampling introduces a modified rejection‑sampling scheme that lets a fast draft model generate short continuations whose parallel verification by the large target model yields a 2–2.5× decoding speedup for a 70‑billion‑parameter model, preserving the target distribution without model modifications .",
+    "id": "arXiv:2302.01318",
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "also_cites": []
+  },
+  {
+    "pair": "p05",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "The TPP‑SD method transfers the draft‑verification idea to transformer‑based temporal point‑process sampling, using a small draft transformer to propose candidate events that a larger model verifies in parallel, and shows 2‑6× acceleration while preserving the exact output distribution .",
+    "sentence_text": "The TPP‑SD method transfers the draft‑verification idea to transformer‑based temporal point‑process sampling, using a small draft transformer to propose candidate events that a larger model verifies in parallel, and shows 2‑6× acceleration while preserving the exact output distribution .",
+    "id": "arXiv:2507.09252",
+    "title": "TPP-SD: Accelerating Transformer Point Process Sampling with Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p06",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Extending the idea to structured knowledge, GraphRAG adds graph‑based indexing and graph‑guided retrieval, allowing the model to capture relational information among entities for more precise, context‑aware citations .",
+    "sentence_text": "Extending the idea to structured knowledge, GraphRAG adds graph‑based indexing and graph‑guided retrieval, allowing the model to capture relational information among entities for more precise, context‑aware citations .",
+    "id": "arXiv:2408.08921",
+    "title": "Graph Retrieval-Augmented Generation: A Survey",
+    "also_cites": []
+  },
+  {
+    "pair": "p07",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "A secure, institution‑deployed radiology RAG system achieves citation relevance scores indistinguishable from GPT‑4‑Consensus while remaining on‑premise, confirming that privacy‑preserving RAG can match commercial baselines .",
+    "sentence_text": "A secure, institution‑deployed radiology RAG system achieves citation relevance scores indistinguishable from GPT‑4‑Consensus while remaining on‑premise, confirming that privacy‑preserving RAG can match commercial baselines .",
+    "id": "DOI:10.3390/inventions10040055",
+    "title": "Custom-Tailored Radiology Research via Retrieval-Augmented Generation: A Secure Institutionally Deployed Large Language Model System",
+    "also_cites": []
+  },
+  {
+    "pair": "p08",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "meanwhile, a multi‑hop benchmark shows that current RAG systems still struggle when several evidence pieces must be chained together",
+    "sentence_text": "Domain‑specific studies illustrate the practical impact: in medicine, a benchmark (MIRAGE) demonstrates that a carefully configured RAG pipeline improves answer accuracy by up to 18 % and reveals scaling properties of the retrieval component ; meanwhile, a multi‑hop benchmark shows that current RAG systems still struggle when several evidence pieces must be chained together .",
+    "id": "arXiv:2401.15391",
+    "title": "MultiHop-RAG: Benchmarking Retrieval-Augmented Generation for Multi-Hop Queries",
+    "also_cites": [
+      "Benchmarking Retrieval-Augmented Generation for Medicine"
+    ]
+  },
+  {
+    "pair": "p09",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "In the legal domain, Awasthi and Khaparde benchmark five small language models on a BM25‑based retriever over a public case‑law corpus, introducing the notions of “citation‑grounded response rate” and “citation precision” to quantify how often retrieved cases are actually cited .",
+    "sentence_text": "In the legal domain, Awasthi and Khaparde benchmark five small language models on a BM25‑based retriever over a public case‑law corpus, introducing the notions of “citation‑grounded response rate” and “citation precision” to quantify how often retrieved cases are actually cited .",
+    "id": "arXiv:2612.01130",
+    "title": "Benchmarking Small Language Models for Legal Retrieval-Augmented Generation: Structural Validity, Citation Compliance, and Inference Efficiency",
+    "also_cites": []
+  },
+  {
+    "pair": "p10",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Instruction‑distillation techniques that reward format compliance can also enhance the consistency of citation styling while preserving answer quality .",
+    "sentence_text": "Instruction‑distillation techniques that reward format compliance can also enhance the consistency of citation styling while preserving answer quality .",
+    "id": "arXiv:2510.20449",
+    "title": "LM-mixup: Text Data Augmentation via Language Model based Mixup",
+    "also_cites": []
+  },
+  {
+    "pair": "p11",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "On the server side, **LayerSkip** integrates early‑exit training with a self‑speculative procedure that uses early layers as a draft and later layers for verification, achieving up to 2.16× speed‑up on summarization and coding workloads while keeping the memory footprint lower than classic speculative decoders .",
+    "sentence_text": "On the server side, **LayerSkip** integrates early‑exit training with a self‑speculative procedure that uses early layers as a draft and later layers for verification, achieving up to 2.16× speed‑up on summarization and coding workloads while keeping the memory footprint lower than classic speculative decoders .",
+    "id": "arXiv:2404.16710",
+    "title": "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p12",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Parallel Token Prediction (PTP) reframes future tokens as deterministic functions of random inputs, allowing a single model call to predict multiple tokens jointly; distilled or inverse‑autoregressive training yields a 2.4× speedup on a broad speculative decoding benchmark .",
+    "sentence_text": "Parallel Token Prediction (PTP) reframes future tokens as deterministic functions of random inputs, allowing a single model call to predict multiple tokens jointly; distilled or inverse‑autoregressive training yields a 2.4× speedup on a broad speculative decoding benchmark .",
+    "id": "arXiv:2512.21323",
+    "title": "Parallel Token Prediction for Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p13",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "In nursing, the NurRAG framework adds a supervised question‑filter and evidence‑conditioned generation module, yielding a rise in ROUGE‑L from ≈30 % to ≈64 % and a 26 % absolute gain in answer accuracy, together with substantially fewer hallucinated citations .",
+    "sentence_text": "In nursing, the NurRAG framework adds a supervised question‑filter and evidence‑conditioned generation module, yielding a rise in ROUGE‑L from ≈30 % to ≈64 % and a 26 % absolute gain in answer accuracy, together with substantially fewer hallucinated citations .",
+    "id": "DOI:10.1016/j.ijnss.2025.10.005",
+    "title": "Nursing Retrieval-Augmented Generation: Retrieval augmented generation for nursing question answering with large language models",
+    "also_cites": []
+  },
+  {
+    "pair": "p14",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "SPEED‑Bench supplies a unified, diverse benchmark suite that evaluates speculative decoding across semantic domains, batch sizes, and production serving stacks, exposing how synthetic workloads can overestimate throughput and revealing optimal draft‑length and bias settings for real‑world deployments .",
+    "sentence_text": "SPEED‑Bench supplies a unified, diverse benchmark suite that evaluates speculative decoding across semantic domains, batch sizes, and production serving stacks, exposing how synthetic workloads can overestimate throughput and revealing optimal draft‑length and bias settings for real‑world deployments .",
+    "id": "arXiv:2604.09557",
+    "title": "SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p15",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "demonstrate a “low‑memory, local RAG” system that couples Llama‑3.2‑1B‑Instruct with PostgreSQL pgvector and HNSW indexing to retrieve passages from the Sahih al‑Bukhari corpus, reporting a 117 % improvement in the RAGAS faithfulness metric and a 50 % boost in answer relevance .",
+    "sentence_text": "demonstrate a “low‑memory, local RAG” system that couples Llama‑3.2‑1B‑Instruct with PostgreSQL pgvector and HNSW indexing to retrieve passages from the Sahih al‑Bukhari corpus, reporting a 117 % improvement in the RAGAS faithfulness metric and a 50 % boost in answer relevance .",
+    "id": "DOI:10.47065/josh.v7i4.10467",
+    "title": "Optimasi Model Retrieval-Augmented Generation Menggunakan Algoritma Indeks HNSW Lokal pada Small Language Model untuk Mitigasi Halusinasi Hadis Bukhari",
+    "also_cites": []
+  },
+  {
+    "pair": "p16",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Hierarchical citation graphs that encode foundation, development, and frontier layers enable agents to traverse scholarly lineage and produce structured, multi‑level summaries with coherent taxonomies .",
+    "sentence_text": "Hierarchical citation graphs that encode foundation, development, and frontier layers enable agents to traverse scholarly lineage and produce structured, multi‑level summaries with coherent taxonomies .",
+    "id": "arXiv:2510.07733",
+    "title": "SurveyG: A Multi-Agent LLM Framework with Hierarchical Citation Graph for Automated Survey Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p17",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "Similarly, **STree** extends speculative decoding to hybrid state‑space models, exploiting the linear structure of accumulated state transition matrices to enable a tree‑based verification stage that outperforms vanilla speculative decoding for SSMs .",
+    "sentence_text": "Similarly, **STree** extends speculative decoding to hybrid state‑space models, exploiting the linear structure of accumulated state transition matrices to enable a tree‑based verification stage that outperforms vanilla speculative decoding for SSMs .",
+    "id": "arXiv:2505.14969",
+    "title": "STree: Speculative Tree Decoding for Hybrid State-Space Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p18",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "while SurveyForge introduces a multi‑dimensional evaluation suite (reference, outline, content) that quantifies citation correctness alongside overall survey quality",
+    "sentence_text": "Domain‑specific systems such as LITERAS report 99.8 % citation‑matching accuracy by coupling robust PubMed search with multi‑agent verification loops , while SurveyForge introduces a multi‑dimensional evaluation suite (reference, outline, content) that quantifies citation correctness alongside overall survey quality .",
+    "id": "arXiv:2503.04629",
+    "title": "SurveyForge: On the Outline Heuristics, Memory-Driven Generation, and Multi-dimensional Evaluation for Automated Survey Writing",
+    "also_cites": [
+      "LITERAS: Biomedical literature review and citation retrieval agents"
+    ]
+  },
+  {
+    "pair": "p19",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "Across 20 datasets in 26 languages the method raises average citation accuracy by 8.3 % and answer correctness by 3.0 %, demonstrating that high‑quality citation behaviour can be obtained without expensive human annotations .",
+    "sentence_text": "Across 20 datasets in 26 languages the method raises average citation accuracy by 8.3 % and answer correctness by 3.0 %, demonstrating that high‑quality citation behaviour can be obtained without expensive human annotations .",
+    "id": "arXiv:2501.11929",
+    "title": "ALoFTRAG: Automatic Local Fine Tuning for Retrieval Augmented Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p20",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "ParallelVLM applies a training‑free draft‑then‑verify pipeline to video‑LLMs, expanding the draft window by 1.6–1.8× and achieving 2.42–3.36× speedups on large multimodal models by aligning draft and target attention through unbiased verifier‑guided pruning .",
+    "sentence_text": "ParallelVLM applies a training‑free draft‑then‑verify pipeline to video‑LLMs, expanding the draft window by 1.6–1.8× and achieving 2.42–3.36× speedups on large multimodal models by aligning draft and target attention through unbiased verifier‑guided pruning .",
+    "id": "arXiv:2603.19610",
+    "title": "ParallelVLM: Lossless Video-LLM Acceleration with Visual Alignment Aware Parallel Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p21",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "The first concrete algorithm, **speculative sampling**, demonstrates that a fast draft model can generate short continuations whose parallel scoring cost is comparable to sampling a single token from the large model .",
+    "sentence_text": "The first concrete algorithm, **speculative sampling**, demonstrates that a fast draft model can generate short continuations whose parallel scoring cost is comparable to sampling a single token from the large model .",
+    "id": "arXiv:2302.01318",
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "also_cites": []
+  },
+  {
+    "pair": "p22",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "In the multi‑draft setting, optimal‑transport analysis reveals that the acceptance rate depends critically on the draft sampling method; sampling without replacement attains higher optimal acceptance rates than with replacement, and existing verification algorithms fall short of the theoretical upper bound, suggesting room for improved verifier design .",
+    "sentence_text": "In the multi‑draft setting, optimal‑transport analysis reveals that the acceptance rate depends critically on the draft sampling method; sampling without replacement attains higher optimal acceptance rates than with replacement, and existing verification algorithms fall short of the theoretical upper bound, suggesting room for improved verifier design .",
+    "id": "arXiv:2502.18779",
+    "title": "Towards Optimal Multi-draft Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p23",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "Mamba‑based drafters replace quadratic‑complexity Transformers with linear‑time state‑space models, offering faster drafting and lower memory usage while retaining cross‑model adaptability; a test‑time tree search further improves draft quality, matching state‑of‑the‑art self‑speculative methods .",
+    "sentence_text": "Mamba‑based drafters replace quadratic‑complexity Transformers with linear‑time state‑space models, offering faster drafting and lower memory usage while retaining cross‑model adaptability; a test‑time tree search further improves draft quality, matching state‑of‑the‑art self‑speculative methods .",
+    "id": "arXiv:2506.01206",
+    "title": "Mamba Drafters for Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p24",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "PARD‑2 reorients draft‑model training toward maximizing consecutive token acceptance via a Confidence‑Adaptive Token objective, enabling a single draft model to operate in both target‑dependent and target‑independent modes and attaining up to 6.94× lossless acceleration on Llama 3.1‑8B, surpassing prior dual‑mode methods .",
+    "sentence_text": "PARD‑2 reorients draft‑model training toward maximizing consecutive token acceptance via a Confidence‑Adaptive Token objective, enabling a single draft model to operate in both target‑dependent and target‑independent modes and attaining up to 6.94× lossless acceleration on Llama 3.1‑8B, surpassing prior dual‑mode methods .",
+    "id": "arXiv:2605.08632",
+    "title": "PARD-2: Target-Aligned Parallel Draft Model for Dual-Mode Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p25",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "Their analysis distinguishes “citation correctness” (the source does support the statement) from “citation faithfulness” (the model truly relied on the source), showing that up to 57 % of citations fail the latter test .",
+    "sentence_text": "Their analysis distinguishes “citation correctness” (the source does support the statement) from “citation faithfulness” (the model truly relied on the source), showing that up to 57 % of citations fail the latter test .",
+    "id": "DOI:10.1145/3731120.3744592",
+    "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+    "also_cites": []
+  },
+  {
+    "pair": "p26",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "A recent survey confirms that this paradigm mitigates hallucinations, enables continuous knowledge updates, and is now the dominant solution for knowledge‑intensive tasks .",
+    "sentence_text": "A recent survey confirms that this paradigm mitigates hallucinations, enables continuous knowledge updates, and is now the dominant solution for knowledge‑intensive tasks .",
+    "id": "arXiv:2312.10997",
+    "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+    "also_cites": []
+  },
+  {
+    "pair": "p27",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "For ESG reporting, EcoSmartGuide leverages an LLM‑RAG stack to generate regulatory disclosures with a reported 95 % citation accuracy, highlighting the practical impact of citation‑grounded generation for sustainability analytics .",
+    "sentence_text": "For ESG reporting, EcoSmartGuide leverages an LLM‑RAG stack to generate regulatory disclosures with a reported 95 % citation accuracy, highlighting the practical impact of citation‑grounded generation for sustainability analytics .",
+    "id": "DOI:10.1109/ecbios61468.2024.10885500",
+    "title": "EcoSmartGuide: Language Learning Model and Retrieval-Augmented Generation-Based Platform for Streamlined Environmental, Social, and Governance Information Access and Report Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p28",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Speculative Streaming folds drafting directly into the target model by reshaping the fine‑tuning objective from next‑token to future n‑gram prediction, delivering 1.8–3.1× speedups across diverse tasks while using roughly 10 000× fewer extra parameters than auxiliary‑model approaches .",
+    "sentence_text": "Speculative Streaming folds drafting directly into the target model by reshaping the fine‑tuning objective from next‑token to future n‑gram prediction, delivering 1.8–3.1× speedups across diverse tasks while using roughly 10 000× fewer extra parameters than auxiliary‑model approaches .",
+    "id": "arXiv:2402.11131",
+    "title": "Speculative Streaming: Fast LLM Inference without Auxiliary Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p29",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "**AdaSpec** introduces an adaptive controller that tunes draft length and verification thresholds according to dynamic request loads, achieving up to 66 % latency reduction while meeting service‑level objectives .",
+    "sentence_text": "**AdaSpec** introduces an adaptive controller that tunes draft length and verification thresholds according to dynamic request loads, achieving up to 66 % latency reduction while meeting service‑level objectives .",
+    "id": "arXiv:2503.05096",
+    "title": "AdaSpec: Adaptive Speculative Decoding for Fast, SLO-Aware Large Language Model Serving",
+    "also_cites": []
+  },
+  {
+    "pair": "p30",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "For sparse Mixture‑of‑Experts backbones, EVICT introduces adaptive verification that truncates inefficient draft tree branches before target verification, delivering up to 2.35× latency reduction over autoregressive decoding and 1.21× over the state‑of‑the‑art EAGLE‑3 while curbing unnecessary expert activations .",
+    "sentence_text": "For sparse Mixture‑of‑Experts backbones, EVICT introduces adaptive verification that truncates inefficient draft tree branches before target verification, delivering up to 2.35× latency reduction over autoregressive decoding and 1.21× over the state‑of‑the‑art EAGLE‑3 while curbing unnecessary expert activations .",
+    "id": "arXiv:2605.00342",
+    "title": "Making Every Verified Token Count: Adaptive Verification for MoE Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p31",
+    "system": "baseline",
+    "question": "q05",
+    "claim": "Human‑aligned evaluations on multilingual QA show that MIRAGE achieves citation quality comparable to self‑citation while guaranteeing a tighter link between the text and the evidence .",
+    "sentence_text": "Human‑aligned evaluations on multilingual QA show that MIRAGE achieves citation quality comparable to self‑citation while guaranteeing a tighter link between the text and the evidence .",
+    "id": "arXiv:2406.13663",
+    "title": "Model Internals-based Answer Attribution for Trustworthy Retrieval-Augmented Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p32",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Explicit “citation‑format” instructions in the prompt raise the proportion of generated sentences that contain an inline reference from 4 % to 93 % in a multi‑turn RAG setting .",
+    "sentence_text": "Explicit “citation‑format” instructions in the prompt raise the proportion of generated sentences that contain an inline reference from 4 % to 93 % in a multi‑turn RAG setting .",
+    "id": "DOI:10.18653/v1/2026.semeval-1.198",
+    "title": "PFW Task 8 at SemEval-2026 Task 8: Lightweight Tri-Fusion Retrieval with Prompt-Engineered Faithful Generation for Multi-Turn RAG",
+    "also_cites": []
+  },
+  {
+    "pair": "p33",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "A complementary approach, **AdaSD**, removes the need for offline hyper‑parameter tuning by adjusting generation length and acceptance criteria in real time based on token entropy and Jensen‑Shannon distance, delivering up to 1.46× speed‑up with < 2 % accuracy loss .",
+    "sentence_text": "A complementary approach, **AdaSD**, removes the need for offline hyper‑parameter tuning by adjusting generation length and acceptance criteria in real time based on token entropy and Jensen‑Shannon distance, delivering up to 1.46× speed‑up with < 2 % accuracy loss .",
+    "id": "arXiv:2512.11280",
+    "title": "AdaSD: Adaptive Speculative Decoding for Efficient Language Model Inference",
+    "also_cites": []
+  },
+  {
+    "pair": "p34",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Dynamic speculation lookahead (DISCO) shows that a static speculation lookahead (the number of draft tokens per iteration) is suboptimal; by selecting the lookahead dynamically per iteration, DISCO improves speed by an average of 10 % without changing the generated text .",
+    "sentence_text": "Dynamic speculation lookahead (DISCO) shows that a static speculation lookahead (the number of draft tokens per iteration) is suboptimal; by selecting the lookahead dynamically per iteration, DISCO improves speed by an average of 10 % without changing the generated text .",
+    "id": "arXiv:2405.04304",
+    "title": "Dynamic Speculation Lookahead Accelerates Speculative Decoding of Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p35",
+    "system": "baseline",
+    "question": "q08",
+    "claim": "formalises this paradigm and highlights that the draft‑verification pipeline “facilitates the simultaneous decoding of multiple tokens per step, thereby accelerating inference” .",
+    "sentence_text": "formalises this paradigm and highlights that the draft‑verification pipeline “facilitates the simultaneous decoding of multiple tokens per step, thereby accelerating inference” .",
+    "id": "arXiv:2401.07851",
+    "title": "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p36",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Finally, AdaEDL provides a training‑free entropy‑based early‑stopping rule for draft generation, adapting the draft length on‑the‑fly and consistently outperforming static‑length baselines by 10–57 % while remaining robust to high‑temperature sampling .",
+    "sentence_text": "Finally, AdaEDL provides a training‑free entropy‑based early‑stopping rule for draft generation, adapting the draft length on‑the‑fly and consistently outperforming static‑length baselines by 10–57 % while remaining robust to high‑temperature sampling .",
+    "id": "arXiv:2410.18351",
+    "title": "AdaEDL: Early Draft Stopping for Speculative Decoding of Large Language Models via an Entropy-based Lower Bound on Token Acceptance Probability",
+    "also_cites": []
+  },
+  {
+    "pair": "p37",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "ProvenanceGuard goes further by parsing model traces, routing each claim to its originating source, and checking that the claimed attribution matches the evidence, thereby detecting cross‑source conflation in medical‑domain agents .",
+    "sentence_text": "ProvenanceGuard goes further by parsing model traces, routing each claim to its originating source, and checking that the claimed attribution matches the evidence, thereby detecting cross‑source conflation in medical‑domain agents .",
+    "id": "arXiv:2606.18037",
+    "title": "ProvenanceGuard: Source-Aware Factuality Verification for MCP-Based LLM Agents",
+    "also_cites": []
+  },
+  {
+    "pair": "p38",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Recurrent Drafter (ReDrafter) further leverages a recurrent neural network conditioned on the target LLM’s hidden states, a dynamic tree‑attention beam search to prune duplicate prefixes, and knowledge‑distilled training to obtain 2.8× faster Vicuna inference on GPUs and 2.3× on Apple Silicon chips .",
+    "sentence_text": "Recurrent Drafter (ReDrafter) further leverages a recurrent neural network conditioned on the target LLM’s hidden states, a dynamic tree‑attention beam search to prune duplicate prefixes, and knowledge‑distilled training to obtain 2.8× faster Vicuna inference on GPUs and 2.3× on Apple Silicon chips .",
+    "id": "arXiv:2403.09919",
+    "title": "Recurrent Drafter for Fast Speculative Decoding in Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p39",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Self‑Verification Speculative Decoding (SVIP) ties the draft’s prediction entropy to a dynamic length policy, achieving up to 17 % speedup on 8 K‑context MT‑Bench runs and 22 % on long‑form reasoning tasks by adapting draft lengths to entropy‑driven acceptance estimates .",
+    "sentence_text": "Self‑Verification Speculative Decoding (SVIP) ties the draft’s prediction entropy to a dynamic length policy, achieving up to 17 % speedup on 8 K‑context MT‑Bench runs and 22 % on long‑form reasoning tasks by adapting draft lengths to entropy‑driven acceptance estimates .",
+    "id": "arXiv:2411.18462",
+    "title": "Draft Model Knows When to Stop: Self-Verification Speculative Decoding for Long-Form Generation",
+    "also_cites": []
+  },
+  {
+    "pair": "p40",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Finally, studies on prompt compression reveal that shortening the retrieved evidence may preserve answer correctness but can cause a 40–50 % drop in grounding, underscoring the need to retain citation‑relevant spans in the prompt .",
+    "sentence_text": "Finally, studies on prompt compression reveal that shortening the retrieved evidence may preserve answer correctness but can cause a 40–50 % drop in grounding, underscoring the need to retain citation‑relevant spans in the prompt .",
+    "id": "DOI:10.18653/v1/2026.customnlp4u-1.19",
+    "title": "Efficiency vs. Verifiability in Evidence-Aware RAG: Does Prompt Compression Preserve Citation Grounding?",
+    "also_cites": []
+  },
+  {
+    "pair": "p41",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "The original RAG recipe couples a pre‑trained seq2seq generator with a dense Wikipedia index accessed by a neural retriever and shows that such systems generate more specific, diverse, and factual language than parametric‑only baselines .",
+    "sentence_text": "The original RAG recipe couples a pre‑trained seq2seq generator with a dense Wikipedia index accessed by a neural retriever and shows that such systems generate more specific, diverse, and factual language than parametric‑only baselines .",
+    "id": "arXiv:2005.11401",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "also_cites": []
+  },
+  {
+    "pair": "p42",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "DiffuSpec demonstrates that a pretrained diffusion language model can generate a multi‑token draft in a single forward pass, creating a token lattice that is later resolved into a causal path via a causal‑consistency search, and achieving up to 3× wall‑clock speedup when coupled with an adaptive draft‑length controller .",
+    "sentence_text": "DiffuSpec demonstrates that a pretrained diffusion language model can generate a multi‑token draft in a single forward pass, creating a token lattice that is later resolved into a causal path via a causal‑consistency search, and achieving up to 3× wall‑clock speedup when coupled with an adaptive draft‑length controller .",
+    "id": "arXiv:2510.02358",
+    "title": "DiffuSpec: Unlocking Diffusion Language Models for Speculative Decoding",
+    "also_cites": []
+  },
+  {
+    "pair": "p43",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "CiteGuard treats citation evaluation as attribution alignment, comparing model‑generated references with those a human would select, and achieves near‑human accuracy on a benchmark of citation‑matching tasks .",
+    "sentence_text": "CiteGuard treats citation evaluation as attribution alignment, comparing model‑generated references with those a human would select, and achieves near‑human accuracy on a benchmark of citation‑matching tasks .",
+    "id": "arXiv:2510.17853",
+    "title": "CiteGuard: Faithful Citation Attribution for LLMs via Retrieval-Augmented Validation",
+    "also_cites": []
+  },
+  {
+    "pair": "p44",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Domain‑specific studies illustrate the practical impact: in medicine, a benchmark (MIRAGE) demonstrates that a carefully configured RAG pipeline improves answer accuracy by up to 18 % and reveals scaling properties of the retrieval component",
+    "sentence_text": "Domain‑specific studies illustrate the practical impact: in medicine, a benchmark (MIRAGE) demonstrates that a carefully configured RAG pipeline improves answer accuracy by up to 18 % and reveals scaling properties of the retrieval component ; meanwhile, a multi‑hop benchmark shows that current RAG systems still struggle when several evidence pieces must be chained together .",
+    "id": "arXiv:2402.13178",
+    "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+    "also_cites": [
+      "MultiHop-RAG: Benchmarking Retrieval-Augmented Generation for Multi-Hop Queries"
+    ]
+  },
+  {
+    "pair": "p45",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Domain‑specific systems such as LITERAS report 99.8 % citation‑matching accuracy by coupling robust PubMed search with multi‑agent verification loops",
+    "sentence_text": "Domain‑specific systems such as LITERAS report 99.8 % citation‑matching accuracy by coupling robust PubMed search with multi‑agent verification loops , while SurveyForge introduces a multi‑dimensional evaluation suite (reference, outline, content) that quantifies citation correctness alongside overall survey quality .",
+    "id": "DOI:10.1016/j.compbiomed.2025.110363",
+    "title": "LITERAS: Biomedical literature review and citation retrieval agents",
+    "also_cites": [
+      "SurveyForge: On the Outline Heuristics, Memory-Driven Generation, and Multi-dimensional Evaluation for Automated Survey Writing"
+    ]
+  },
+  {
+    "pair": "p46",
+    "system": "pipeline",
+    "question": "q05",
+    "claim": "Incorporating knowledge‑graph relations into the prompt further improves citation‑generation scores, as shown by a framework that feeds graph‑derived cues to large language models .",
+    "sentence_text": "Incorporating knowledge‑graph relations into the prompt further improves citation‑generation scores, as shown by a framework that feeds graph‑derived cues to large language models .",
+    "id": "arXiv:2404.09763",
+    "title": "KG-CTG: Citation Generation Through Knowledge Graph-Guided Large Language Models",
+    "also_cites": []
+  },
+  {
+    "pair": "p47",
+    "system": "pipeline",
+    "question": "q08",
+    "claim": "Reward‑Guided Speculative Decoding (RSD) augments standard speculative decoding with a lightweight reward model that biases draft selection toward high‑reward outputs, cutting FLOPs by up to 4.4× and improving accuracy on Olympiad‑level reasoning tasks compared with parallel decoding baselines .",
+    "sentence_text": "Reward‑Guided Speculative Decoding (RSD) augments standard speculative decoding with a lightweight reward model that biases draft selection toward high‑reward outputs, cutting FLOPs by up to 4.4× and improving accuracy on Olympiad‑level reasoning tasks compared with parallel decoding baselines .",
+    "id": "arXiv:2501.19324",
+    "title": "Reward-Guided Speculative Decoding for Efficient LLM Reasoning",
+    "also_cites": []
+  }
+]

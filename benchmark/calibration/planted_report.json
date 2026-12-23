@@ -1,0 +1,12 @@
+{
+  "pairs": 22,
+  "agreement": 1.0,
+  "kappa": null,
+  "both_supported": 0,
+  "both_not": 22,
+  "you_yes_judge_no": 0,
+  "you_no_judge_yes": 0,
+  "disagreements": [],
+  "judge_model": "deepseek.v3.2",
+  "cost_usd": 0.01209
+}
