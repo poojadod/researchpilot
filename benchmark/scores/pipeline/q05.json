@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q05",
-  "words": 524,
-  "papers_cited": 20,
-  "seconds": 35.8,
-  "cost_usd": 0.017158,
+  "words": 420,
+  "papers_cited": 15,
+  "seconds": 34.1,
+  "cost_usd": 0.025629,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -13,11 +13,17 @@
     "arXiv:2210.08726"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 20,
+  "citation_accuracy": 0.9333333333333333,
+  "faithfulness": 0.9285714285714286,
+  "pairs_judged": 15,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 10,
+      "id": "arXiv:2407.04046",
+      "claim": "A three‑component framework for citation‑text generation stresses the importance of input manipulation, instruction design, and metric selection, providing new qualitative insights for future work ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.011795
+  "judge_cost_usd": 0.008812
 }

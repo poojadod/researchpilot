@@ -1,0 +1,35 @@
+{
+  "system": "baseline",
+  "question": "q02",
+  "words": 506,
+  "papers_cited": 8,
+  "seconds": 11.5,
+  "cost_usd": 0.003214,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2004.04906",
+    "arXiv:2004.12832",
+    "arXiv:2112.09118",
+    "arXiv:2104.08663"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.75,
+  "faithfulness": 0.75,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2104.05740",
+      "claim": "A replication study showed that the original DPR paper under‑reported BM25 effectiveness and that the dense‑sparse hybrid baseline was less impressive than claimed, suggesting that a well‑implemented BM25 can match dense retrievers on many open‑domain QA tasks ."
+    },
+    {
+      "n": 7,
+      "id": "arXiv:2104.08051",
+      "claim": "The new approach improved dense retriever performance without sacrificing the lexical baseline, underscoring that careful negative selection is crucial for dense models to beat BM25 ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005245
+}

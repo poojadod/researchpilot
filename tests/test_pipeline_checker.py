@@ -80,7 +80,7 @@ def test_no_reply_means_not_checked_and_says_how_to_start_the_server(agent: Modu
     assert state["verdicts"]["is_error"] is True
     assert state["verdicts"]["verdicts"] is None
     assert "python -m checker.server" in state["verdicts"]["reply"]
-    assert message.endswith("Checked claims:\n(none)")
+    assert message.endswith("Checked claims:\n" + agent.NO_VERDICTS)
 
 
 def test_a_reply_that_isnt_json_is_reported(agent: ModuleType) -> None:

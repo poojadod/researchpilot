@@ -1,0 +1,80 @@
+{
+  "system": "baseline",
+  "question": "q26",
+  "seconds": 31.9,
+  "tokens_in": 17985,
+  "tokens_out": 1392,
+  "cost_usd": 0.003533,
+  "answer": {
+    "review": "Instruction tuning — the process of finetuning a pretrained language model on a collection of natural‑language instructions and their desired responses — has emerged as a central technique for turning generic text generators into models that can reliably obey user prompts. Early work showed that merely adding a supervised instruction‑following stage can dramatically improve zero‑shot performance on unseen tasks [1]. By exposing the model to a wide variety of task descriptions, the finetuning stage teaches the model to interpret the “instruction” token sequence as a cue for the type of reasoning or output format required, rather than treating it as ordinary text.\n\nA key insight from Self‑Instruct is that the diversity of instruction data can be generated automatically from the model itself, allowing the construction of large, varied instruction sets without extensive human annotation [2]. Experiments demonstrated that models tuned on self‑generated instructions achieve performance on novel tasks comparable to models trained on curated human‑written prompts, confirming that the core benefit of instruction tuning lies in teaching the model a general mapping from natural‑language directives to appropriate response structures.\n\nThe synergy between architectural innovations and instruction tuning is illustrated by Mixture‑of‑Experts (MoE) models. When MoE models are instruction‑tuned, they gain larger gains than dense models of similar compute [3]. The tuning process appears to activate the expert routing mechanisms to specialize on different instruction families, thereby improving the model’s ability to handle a broader spectrum of commands without increasing inference cost.\n\nComplex, multi‑step instructions expose a limitation of single‑instruction datasets. Chain‑of‑Instructions (CoI) tuning augments the data with compositional instruction chains, where the output of one sub‑instruction becomes the input to the next [4]. CoI‑tuned models show more consistent success on tasks that require sequential reasoning or the combination of subtasks, indicating that instruction tuning can be extended to teach hierarchical execution strategies.\n\nInstruction tuning also influences model safety and factuality. NOVA introduces data‑filtering criteria that prefer instruction‑response pairs aligned with the model’s existing knowledge, reducing hallucinations after tuning [5]. The framework measures internal consistency and semantic equivalence to select data that the model already “understands,” demonstrating that the quality of instruction data directly affects the reliability of the instructed behavior.\n\nSafety‑tuned LLaMAs reveal a trade‑off between helpfulness and harmlessness [6]. Adding a modest proportion of safety‑focused instructions improves the model’s refusal of harmful prompts while preserving overall capability. This shows that instruction tuning provides a flexible mechanism for steering models toward desired policy constraints by simply augmenting the instruction set with targeted examples.\n\nCross‑lingual experiments show that instruction tuning can transfer instruction‑following ability to languages not seen during training, provided that hyper‑parameters accommodate multilinguality and sufficient instruction data volume is used [7]. English‑only instruction tuning still yields correct‑language and helpful responses in other languages, although factual accuracy may drop, highlighting that instruction tuning imparts a language‑agnostic procedural competence that can generalize across linguistic boundaries.\n\nFinally, a recent tutorial overview summarizes the current best practices: supervised fine‑tuning on high‑quality instruction data, preference‑based alignment, and iterative refinement of instruction formats [8]. The consensus is that instruction tuning works because it aligns the model’s latent representation space with the semantic structure of task definitions, enabling the model to treat instructions as actionable programs rather than passive text.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2109.01652",
+        "title": "Finetuned Language Models Are Zero-Shot Learners",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/ff0b2681d7b05e16c46dfb71d980cc2f605907cd"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2212.10560",
+        "title": "Self-Instruct: Aligning Language Models with Self-Generated Instructions",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/e65b346d442e9962a4276dc1c1af2956d9d5f1eb"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2305.14705",
+        "title": "Mixture-of-Experts Meets Instruction Tuning: A Winning Combination for Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/dbfd154190667087ed1cd6c7f75a81858c2f397e"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2402.11532",
+        "title": "Chain-of-Instructions: Compositional Instruction Tuning on Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b9447b25b309884be037ee25af758275b419bd95"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2502.07340",
+        "title": "Aligning Large Language Models to Follow Instructions and Hallucinate Less via Effective Data Filtering",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a88861f271629f36a2d8602446a9971080105f3d"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2309.07875",
+        "title": "Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a4c921bdef167ae54cc3a40643e6e3ed13d49a61"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2402.14778",
+        "title": "Zero-shot cross-lingual transfer in instruction tuning of large language models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ad9330c7cb31adb2197dae8f7f9998142e071857"
+      },
+      {
+        "n": 8,
+        "id": "DOI:10.18653/v1/2025.emnlp-tutorials.2",
+        "title": "Advancing Language Models through Instruction Tuning: Recent Progress and Challenges",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/c41bbcb7358b931d186cb3d069a0bcbe63d4ee07"
+      }
+    ],
+    "words": 524,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "system": "baseline",
+  "question": "q21",
+  "words": 608,
+  "papers_cited": 8,
+  "seconds": 15.9,
+  "cost_usd": 0.002327,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2306.05685",
+    "arXiv:2303.16634",
+    "arXiv:2305.17926"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [],
+  "judge_problem": null,
+  "judge_cost_usd": 0.00475
+}

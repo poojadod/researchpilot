@@ -1,0 +1,82 @@
+{
+  "system": "baseline",
+  "question": "q15",
+  "seconds": 29.9,
+  "tokens_in": 14171,
+  "tokens_out": 1519,
+  "cost_usd": 0.003037,
+  "answer": {
+    "review": "Language‑model agents can harness their own outputs as a source of supervision, turning inference into a self‑improving process. A widely studied paradigm is **self‑consistency**, which samples multiple reasoning paths and selects the answer that is most common among them. This approach was shown to boost chain‑of‑thought performance on arithmetic and commonsense benchmarks by aggregating diverse solution trajectories rather than relying on a single greedy decode [3]. The method’s appeal lies in its simplicity: the model itself provides both candidate answers and a proxy for confidence through agreement.\n\nBuilding on this idea, **Universal Self‑Consistency (USC)** extends the voting principle to tasks with free‑form answers. Rather than extracting a structured answer, USC asks the same model to judge which of several generated responses is the most consistent with the others, enabling improvement on open‑ended generation, code synthesis, and long‑context summarisation [1]. A complementary refinement, **Soft Self‑Consistency (SOFT‑SC)**, replaces the hard majority vote with a continuous score derived from model likelihoods. This soft scoring allows agents to make reliable selections even when valid actions are sparsely distributed, halving the number of samples needed for comparable success on interactive tasks such as bash programming, online shopping, and household simulations [2].\n\nSelf‑consistency can also be enriched by analysing the **semantic content of reasoning paths**. **Semantic Self‑Consistency** incorporates a weighting of individual steps in each rationale before voting, thereby exploiting the information contained in the full chain of thought rather than only the final answer [9]. Empirical results indicate that this weighting improves robustness on complex reasoning problems.\n\nBeyond voting‑style aggregation, agents can engage in **multi‑agent debate**. By prompting several model instances to propose and contest answers over multiple rounds, a “society of minds” can converge to a consensus that is both more factually accurate and better at strategic reasoning [6]. The debate framework is model‑agnostic and works with black‑box APIs, offering a straightforward way to harness collective deliberation.\n\nAnother line of work treats feedback as a **self‑supervised reinforcement signal**. **Co‑Reward** trains agents to align their responses with a contrastive agreement objective, rewarding generations that other models deem consistent while penalising divergent outputs [8]. This contrastive self‑supervision encourages the emergence of internally coherent policies without external labels.\n\nFine‑grained **self‑refinement** mechanisms also enable agents to correct specific reasoning steps. **Socratic Self‑Refine (SSR)** decomposes a response into sub‑question/sub‑answer pairs, estimates confidence for each pair, and iteratively re‑solves the low‑confidence components. By targeting only the unreliable fragments, SSR improves accuracy across multiple reasoning benchmarks while providing interpretable diagnostics of the model’s internal process [7].\n\nFinally, interactive tools such as **RELIC** let users visualize the variance among multiple samples and identify hallucinations. By exposing the degree of self‑consistency for individual claims, users can intervene when the model’s internal agreement is low, thereby turning the model’s own feedback into a practical verification aid [4].\n\nCollectively, these studies illustrate a spectrum of self‑feedback mechanisms: from simple majority voting to soft likelihood scoring, semantic weighting, debate, contrastive reinforcement, and step‑wise self‑refinement. Each technique leverages the model’s own generation capability to produce a supervisory signal, enabling language‑model agents to iteratively enhance their reliability, reasoning depth, and alignment with factual information.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2311.17311",
+        "title": "Universal Self-Consistency for Large Language Model Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/5f66d1a667eec13b5d337c3fc5619bcef95092bd"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2402.13212",
+        "title": "Soft Self-Consistency Improves Language Model Agents",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/04b052f14d683618b87e1d11b4401f16e4055303"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2203.11171",
+        "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5f19ae1135a9500940978104ec15a5b8751bc7d2"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2311.16842",
+        "title": "RELIC: Investigating Large Language Model Responses using Self-Consistency",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/edbfa8e27cf1065a30e6386a7a6313607503ea7e"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2305.14325",
+        "title": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/4780d0a027c5c5a8e01d7cf697f6296880ffc945"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2511.10621",
+        "title": "SSR: Socratic Self-Refine for Large Language Model Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1df24e17ae1bd9e20fec4f200296e4de5ecaeea8"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2508.00410",
+        "title": null,
+        "year": null,
+        "url": null
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2410.07839",
+        "title": "Semantic Self-Consistency: Enhancing Language Model Reasoning via Semantic Weighting",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/de2f9b733570d20610a1c417f8e5aa713c25a51a"
+      }
+    ],
+    "words": 508,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [
+      "arXiv:2508.00410"
+    ],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": false
+    }
+  }
+}

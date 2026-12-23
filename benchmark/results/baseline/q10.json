@@ -1,0 +1,101 @@
+{
+  "system": "baseline",
+  "question": "q10",
+  "seconds": 22.4,
+  "tokens_in": 15607,
+  "tokens_out": 1659,
+  "cost_usd": 0.003336,
+  "answer": {
+    "review": "Large‑language‑model (LLM) quantization has progressed from naïve rounding to sophisticated post‑training pipelines that preserve most of the original predictive power. Early work showed that a simple per‑channel rounding to nearest (RTN) could reduce model size with modest accuracy loss for convolutional networks, but LLMs exhibit extreme weight and activation outliers that render RTN insufficient [3]. Consequently, most modern methods focus on three intertwined ideas: (1) smoothing or relocating outliers, (2) leveraging second‑order information to choose quantization assignments, and (3) jointly optimizing scales and optional low‑rank compensations.\n\nOutlier smoothing was pioneered by SmoothQuant, which redistributes the quantization difficulty from activations to weights via a mathematically equivalent transformation, enabling uniform INT8 weight‑and‑activation quantization across many LLM families [2]. The same intuition underlies rotation‑based techniques such as OptRot, which learns data‑free orthogonal rotations that minimize the fourth‑power of rotated weights, thereby shrinking extreme values before applying GPTQ [7]. SpinQuant extends this idea by learning rotation matrices jointly with the quantizer, reporting up to a 13‑point gain in zero‑shot reasoning performance over random rotations and reducing the INT4‑INT4 gap to under three points on LLaMA‑2 [6].\n\nSecond‑order methods provide a principled way to allocate limited bit‑budget across parameters. GPTQ introduced an approximate Hessian‑based greedy rounding that quantizes 175‑billion‑parameter models to 3–4 bits per weight in a few GPU‑hours while keeping accuracy “negligible” relative to the full‑precision baseline [1]. ADMM‑Q refines this approach by formulating the layer‑wise quantization problem as a combinatorial ADMM optimisation, adding penalty scheduling and a local‑search post‑process that achieves lower perplexity in sub‑4‑bit regimes (e.g., W4A8 → 8.68 vs. 9.29) [4]. PiSO tackles the complementary scale‑selection problem: it observes that RTN reconstruction error is piecewise quadratic in the scale and derives closed‑form optimal channel‑wise scales using a small calibration set, which can be combined with GPTQ or Qronos to further tighten the error bound [8].\n\nMixed‑precision and low‑rank compensation complement the above techniques. ZeroQuant introduced a hardware‑friendly INT8 pipeline and a layer‑by‑layer knowledge‑distillation step that reduces memory by up to 4× with minimal loss, while ZeroQuant‑V2 added a systematic study of activation‑only quantization and proposed Low‑Rank Compensation (LoRC) to recover quality when INT4‑INT8 quantization would otherwise degrade performance [5,9]. OmniQuant generalises this direction by making both weight clipping thresholds and equivalent transformations learnable within a differentiable block‑wise error minimisation framework; it demonstrates consistent gains across W4A4, W3A16 and even W2A16 settings on models up to 70 B parameters [10].\n\nFinally, recent work on microscaling formats shows that PTQ methods can be extended beyond standard fixed‑point integers. By combining SmoothQuant, AWQ and GPTQ and targeting MXINT formats, models can be quantized to 4‑bit weights and 8‑bit activations with “negligible” accuracy loss, widening the hardware landscape for low‑bit inference [0].\n\nTogether, these contributions outline a recipe for low‑loss LLM quantization: first, mitigate outliers via rotations or learned transformations; second, allocate bits using second‑order or ADMM‑based rounding; third, refine scales with piecewise‑optimal methods; and fourth, optionally augment with low‑rank or clipping‑learned compensations. The convergence of these ideas enables deployment of multi‑billion‑parameter LLMs on a single GPU or edge device while preserving the capabilities that made them valuable.",
+    "sources": [
+      {
+        "n": 0,
+        "id": "arXiv:2405.07135",
+        "title": "Post Training Quantization of Large Language Models with Microscaling Formats",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/d8339ccfcc9aaebfc6d2d17819bb8dad53bd379e"
+      },
+      {
+        "n": 1,
+        "id": "arXiv:2210.17323",
+        "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/7da0f2501034522e3d50af7e9b8fa7ec9d7b65b6"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2211.10438",
+        "title": "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/2c994fadbb84fb960d8306ee138dbeef41a5b323"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:1806.08342",
+        "title": "Quantizing deep convolutional networks for efficient inference: A whitepaper",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/3d8b62c060f8444907e7c975c6ae590373b51ed4"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2605.11222",
+        "title": "ADMM-Q: An Improved Hessian-based Weight Quantizer for Post-Training Quantization of Large Language Models",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/c05d94a1fec3f5e43d033f3a406cf3a1aed37827"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2206.01861",
+        "title": "ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/e03609f2587f690867e7ea0bedaf0db25282c548"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2405.16406",
+        "title": "SpinQuant: LLM quantization with learned rotations",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/a7ed153f848cd8a299c866f50d74b55f16d606ce"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2512.24124",
+        "title": "OptRot: Mitigating Weight Outliers via Data-Free Rotations for Post-Training Quantization",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/c2b30c4a2378ed3c6d33e142dcf567eaf8bfe057"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2606.10890",
+        "title": "Optimal Post-Training Quantization Scales and Where to Find Them",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/b88c087118a5fd10fffb4e764ec3736cf3bd5b81"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2303.08302",
+        "title": "ZeroQuant-V2: Exploring Post-training Quantization in LLMs from Comprehensive Study to Low Rank Compensation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/8f48c75e1354c88a84a67abb60789083c12e5037"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2308.13137",
+        "title": "OmniQuant: Omnidirectionally Calibrated Quantization for Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/eb2c2330177f765038a2b17e2ee3498965865797"
+      }
+    ],
+    "words": 502,
+    "papers_cited": 11,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

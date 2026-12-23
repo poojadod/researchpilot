@@ -1,0 +1,172 @@
+{
+  "system": "pipeline",
+  "question": "q17",
+  "seconds": 88.3,
+  "tokens_in": 97891,
+  "tokens_out": 11499,
+  "cost_usd": 0.021583,
+  "answer": {
+    "review": "Reinforcement learning from human feedback (RLHF) has become a central technique for steering large language models toward behavior that reflects user intentions and societal values.  \n\nDeep RL from Human Preferences showed that non‑expert pairwise comparisons can replace explicit rewards and solve Atari and robot tasks with under one percent of interactions [3]. InstructGPT fine‑tuned GPT‑3 with demonstrations then RLHF using preference rankings, yielding a smaller model preferred over the original [1]. Direct Preference Optimization derived the optimal policy in closed form, removing PPO and using only a classification loss while preserving preference alignment [2]. RLHF applied to a helpful and harmless assistant revealed a roughly linear relation between KL penalty and reward gain [4]. Scaling analyses found that overoptimizing an imperfect reward model degrades true performance in line with Goodhart’s law [5].  \n\nChatbot Arena gathers over 240 K crowdsourced pairwise votes, showing that diverse user input yields reliable rankings comparable to expert judgments [6]. BeaverTails and PKU‑SafeRLHF provide safety datasets that separate helpfulness and harmlessness, covering 30 K and 265 K QA pairs respectively, with expert comparisons and multi‑level harm annotations to support safety‑oriented RLHF [7][9]. RouteLLM trains routers on preference data to switch between strong and weak LLMs, cutting inference cost by more than two‑fold while preserving response quality [8]. Skywork‑Reward‑V2 scales curation via a human‑AI pipeline, creating a 40 M pair dataset and reward models that achieve state‑of‑the‑art performance on seven benchmarks [10].  \n\nProximal Policy Optimization provides a simple, stable policy‑gradient algorithm that alternates sampling with surrogate updates, underpinning many RLHF systems [11]. Search‑R1 adds multi‑turn retrieval, training LLMs to generate search queries and using outcome‑based rewards with token masking for stable learning [12]. Inference‑Time Scaling for Generalist Reward Modeling introduces pointwise generative reward models and Self‑Principled Critique Tuning to improve reward quality using extra inference compute [13]. RM‑R1 treats reward modeling as a reasoning task, leveraging chain‑of‑rubrics and distillation to enhance interpretability and benchmark scores [14]. Alternating Reinforcement Learning for Rubric‑Based Reward Modeling jointly learns rubric generators and judges, employing an alternating schedule to lower gradient variance and better align models in non‑verifiable settings [15].  \n\nIs DPO Superior to PPO for LLM Alignment? compares reward‑based PPO with reward‑free DPO and finds that properly tuned PPO can surpass DPO across dialogue and code tasks, challenging claims of DPO dominance [16]. Direct Language Model Alignment from Online AI Feedback shows that generating on‑policy preferences with an LLM annotator improves alignment over offline datasets and traditional RLHF [17]. FLASK introduces a fine‑grained skill‑set evaluation, demonstrating that decomposed scoring provides more interpretable alignment assessment and correlates model‑based with human judgments [18]. RMB offers a comprehensive reward‑model benchmark covering 49 real‑world scenarios, revealing a positive correlation between benchmark results and downstream alignment performance while exposing generalization gaps [19]. Evaluation of Best‑of‑N Sampling Strategies analyzes regularization approaches such as Stochastic RBoN, showing they mitigate reward hacking and improve true objective scores [20].",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2203.02155",
+        "title": "Training language models to follow instructions with human feedback",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/d766bffc357127e0dc86dd69561d5aeb520d6f4c"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2305.18290",
+        "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/0d1c76d45afa012ded7ab741194baf142117c495"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:1706.03741",
+        "title": "Deep Reinforcement Learning from Human Preferences",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/5bbb6f9a8204eb13070b6f033e61c84ef8ee68dd"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2204.05862",
+        "title": "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/0286b2736a114198b25fb5553c671c33aed5d477"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2210.10760",
+        "title": "Scaling Laws for Reward Model Overoptimization",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/fb3dc5e20e0a71134ca916f0d6d8d41f01225b4b"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2403.04132",
+        "title": "Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/53f4fb0e9972989194368faf288ff8e3cba5bd60"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2307.04657",
+        "title": "BeaverTails: Towards Improved Safety Alignment of LLM via a Human-Preference Dataset",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/92930ed3560ea6c86d53cf52158bc793b089054d"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2406.18665",
+        "title": "RouteLLM: Learning to Route LLMs with Preference Data",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9b3239cff17327960804098e33e1ca903e7b9e85"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2406.15513",
+        "title": "PKU-SafeRLHF: Towards Multi-Level Safety Alignment for LLMs with Human Preference",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/f34cb468cc4c2f6c13f4b6fd527e5c5256218c77"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2507.01352",
+        "title": "Skywork-Reward-V2: Scaling Preference Data Curation via Human-AI Synergy",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/69fc0065c18cb1240cb9d033218a918dda35e621"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:1707.06347",
+        "title": "Proximal Policy Optimization Algorithms",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/dce6f9d4017b1785979e7520fd0834ef8cf02f4b"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2503.09516",
+        "title": "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1fcaafeb72142fe3d1a5d698a072d69778d244b0"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2504.02495",
+        "title": "Inference-Time Scaling for Generalist Reward Modeling",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/5b08060d9efee18b235b4d49bb1f58898f3fc24f"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2505.02387",
+        "title": "RM-R1: Reward Modeling as Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f25225055901731512dcbc905f75383dc678b4d0"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2602.01511",
+        "title": "Alternating Reinforcement Learning for Rubric-Based Reward Modeling in Non-Verifiable LLM Post-Training",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/7cc8ef1a2c65a6ea3e2e50a9ec95a220c2f24d30"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2404.10719",
+        "title": "Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b16cbdacf53ab4870ce7645d899c7e9e6f41c51e"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2402.04792",
+        "title": "Direct Language Model Alignment from Online AI Feedback",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b46d05bcf42295b872f3cebf875643d2e66496a4"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:2307.10928",
+        "title": "FLASK: Fine-grained Language Model Evaluation based on Alignment Skill Sets",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/b5069352383579c6464d8e5ec34eab693c45f59a"
+      },
+      {
+        "n": 19,
+        "id": "arXiv:2410.09893",
+        "title": "RMB: Comprehensively Benchmarking Reward Models in LLM Alignment",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ab0df4c771c19e3e7d4edc1057a9f91c6c8e2ae5"
+      },
+      {
+        "n": 20,
+        "id": "arXiv:2502.12668",
+        "title": "Evaluation of Best-of-N Sampling Strategies for Language Model Alignment",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/aa2e3c52b4c6e847f6703c84f5640cae42dbc73d"
+      }
+    ],
+    "words": 460,
+    "papers_cited": 20,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Reinforcement learning from human feedback (RLHF) has become a central technique for steering large language models toward behavior that reflects user intentions and societal values.  \n\nDeep RL from Human Preferences showed that non‑expert pairwise comparisons can replace explicit rewards and solve Atari and robot tasks with under one percent of interactions [3]. InstructGPT fine‑tuned GPT‑3 with demonstrations then RLHF using preference rankings, yielding a smaller model preferred over the original [1]. Direct Preference Optimization derived the optimal policy in closed form, removing PPO and using only a classification loss while preserving preference alignment [2]. RLHF applied to a helpful and harmless assistant revealed a roughly linear relation between KL penalty and reward gain [4]. Scaling analyses found that overoptimizing an imperfect reward model degrades true performance in line with Goodhart’s law [5].  \n\nChatbot Arena gathers over 240 K crowdsourced pairwise votes, showing that diverse user input yields reliable rankings comparable to expert judgments [6]. BeaverTails and PKU‑SafeRLHF provide safety datasets that separate helpfulness and harmlessness, covering 30 K and 265 K QA pairs respectively, with expert comparisons and multi‑level harm annotations to support safety‑oriented RLHF [7][9]. RouteLLM trains routers on preference data to switch between strong and weak LLMs, cutting inference cost by more than two‑fold while preserving response quality [8]. Skywork‑Reward‑V2 scales curation via a human‑AI pipeline, creating a 40 M pair dataset and reward models that achieve state‑of‑the‑art performance on seven benchmarks [10].  \n\nProximal Policy Optimization provides a simple, stable policy‑gradient algorithm that alternates sampling with surrogate updates, underpinning many RLHF systems [11]. Search‑R1 adds multi‑turn retrieval, training LLMs to generate search queries and using outcome‑based rewards with token masking for stable learning [12]. Inference‑Time Scaling for Generalist Reward Modeling introduces pointwise generative reward models and Self‑Principled Critique Tuning to improve reward quality using extra inference compute [13]. RM‑R1 treats reward modeling as a reasoning task, leveraging chain‑of‑rubrics and distillation to enhance interpretability and benchmark scores [14]. Alternating Reinforcement Learning for Rubric‑Based Reward Modeling jointly learns rubric generators and judges, employing an alternating schedule to lower gradient variance and better align models in non‑verifiable settings [15].  \n\nIs DPO Superior to PPO for LLM Alignment? compares reward‑based PPO with reward‑free DPO and finds that properly tuned PPO can surpass DPO across dialogue and code tasks, challenging claims of DPO dominance [16]. Direct Language Model Alignment from Online AI Feedback shows that generating on‑policy preferences with an LLM annotator improves alignment over offline datasets and traditional RLHF [17]. FLASK introduces a fine‑grained skill‑set evaluation, demonstrating that decomposed scoring provides more interpretable alignment assessment and correlates model‑based with human judgments [18]. RMB offers a comprehensive reward‑model benchmark covering 49 real‑world scenarios, revealing a positive correlation between benchmark results and downstream alignment performance while exposing generalization gaps [19]. Evaluation of Best‑of‑N Sampling Strategies analyzes regularization approaches such as Stochastic RBoN, showing they mitigate reward hacking and improve true objective scores [20].",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  },
+  "attempts": 1
+}

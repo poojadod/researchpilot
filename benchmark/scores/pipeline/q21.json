@@ -1,0 +1,38 @@
+{
+  "system": "pipeline",
+  "question": "q21",
+  "words": 500,
+  "papers_cited": 19,
+  "seconds": 44.2,
+  "cost_usd": 0.019408,
+  "citation_validity": 1.0,
+  "coverage": 0.3333333333333333,
+  "missed_must_cite": [
+    "arXiv:2303.16634",
+    "arXiv:2305.17926"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.8421052631578947,
+  "faithfulness": 0.8823529411764706,
+  "pairs_judged": 19,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2411.15594",
+      "claim": "while subsequent surveys formalize “LLM‑as‑a‑Judge” as a cost‑effective alternative to expert evaluation"
+    },
+    {
+      "n": 12,
+      "id": "arXiv:2505.17100",
+      "claim": "A reasoning‑based bias detector (RBD) can be plugged into any evaluator to detect and mitigate verbosity, position, bandwagon, and sentiment biases, improving accuracy by up to 18.5 % across four model sizes ."
+    },
+    {
+      "n": 20,
+      "id": "arXiv:2502.13031",
+      "claim": "An automated heuristic search over eight prompt factors (HPSS) consistently outperforms manually crafted prompts across four evaluation tasks, suggesting that systematic prompt optimisation is key to reliable LLM judging ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.010296
+}

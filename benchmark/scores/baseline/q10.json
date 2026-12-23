@@ -1,0 +1,33 @@
+{
+  "system": "baseline",
+  "question": "q10",
+  "words": 502,
+  "papers_cited": 11,
+  "seconds": 22.4,
+  "cost_usd": 0.003336,
+  "citation_validity": 1.0,
+  "coverage": 0.5,
+  "missed_must_cite": [
+    "arXiv:2208.07339",
+    "arXiv:2306.00978"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.8181818181818182,
+  "faithfulness": 0.9,
+  "pairs_judged": 11,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 3,
+      "id": "arXiv:1806.08342",
+      "claim": "Early work showed that a simple per‑channel rounding to nearest (RTN) could reduce model size with modest accuracy loss for convolutional networks, but LLMs exhibit extreme weight and activation outliers that render RTN insufficient ."
+    },
+    {
+      "n": 5,
+      "id": "arXiv:2206.01861",
+      "claim": "ZeroQuant introduced a hardware‑friendly INT8 pipeline and a layer‑by‑layer knowledge‑distillation step that reduces memory by up to 4× with minimal loss, while ZeroQuant‑V2 added a systematic study of activation‑only quantization and proposed Low‑Rank Compensation (LoRC) to recover quality when INT4‑INT8 quantization would otherwise degrade performance ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.007121
+}

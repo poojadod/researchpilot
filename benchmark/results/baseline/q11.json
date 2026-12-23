@@ -1,72 +1,86 @@
 {
   "system": "baseline",
   "question": "q11",
-  "seconds": 15.5,
-  "tokens_in": 16566,
-  "tokens_out": 1519,
-  "cost_usd": 0.003396,
+  "seconds": 17.8,
+  "tokens_in": 16789,
+  "tokens_out": 1723,
+  "cost_usd": 0.003552,
   "answer": {
-    "review": "Parameter‑efficient fine‑tuning (PEFT) has become indispensable for adapting large language models (LLMs) without the prohibitive costs of full‑model updates. Early work demonstrated that even extremely sparse updates can retain most of the task‑specific knowledge. BitFit, which restricts training to bias terms alone, showed competitive performance on BERT‑style models when only small‑to‑medium data are available [1]. This finding suggested that much of the benefit of fine‑tuning stems from exposing pre‑trained knowledge rather than learning new representations.\n\nBuilding on the sparse‑update intuition, a series of low‑rank adaptation techniques have been proposed. LoRA‑style methods decompose weight changes into a product of two low‑rank matrices, drastically reducing the number of trainable parameters. To bridge the accuracy gap that sometimes persists between LoRA and full‑model fine‑tuning, DoRA introduced a weight‑decomposition analysis that separates each pre‑trained weight into magnitude and direction components; LoRA‑style updates are then applied only to the directional part, improving both learning capacity and training stability without extra inference cost [2].\n\nAdaptive allocation of the low‑rank budget further refines efficiency. AdaLoRA learns singular‑value decompositions for each weight matrix and prunes unimportant singular values, thereby concentrating parameters where they matter most. Experiments across language‑understanding and generation benchmarks reported notable gains, especially under tight parameter budgets [3].\n\nOther families of adapters explore different structural priors. Compacter replaces dense adapter matrices with hypercomplex‑multiplication layers built from Kronecker products of shared slow‑weights and task‑specific fast rank‑one factors, achieving strong results while training merely 0.047 % of model parameters [4]. Similarly, Scaling‑and‑Shifting Features (SSF) treats fine‑tuning as a simple affine transformation of deep representations; the learned scale and shift parameters can be merged into the original model at inference time, yielding performance that matches or exceeds full fine‑tuning on diverse image classification tasks despite using only ~0.3 M trainable parameters [5].\n\nBeyond algorithmic design, system‑level considerations are crucial for real‑world deployment. DLoRA proposes a distributed PEFT framework in which lightweight LoRA adapters are trained collaboratively between a cloud server and user devices, reducing both computation and communication on the client side while preserving privacy [6]. Extending this idea, SplitLoRA combines split learning with LoRA adapters to offload the bulk of computation to a server, achieving target accuracies in substantially less time than conventional federated LLM fine‑tuning pipelines [7].\n\nPrivacy constraints add another dimension to PEFT research. The RAPt framework integrates local differential privacy mechanisms with a privatized token‑reconstruction task, enabling users to fine‑tune LLM services on locally obfuscated data while still attaining competitive performance on downstream tasks [8].\n\nCollectively, these works illustrate a converging theme: PEFT methods can be categorized along three axes—sparsity (e.g., BitFit), low‑rank decomposition (e.g., LoRA, DoRA, AdaLoRA), and structural adapters (e.g., Compacter, SSF). Recent system‑oriented proposals such as DLoRA and SplitLoRA demonstrate that the same algorithmic gains can be realized in distributed, privacy‑preserving settings, highlighting a clear path toward democratizing LLM customization without sacrificing accuracy or security.",
+    "review": "Parameter‑efficient fine‑tuning (PEFT) has become a cornerstone for adapting large language models (LLMs) without incurring the memory and compute costs of full‑parameter updates. The earliest widely cited approach is **Low‑Rank Adaptation (LoRA)**, which freezes the pretrained weights and injects trainable low‑rank matrices into each transformer layer, reducing trainable parameters by orders of magnitude while preserving inference latency [1]. Building on LoRA, many subsequent methods modify the adapter architecture, the training objective, or the deployment scenario.\n\nA comprehensive framework called **LLM‑Adapters** integrates several adapter families—including series, parallel, prompt‑based, and re‑parameterization techniques—into open‑source LLMs such as LLaMA, BLOOM, and GPT‑J [2]. Empirical studies in that work show that even a 7 B model equipped with a small adapter can match the zero‑shot performance of a 175 B model on arithmetic and commonsense reasoning, highlighting the practical impact of PEFT.\n\nRecent analyses have identified a trade‑off between parameter savings and catastrophic forgetting. An investigation of LoRA versus full fine‑tuning on programming and mathematics tasks found that LoRA substantially underperforms full fine‑tuning on the target domain but better preserves the base model’s capabilities on unrelated tasks, effectively mitigating forgetting [4]. This observation motivates extensions that increase expressive capacity while keeping the parameter budget low.\n\n**DoRA** addresses the capacity gap by decomposing each weight into magnitude and direction components, applying LoRA‑style updates only to the directional part [3]. Experiments on LLaMA, LLaVA, and VL‑BART demonstrate consistent improvements over vanilla LoRA across commonsense reasoning, visual instruction tuning, and multimodal understanding, without adding inference overhead.\n\nTo capture task‑specific heterogeneity, the **MoELoRA** method treats each LoRA module as an expert in a Mixture‑of‑Experts (MoE) architecture and uses contrastive learning to encourage diverse expert specialization [5]. With the same parameter budget, MoELoRA outperforms standard LoRA by 4.2 % on math reasoning benchmarks and reaches performance competitive with a 175 B GPT‑3.5 model on several tasks.\n\nMemory consumption during training can be further reduced by projecting gradients onto low‑rank subspaces. **GaLore** performs gradient low‑rank projection, cutting optimizer‑state memory by up to 65.5 % while allowing full‑parameter learning [6]. The authors demonstrate successful pre‑training of a 7 B model on a single consumer GPU, showing that gradient‑level low‑rank techniques complement weight‑level adapters.\n\nBeyond generic PEFT, several works target specialized scenarios. **One PEFT Per User (OPPU)** stores user‑specific behavior patterns in personal adapter modules, enabling privacy‑preserving personalization without altering the shared base model [7]. **FedPipe** automates federated fine‑tuning by selecting important weights, configuring low‑rank adapters within heterogeneous edge‑server constraints, and aggregating them securely [8]. **SplitLoRA** combines split learning with LoRA, partitioning the model between client and server to lower communication costs while still training only a fraction of parameters [9]. Finally, **PiSSA** replaces the random initialization of LoRA adapters with principal singular vectors of the frozen weights, leading to faster convergence and higher accuracy on benchmarks such as GSM8K [10].\n\nTogether, these studies chart a rapidly expanding landscape of PEFT techniques. By varying where and how low‑rank modifications are introduced—whether at the weight, gradient, or architectural level—researchers can tailor fine‑tuning to constraints of memory, privacy, personalization, or heterogeneous hardware, making large‑scale language models increasingly accessible and adaptable.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2106.10199",
-        "title": "BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models",
+        "id": "arXiv:2106.09685",
+        "title": "LoRA: Low-Rank Adaptation of Large Language Models",
         "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/339b2b711fb5b228d097b03ebc3e62a521779235"
+        "url": "https://www.semanticscholar.org/paper/a8ca46b171467ceb2d7652fbfb67fe701ad86092"
       },
       {
         "n": 2,
+        "id": "arXiv:2304.01933",
+        "title": "LLM-Adapters: An Adapter Family for Parameter-Efficient Fine-Tuning of Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/bdb68c5e2369633b20e733774ac66eb4600c34d1"
+      },
+      {
+        "n": 3,
         "id": "arXiv:2402.09353",
         "title": "DoRA: Weight-Decomposed Low-Rank Adaptation",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/da053e2a4ba1b244940c8f2cad5dcdf0d730f85f"
       },
       {
-        "n": 3,
-        "id": "arXiv:2303.10512",
-        "title": "AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/b612fc6af23cccf2133c2ea40597453ab40dc2c3"
-      },
-      {
         "n": 4,
-        "id": "arXiv:2106.04647",
-        "title": "Compacter: Efficient Low-Rank Hypercomplex Adapter Layers",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/656ed155c2d345c19d9bff4b50f2ae00db8407cc"
+        "id": "arXiv:2405.09673",
+        "title": "LoRA Learns Less and Forgets Less",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/be12e6806e9190c3954cb34af7a6923b65cfedba"
       },
       {
         "n": 5,
-        "id": "arXiv:2210.08823",
-        "title": "Scaling & Shifting Your Features: A New Baseline for Efficient Model Tuning",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/f0b31fdf53ad60df454afd4ec8633b3aeb347bff"
+        "id": "arXiv:2402.12851",
+        "title": "MoELoRA: Contrastive Learning Guided Mixture of Experts on Parameter-Efficient Fine-Tuning for Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/af6aa336c25ead669da0df560376a32314e08006"
       },
       {
         "n": 6,
-        "id": "arXiv:2404.05182",
-        "title": "DLoRA: Distributed Parameter-Efficient Fine-Tuning Solution for Large Language Model",
+        "id": "arXiv:2403.03507",
+        "title": "GaLore: Memory-Efficient LLM Training by Gradient Low-Rank Projection",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/3037efe59991db85cbb7e17f41e196f09c74ba6d"
+        "url": "https://www.semanticscholar.org/paper/c1fa6255cc9fc3128f74befc7855e255bc7a2c6e"
       },
       {
         "n": 7,
+        "id": "arXiv:2402.04401",
+        "title": "Democratizing Large Language Models via Personalized Parameter-Efficient Fine-tuning",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/72d0be6c3e6db156530c73d750cf436b0c983be4"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2404.06448",
+        "title": "Automated Federated Pipeline for Parameter-Efficient Fine-Tuning of Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/3b9475f14b2c9b9b326d49a6dc69a2b191dda592"
+      },
+      {
+        "n": 9,
         "id": "arXiv:2407.00952",
         "title": "SplitLoRA: A Split Parameter-Efficient Fine-Tuning Framework for Large Language Models",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/36f708fa17b9a096223d234565be16ad8ee83a35"
       },
       {
-        "n": 8,
-        "id": "arXiv:2305.06212",
-        "title": "Privacy-Preserving Parameter-Efficient Fine-Tuning for Large Language Model Services",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/4e40eebc0797f3e62930b1cdb5f24e8085f6010b"
+        "n": 10,
+        "id": "arXiv:2404.02948",
+        "title": "PiSSA: Principal Singular Values and Singular Vectors Adaptation of Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ee4014497ccf2f65d6e05d3956b0e6b0c7369bae"
       }
     ],
-    "words": 464,
-    "papers_cited": 8,
+    "words": 503,
+    "papers_cited": 10,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,

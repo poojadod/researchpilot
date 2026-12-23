@@ -77,6 +77,43 @@ async def run_one(system: str, root_agent: Any, question: dict[str, Any]) -> dic
     }
 
 
+# How many times a question may run when it crashes or comes back empty. The same for
+# both systems, so neither gets an extra chance.
+QUESTION_ATTEMPTS = 2
+
+
+def failed(result: dict[str, Any]) -> bool:
+    """Whether a run crashed or produced no review."""
+    return bool(result.get("error")) or not (result["answer"] or {}).get("words")
+
+
+async def run_safely(system: str, root_agent: Any, question: dict[str, Any]) -> dict[str, Any]:
+    """run_one, but a crash becomes a saved failure, and a failed question runs once more.
+
+    A crash is saved as no answer with the error, and the other questions go on (step 4.6:
+    one planner error stopped the run at question 26). A question that crashed or came back
+    empty runs again, up to QUESTION_ATTEMPTS times; "attempts" says how many it took.
+    Seconds, tokens and cost add up over every attempt, so a retry's cost isn't hidden.
+    (A crashed attempt's tokens aren't known, so it adds only its seconds.)
+    """
+    spent = {"seconds": 0.0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
+    for attempt in range(1, QUESTION_ATTEMPTS + 1):
+        start = time.monotonic()
+        try:
+            result = await run_one(system, root_agent, question)
+        except Exception as error:  # noqa: BLE001 - one question's crash must not stop the benchmark
+            result = {"system": system, "question": question["id"], "seconds": round(time.monotonic() - start, 1),
+                      "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "answer": None,
+                      "error": f"{type(error).__name__}: {error}"[:500]}
+        for key in spent:
+            spent[key] += result[key]
+        result |= {"seconds": round(spent["seconds"], 1), "cost_usd": round(spent["cost_usd"], 6),
+                   "tokens_in": spent["tokens_in"], "tokens_out": spent["tokens_out"], "attempts": attempt}
+        if not failed(result):
+            break
+    return result
+
+
 def save(result: dict[str, Any], results: Path = RESULTS) -> Path:
     """Write one result to results/<system>/<question>.json and return the path."""
     path = results / result["system"] / f"{result['question']}.json"
@@ -104,10 +141,11 @@ async def main(system: str, which: str) -> None:
     pipeline = importlib.import_module(SYSTEMS["pipeline"])
     try:
         for question in pick(load_questions(), which):
-            result = await run_one(system, module.root_agent, question)
+            result = await run_safely(system, module.root_agent, question)
             answer = result["answer"] or {}
             print(f"{system} {question['id']}: {result['seconds']} s, ${result['cost_usd']}, "
-                  f"{answer.get('words')} words, {answer.get('papers_cited')} papers cited -> {save(result)}")
+                  f"{answer.get('words')} words, {answer.get('papers_cited')} papers cited"
+                  f"{' FAILED: ' + result['error'] if result.get('error') else ''} -> {save(result)}", flush=True)
     finally:
         await pipeline.scholar_tools.close()
 

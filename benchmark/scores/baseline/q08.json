@@ -1,48 +1,45 @@
 {
   "system": "baseline",
   "question": "q08",
-  "words": 613,
-  "papers_cited": 9,
-  "seconds": 13.1,
-  "cost_usd": 0.002264,
+  "words": 564,
+  "papers_cited": 8,
+  "seconds": 12.1,
+  "cost_usd": 0.001746,
   "citation_validity": 1.0,
-  "coverage": 0.5,
+  "coverage": 0.0,
   "missed_must_cite": [
+    "arXiv:2211.17192",
     "arXiv:2302.01318",
+    "arXiv:2401.10774",
     "arXiv:2401.15077"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.6153846153846154,
-  "faithfulness": 0.6153846153846154,
-  "pairs_judged": 13,
+  "citation_accuracy": 0.5555555555555556,
+  "faithfulness": 0.5555555555555556,
+  "pairs_judged": 9,
   "no_abstract": 0,
   "unsupported": [
     {
       "n": 1,
-      "id": "arXiv:2211.17192",
-      "claim": "Because the target model’s verification is performed on a batch of tokens, the total number of forward passes is reduced roughly by the average acceptance length, yielding a proportional speedup while preserving the exact output distribution of the large model ."
+      "id": "arXiv:2502.05609",
+      "claim": "If the draft tokens match the LLM’s own distribution, they are accepted and the next drafting round can begin immediately, allowing the system to generate several tokens with only one expensive evaluation of the large model ."
     },
     {
-      "n": 1,
-      "id": "arXiv:2211.17192",
-      "claim": "The original formulation introduced a separate draft model that is deliberately smaller or more efficient than the target, such that its forward pass is cheap and can be run many times ahead of the verification step ."
+      "n": 3,
+      "id": "arXiv:2405.07542",
+      "claim": "Instead of padding all samples to a uniform length—a step that adds memory and compute overhead—EMS‑SD dynamically aligns accepted tokens without padding, preserving the parallelism of verification and improving the overall speedup ratio ."
     },
     {
-      "n": 1,
-      "id": "arXiv:2211.17192",
-      "claim": "The acceptance test is derived from a rejection‑sampling argument that guarantees the combined process samples from the same distribution as the target model, so no quality loss is introduced ."
+      "n": 4,
+      "id": "arXiv:2407.01955",
+      "claim": "In multi‑target deployments, where a single draft model must serve several distinct LLMs, Sorted Speculative Decoding (S2D) introduces a sorting mechanism that selects the most appropriate draft model for each target and orders draft tokens to maximize verification efficiency, leading to gains even when multiple target models are active simultaneously ."
     },
     {
-      "n": 6,
-      "id": "arXiv:2311.08252",
-      "claim": "**REST** replaces the draft model with a retrieval system that fetches likely continuations from a datastore, turning the draft stage into a nearest‑neighbor lookup; this plug‑and‑play approach yields 1.6×‑2.4× speedups on 7B‑13B models without any additional training ."
-    },
-    {
-      "n": 7,
-      "id": "arXiv:2310.08461",
-      "claim": "**DistillSpec** first distills the large model into a compact draft using on‑policy generation and task‑specific divergence functions, which raises the acceptance rate and results in 10‑45 % additional speedups over vanilla speculative decoding ."
+      "n": 8,
+      "id": "arXiv:2406.03853",
+      "claim": "Early‑exiting Speculative Decoding (EESD) combines an early‑exit draft segment with Thompson Sampling to decide how many draft tokens to produce in each round, automatically adapting to task difficulty and model size; experiments on 13B and 70B models show a marked acceleration over earlier methods ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.007726
+  "judge_cost_usd": 0.005546
 }

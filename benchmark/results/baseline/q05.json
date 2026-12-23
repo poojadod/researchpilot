@@ -1,61 +1,54 @@
 {
   "system": "baseline",
   "question": "q05",
-  "seconds": 29.4,
-  "tokens_in": 16160,
-  "tokens_out": 1973,
-  "cost_usd": 0.003608,
+  "seconds": 6.7,
+  "tokens_in": 6187,
+  "tokens_out": 1249,
+  "cost_usd": 0.001677,
   "answer": {
-    "review": "Language models can augment their generated prose with explicit citations, turning otherwise unverified statements into traceable claims.  Early work recognized the need for a unified experimental platform: **Citekit** provides an open‑source, modular toolkit that standardises pipelines for citation‑generation methods and enables fair comparison across baselines [1].  Building on this infrastructure, the **AGREE** framework fine‑tunes large language models (LLMs) to self‑ground each claim and to emit accurate citations for the retrieved passages, showing that adaptation improves both grounding and citation accuracy relative to prompting‑only baselines [2].\n\nA complementary line of research treats citation insertion as a post‑generation repair step.  **Citation‑Enhanced Generation (CEG)** first produces a response, then searches for supporting documents and iteratively regenerates uncited statements until every claim is backed by a citation, all without additional model training [3].  Similarly, **CARGO** introduces dynamic retriever routing and reference‑preserving chunking, allowing a modular retrieval‑augmented generation system to preserve and surface human‑readable citations throughout the generation process [4].\n\nKnowledge‑graph information further enriches citation text.  **KG‑CTG** integrates a citation‑graph into the prompt, guiding LLMs to produce more accurate reference text and demonstrating that knowledge‑graph‑guided prompting yields higher ROUGE and METEOR scores than vanilla summarisation‑based approaches [5].  Graph‑structured representations are also exploited by **DisenCite**, which disentangles paper embeddings via mutual‑information regularisation on heterogeneous citation graphs and generates context‑specific citation sentences that vary with the surrounding discourse [6].\n\nEvaluating these systems requires metrics beyond sentence‑level recall.  **ALiiCE** proposes the first automatic framework for positional fine‑grained citation generation, parsing claims into atomic units and measuring recall, precision, and citation‑position variability; experiments on long‑form QA datasets reveal sizable gaps between current LLMs and ideal citation placement [7].  A broader survey of 134 papers introduced a unified taxonomy for evidence‑based text generation, highlighting fragmentation in terminology and evaluation practices and calling for standardized benchmarks that encompass citation, attribution, and quotation [8].\n\nTraining strategies that shift citation responsibility from the retriever to the generator have also shown promise.  **RAG‑RL** employs curriculum learning, first training on examples with only relevant contexts and then gradually exposing the model to noisy passages; this yields marked improvements in both answer correctness and cited‑source accuracy on multi‑hop QA benchmarks [9].  To benchmark attribution more rigorously, the **KaLMA** dataset defines Knowledge‑aware Language Model Attribution, extending the citation source to knowledge graphs and introducing a “conscious incompetence’’ setting where models must recognise missing knowledge; baseline results confirm substantial room for improvement in LLM citation generation [10].\n\nWhile methodological advances progress, analyses of failure modes remain crucial.  **GhostCite** quantifies hallucinated citations across 13 LLMs, reporting fabrication rates from 14 % to 95 %, and shows that invalid citations have risen sharply in recent AI‑generated papers [11].  Parallel work demonstrates that LLMs inherit and amplify human citation biases, preferentially recommending highly cited works and thereby risking reinforcement of the Matthew effect [12].\n\nCollectively, these contributions outline a roadmap: unified toolkits for reproducibility, fine‑tuned grounding, post‑hoc citation repair, knowledge‑graph integration, graph‑aware representation learning, precise evaluation metrics, curriculum‑driven training, and rigorous benchmarks—all essential components for enabling language models to generate text that is not only fluent but also transparently linked to its sources.",
+    "review": "Research on citation‑enabled language generation has grown around three overlapping strands: benchmark design, mechanistic analysis of how models decide to cite, and system‑level techniques to improve citation quality.\n\nThe first strand establishes evaluation tasks that require models to ground each statement in an external source. Li et al. introduce Knowledge‑aware Language Model Attribution (KaLMA), a benchmark that extends attribution from unstructured text to knowledge‑graph facts and adds a “Conscious Incompetence” setting where models must signal when no supporting knowledge is available [1]. The benchmark supplies automatic metrics that jointly assess text quality, citation quality, and alignment between citation and claim, revealing substantial room for improvement in current LLMs. In a complementary effort, Schreieder et al. survey 134 papers on evidence‑based generation, propose a unified taxonomy that distinguishes citation, attribution, and quotation, and catalog 300 evaluation metrics across seven dimensions [8]. Their analysis highlights the fragmentation of terminology and the need for shared benchmarks such as KaLMA.\n\nThe second strand investigates whether generated citations are faithful to the sources they reference. Wallat et al. argue that citation correctness alone is insufficient and define “citation faithfulness” as the degree to which a model genuinely relies on the cited document rather than post‑rationalising its answer [3]. Empirical studies show that up to 57 % of citations lack faithfulness, exposing a gap between surface‑level citation presence and true provenance. On a more granular level, van Dort and Heuss provide a mechanistic account of citation decisions in a Llama‑3.1 model by patching attention heads and MLP layers [5]. They identify a distributed “attributional ensemble” whose amplification repairs >90 % of missed citations and eliminates ~69 % of spurious ones without harming answer accuracy, suggesting concrete manipulation points for improving faithfulness.\n\nThe third strand focuses on engineering pipelines that produce higher‑quality citations. Citekit offers a modular toolkit that assembles retrieval, re‑ranking, and citation‑generation components, enabling reproducible comparison of 11 baselines and the proposal of a new self‑RAG snippet method that balances answer accuracy and citation quality [6]. Maheshwari et al. present CiteFix, a post‑processing approach that cross‑checks generated citations against retrieved articles using keyword‑semantic matching, BERTScore fine‑tuning, and lightweight LLM verification, achieving a relative 15.46 % improvement in overall citation accuracy while reducing model size and latency [4]. Beyond retrieval‑based pipelines, Lu et al. demonstrate a watermark‑based source‑attribution framework (WASA) that embeds provenance information directly into generated text, enabling downstream verification of which data provider contributed to a given output [7].\n\nCollectively, these works illustrate a shifting focus from simple citation insertion toward rigorous provenance, faithfulness, and system robustness. Benchmarks such as KaLMA and the taxonomy of Schreieder et al. provide the evaluation foundations needed to measure progress. Mechanistic studies identify internal model pathways that can be targeted to reduce spurious citations, while toolkits and post‑processing methods supply practical routes to deploy more trustworthy citation‑enabled generators. Future research will likely integrate watermarking with retrieval‑augmented pipelines, close the loop between citation faithfulness metrics and model training objectives, and expand benchmark coverage to multilingual and domain‑specific contexts.",
     "sources": [
       {
         "n": 1,
+        "id": "arXiv:2310.05634",
+        "title": "Towards Verifiable Generation: A Benchmark for Knowledge-aware Language Model Attribution",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ea47e244807df8aa8b61c64b411d7d121b66679f"
+      },
+      {
+        "n": 3,
+        "id": "DOI:10.1145/3731120.3744592",
+        "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cdfe1fd4bae2e2e2b335621e3f97d5b963be3870"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2504.15629",
+        "title": "CiteFix: Enhancing RAG Accuracy Through Post-Processing Citation Correction",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/905c78ac3e691c51cf106f2dc127961980a3df0b"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2606.28358",
+        "title": "How Do LLMs Cite? - A Mechanistic Interpretation of Attribution in RAG",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/1c57057e12d67b18ddbb884c0c2efe2f6beaadf3"
+      },
+      {
+        "n": 6,
         "id": "arXiv:2408.04662",
         "title": "Citekit: A Modular Toolkit for Large Language Model Citation Generation",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/13c68f1bf3713b11a4ac951b27cad7dafeb86741"
       },
       {
-        "n": 2,
-        "id": "arXiv:2311.09533",
-        "title": "Effective Large Language Model Adaptation for Improved Grounding and Citation Generation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/b2ec73899bec2c8ca4c8d96dee39ff2612c9aa57"
-      },
-      {
-        "n": 3,
-        "id": "arXiv:2402.16063",
-        "title": "Citation-Enhanced Generation for LLM-based Chatbots",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/31e27369f64c51ffbfd9bc8e3cbb20705edc6bff"
-      },
-      {
-        "n": 4,
-        "id": "DOI:10.1109/fit67061.2025.11333596",
-        "title": "CARGO: Citation-Aware Routing and Grounded Optimization for Faithful and Trustworthy Language Generation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/12ba7968b1e3f4de10ae89cfb03c88194bad70e2"
-      },
-      {
-        "n": 5,
-        "id": "arXiv:2404.09763",
-        "title": "KG-CTG: Citation Generation Through Knowledge Graph-Guided Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/369167166539257852eb89d0ebb47ea703dfdb8c"
-      },
-      {
-        "n": 6,
-        "id": "DOI:10.1609/aaai.v36i10.21397",
-        "title": "DisenCite: Graph-Based Disentangled Representation Learning for Context-Specific Citation Generation",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/f4749ec7b46d0c04ea7ca9b64e2317d877b901c0"
-      },
-      {
         "n": 7,
-        "id": "arXiv:2406.13375",
-        "title": "ALiiCE: Evaluating Positional Fine-grained Citation Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/6fb7545d3b29248c52f58d8ea623dd0497040b35"
+        "id": "DOI:10.48550/arxiv.2310.00646",
+        "title": "WASA: WAtermark-based Source Attribution for Large Language Model-Generated Data",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b590a26956f3057a348f180731ece3e44b30c5a9"
       },
       {
         "n": 8,
@@ -63,44 +56,16 @@
         "title": "Attribution, Citation, and Quotation: A Survey of Evidence-based Text Generation with Large Language Models",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/8a921bf4a04336dfd78ec57765faa0477f51f07b"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2503.12759",
-        "title": "RAG-RL: Advancing Retrieval-Augmented Generation via RL and Curriculum Learning",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/f14b6458505e9e68230bebbb442bde310341c7d1"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2310.05634",
-        "title": "Towards Verifiable Generation: A Benchmark for Knowledge-aware Language Model Attribution",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/ea47e244807df8aa8b61c64b411d7d121b66679f"
-      },
-      {
-        "n": 11,
-        "id": "arXiv:2602.06718",
-        "title": "GhostCite: A Large-Scale Analysis of Citation Validity in the Age of Large Language Models",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/26c82ddfb09be5ca7f389d5ea7fd46a7e0a4a7f9"
-      },
-      {
-        "n": 12,
-        "id": "arXiv:2405.15739",
-        "title": "Large Language Models Reflect Human Citation Patterns with a Heightened Citation Bias",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/ce12aa6c55b97c16910925111cf323c18d801758"
       }
     ],
-    "words": 498,
-    "papers_cited": 12,
+    "words": 488,
+    "papers_cited": 7,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 2,
+    "searches": 1,
     "checks": {
       "400-600 words": true,
-      "at least 8 papers cited": true,
+      "at least 8 papers cited": false,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }

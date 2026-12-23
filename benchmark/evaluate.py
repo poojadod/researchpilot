@@ -8,12 +8,14 @@ For each answer in benchmark/results/<system>/<question>.json:
 - the judge (judge.py): citation accuracy and faithfulness, from the same lookup's abstracts;
 - from the run itself: words, papers cited, seconds and cost.
 Each answer's scores go to benchmark/scores/<system>/<question>.json (no abstracts and no
-judge reasons, which can quote abstracts), and a table and per-system means are printed.
+judge reasons, which can quote abstracts). Printed: a table, per-system means with a bootstrap
+95% interval, and the pipeline-minus-baseline difference per metric, paired by question.
 """
 
 import asyncio
 import json
 import os
+import random
 import sys
 from pathlib import Path
 from statistics import mean
@@ -25,6 +27,11 @@ from benchmark.score import Resolver, cited_ids, load_questions, score
 
 SCORES = Path(__file__).with_name("scores")
 METRICS = ("citation_validity", "coverage", "citation_accuracy", "faithfulness")
+MEASURES = (*METRICS, "words", "papers_cited", "seconds", "cost_usd")
+# Bootstrap: resample the questions with replacement this many times; a fixed seed makes
+# the same scores always give the same interval.
+DRAWS = 10_000
+SEED = 0
 
 
 def load_results(questions: set[str] | None = None, results: Path = RESULTS) -> list[dict[str, Any]]:
@@ -72,9 +79,60 @@ def summary(scores: list[dict[str, Any]]) -> dict[str, dict[str, float | None]]:
     for system in sorted({s["system"] for s in scores}):
         rows = [s for s in scores if s["system"] == system]
         out[system] = {k: (round(mean(v), 3) if (v := [r[k] for r in rows if r[k] is not None]) else None)
-                       for k in (*METRICS, "words", "papers_cited", "seconds", "cost_usd")}
+                       for k in MEASURES}
         out[system]["answers"] = len(rows)
     return out
+
+
+def interval(values: list[float], draws: int = DRAWS, seed: int = SEED) -> tuple[float, float] | None:
+    """Bootstrap 95% interval for the mean of `values`.
+
+    Draw len(values) of them with replacement, take the mean, repeat `draws` times; the
+    interval runs from the 2.5th to the 97.5th percentile of those means. None for no values.
+    """
+    if not values:
+        return None
+    rng = random.Random(seed)
+    means = sorted(mean(rng.choices(values, k=len(values))) for _ in range(draws))
+    return round(means[int(0.025 * draws)], 3), round(means[int(0.975 * draws) - 1], 3)
+
+
+def intervals(scores: list[dict[str, Any]]) -> dict[str, dict[str, tuple[float, float] | None]]:
+    """Per system, a bootstrap 95% interval for the mean of every measure."""
+    return {system: {k: interval([s[k] for s in scores if s["system"] == system and s[k] is not None]) for k in MEASURES}
+            for system in sorted({s["system"] for s in scores})}
+
+
+def compare(scores: list[dict[str, Any]], a: str = "pipeline", b: str = "baseline") -> dict[str, dict[str, Any]]:
+    """Mean difference a - b for every measure, paired by question, with a bootstrap 95% interval.
+
+    Only questions where both systems have a value count. When the interval leaves out 0,
+    the difference is larger than chance across questions explains.
+    """
+    by = {(s["system"], s["question"]): s for s in scores}
+    out = {}
+    for k in MEASURES:
+        diffs = [by[(a, q)][k] - by[(b, q)][k] for (system, q) in by
+                 if system == a and (b, q) in by and by[(a, q)][k] is not None and by[(b, q)][k] is not None]
+        out[k] = {"difference": round(mean(diffs), 3) if diffs else None, "interval": interval(diffs), "questions": len(diffs)}
+    return out
+
+
+def report(scores: list[dict[str, Any]]) -> str:
+    """Means with 95% intervals per system, then the paired differences, for reading."""
+    means, ranges = summary(scores), intervals(scores)
+    systems = sorted(means)
+    span = lambda r: "" if r is None else f" [{r[0]:.3f}, {r[1]:.3f}]"
+    num = lambda x: "-" if x is None else f"{x:.3f}"
+    lines = ["measure            " + "".join(f"{s:>30}" for s in systems)]
+    for k in MEASURES:
+        lines.append(f"{k:18} " + "".join(f"{num(means[s][k]) + span(ranges[s][k]):>30}" for s in systems))
+    if {"pipeline", "baseline"} <= set(systems):
+        lines.append("")
+        lines.append("pipeline - baseline, paired by question")
+        for k, d in compare(scores).items():
+            lines.append(f"{k:18} {num(d['difference']):>8}{span(d['interval'])}  ({d['questions']} questions)")
+    return "\n".join(lines)
 
 
 def table(scores: list[dict[str, Any]]) -> str:
@@ -99,7 +157,8 @@ async def main(which: str | None) -> None:
             scores = await evaluate(runs, client)
     save(scores)
     print(table(scores))
-    print(json.dumps(summary(scores), indent=2))
+    print()
+    print(report(scores))
     print(f"judge cost ${sum(s['judge_cost_usd'] for s in scores):.4f}")
 
 

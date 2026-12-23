@@ -1,0 +1,22 @@
+{
+  "system": "pipeline",
+  "question": "q15",
+  "words": 540,
+  "papers_cited": 19,
+  "seconds": 54.1,
+  "cost_usd": 0.019414,
+  "citation_validity": 1.0,
+  "coverage": 0.3333333333333333,
+  "missed_must_cite": [
+    "arXiv:2303.11366",
+    "arXiv:2305.16291"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 10,
+  "no_abstract": 0,
+  "unsupported": [],
+  "judge_problem": "pairs 11-19: the judge's JSON doesn't fit: 1 errors",
+  "judge_cost_usd": 0.017155
+}

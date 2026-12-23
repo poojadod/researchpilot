@@ -1,0 +1,32 @@
+{
+  "system": "pipeline",
+  "question": "q03",
+  "words": 593,
+  "papers_cited": 18,
+  "seconds": 28.7,
+  "cost_usd": 0.021603,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2401.15884"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.8888888888888888,
+  "faithfulness": 0.8888888888888888,
+  "pairs_judged": 18,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "arXiv:2510.05691",
+      "claim": "DecEx‑RAG formulates retrieval as a Markov decision process, jointly optimizing decision‑making and execution policies so that the model learns when retrieval improves downstream reward ."
+    },
+    {
+      "n": 11,
+      "id": "arXiv:2402.11129",
+      "claim": "BlendFilter first blends internally generated queries with external knowledge and then filters out noisy passages, improving both recall and precision ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.010335
+}

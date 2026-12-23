@@ -1,0 +1,87 @@
+{
+  "system": "baseline",
+  "question": "q14",
+  "seconds": 16.7,
+  "tokens_in": 6048,
+  "tokens_out": 2118,
+  "cost_usd": 0.002178,
+  "answer": {
+    "review": "Language models acquire tool‑use capabilities through a combination of supervised multi‑task training, self‑generation of usage traces, meta‑cognitive decision signals, reinforcement learning, and multimodal grounding.  Early work on unified agentic abilities introduced CoALM, a “Conversational Agentic Language Model” that is trained on the CoALM‑IT dataset where multi‑turn ReAct reasoning is interleaved with complex API calls, enabling a single model to handle both task‑oriented dialogue and function calling [3].  This demonstrates that exposing the model to structured tool‑use examples during fine‑tuning can embed the procedural knowledge needed for external calls.\n\nWhen curated demonstrations are unavailable, models can bootstrap their own data.  Self‑Training Large Language Models for Tool‑Use Without Demonstrations investigates zero‑shot prompting strategies and a self‑training pipeline that synthesises tool‑use traces using the model itself; the resulting datasets are then used for supervised fine‑tuning or preference fine‑tuning, showing modest gains on long‑tail knowledge tasks [8].  Complementing this, Adaptive Tool Use with Meta‑Cognition Trigger (MeCo) proposes measuring high‑level cognitive signals in the representation space to produce a meta‑cognitive score that guides tool invocation.  MeCo operates without any fine‑tuning and improves decision‑making by quantifying when the model’s internal confidence warrants external assistance [5].\n\nReinforcement learning offers an outcome‑driven route.  ReTool introduces an RL framework that interleaves real‑time code execution with natural‑language reasoning and uses task outcomes as rewards.  Experiments on the AIME mathematics benchmark reveal that a 32 B model trained with ReTool attains substantially higher accuracy than text‑only RL baselines, and even surpasses proprietary agents in extended settings [9].  The RL signal thus teaches the model not only *what* to call but *when* to call it, based on feedback from tool execution.\n\nMultimodal perception further broadens the horizon of tool use.  MLLM‑Tool incorporates open‑source LLMs together with visual and auditory encoders so that the system can interpret multimodal instructions and select function‑matched tools accordingly.  Evaluation on a newly collected dataset shows that the model can recommend appropriate tools for queries expressed beyond plain text [10].  This aligns with the broader trend of grounding tool selection in richer context signals.\n\nSafety and correctness have also been addressed through formal certification.  Proof‑Carrying Agent Actions (PCAA) attach a typed Action Certificate to each tool call; a planner‑independent checker validates the certificate against an authoritative tool contract before execution, ensuring that irreversible actions are licensed by a formal proof [1].  Such mechanisms complement learning‑based approaches by providing runtime guarantees.\n\nBenchmarking efforts illuminate current gaps.  ToolHop supplies a query‑driven dataset of 995 user questions and 3 912 tools, designed for multi‑hop tool use evaluation; even the strongest model (GPT‑4o) reaches only 49 % accuracy, highlighting the difficulty of chained calls [4].  MCP‑RADAR extends this by defining a benchmark within the Model Context Protocol, measuring both answer correctness and operational accuracy across six domains such as web search, email, and terminal operations [7].  Clinical‑calculation experiments demonstrate that integrating task‑specific calculators dramatically reduces error rates for medical LLMs, underscoring the practical benefits of tool augmentation [6].\n\nTogether, these studies outline a landscape where language models learn tool use through exposure to curated demonstrations, self‑generated traces, meta‑cognitive signals, reinforcement feedback, multimodal grounding, and formal verification, while benchmarks continue to chart progress and remaining challenges.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "DOI:10.1038/s41598-026-74900-x",
+        "title": "Proof carrying agent actions enable verifiable licensing of language model tool use",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/ecffa3f4faadf1c28fefc9af5dd8d9a1ba4e6e79"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2502.08820",
+        "title": "Can a Single Model Master Both Multi-turn Conversations and Tool Use? CoALM: A Unified Conversational Agentic Language Model",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3076cfba160fc4d64eec459e2f99b307b72cb12a"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2501.02506",
+        "title": "ToolHop: A Query-Driven Benchmark for Evaluating Large Language Models in Multi-Hop Tool Use",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/6f3c98b477cb251d2288c84e424a99dcb5bd649d"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2502.12961",
+        "title": "Adaptive Tool Use in Large Language Models with Meta-Cognition Trigger",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/badcf89b891873933fae7526fa3cbfc8888c57fd"
+      },
+      {
+        "n": 6,
+        "id": "DOI:10.1038/s41746-025-01475-8",
+        "title": "Large language model agents can use tools to perform clinical calculations",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/c1285920c74b302b488b9a3261fe96d78b07fa18"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2505.16700",
+        "title": "MCP-RADAR: A Multi-Dimensional Benchmark for Evaluating Tool Use Capabilities in Large Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/05e933101fe8e57d25d61703a95362499dc45e9c"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2502.05867",
+        "title": "Self-Training Large Language Models for Tool-Use Without Demonstrations",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/287d664f18e2eed4471c63b19d931a5a6f5e4ec1"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2504.11536",
+        "title": "ReTool: Reinforcement Learning for Strategic Tool Use in LLMs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/8402e446158252992b6ddf1ff1b0658c39d7604e"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2401.10727",
+        "title": "MLLM-Tool: A Multimodal Large Language Model for Tool Agent Learning",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/4f2a56102bcbf0fe79379c4c27daecbccfb35a26"
+      }
+    ],
+    "words": 513,
+    "papers_cited": 9,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

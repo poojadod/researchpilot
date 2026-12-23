@@ -1,0 +1,165 @@
+{
+  "system": "pipeline",
+  "question": "q14",
+  "seconds": 43.4,
+  "tokens_in": 190408,
+  "tokens_out": 9959,
+  "cost_usd": 0.034537,
+  "answer": {
+    "review": "Understanding how language models acquire the ability to employ external tools is a rapidly evolving research area that spans foundational analogues, training regimes, tool taxonomies, and inference techniques.  \n\nEarly methodological work that later inspired tool‑oriented thinking includes a series of classic studies on measurement and decision‑making: a rapid colorimetric determination of acetylcholinesterase activity [1], a free‑radical method for evaluating antioxidant activity [2], a modified single‑solution method for phosphate determination in natural waters [3], an analysis of total phenols and related oxidation substrates using the Folin‑Ciocalteu reagent [4], and a behavioral theory of the firm [5]. These papers establish precedents for systematic external‑process interaction and quantitative evaluation, which underpin modern attempts to integrate external programs with language models.  \n\nTraining methods for tool integration increasingly rely on reinforcement‑learning or self‑training paradigms. ToRL presents a reinforcement‑learning framework that lets LLMs explore optimal tool‑use strategies, reporting emergent behaviors such as strategic invocation and self‑regulation [6]. SMART augments this with a metacognitive component that reduces unnecessary tool calls while improving performance [7]. VisTA applies end‑to‑end reinforcement learning to visual agents, enabling autonomous discovery of effective tool‑selection pathways [8]. VISTA‑Gym provides a scalable environment for vision‑language models to learn multi‑turn tool interaction, yielding notable gains on VQA benchmarks [9]. Self‑training investigates tool use without curated demonstrations, synthesizing tool‑use traces from the model itself and observing mixed effects across datasets [10]. ReTool further combines code execution with reinforcement learning, showing rapid accuracy improvements on a mathematical Olympiad benchmark [12].  \n\nThe diversity of external tools is captured in several taxonomic and benchmark contributions. ToolLLM proposes a general framework that gathers over 16 000 real‑world APIs across 49 categories and fine‑tunes LLMs to retrieve and chain API calls [11]. ReTool focuses on structured problem‑solving tools such as code interpreters, training models to interleave real‑time execution with natural‑language reasoning [12]. ART introduces an automatic pipeline that generates intermediate reasoning programs and pauses generation to incorporate tool outputs, achieving improvements on BigBench and MMLU [13]. A recent survey defines tools as external programs used by LMs and systematically reviews tooling scenarios, measuring compute efficiency and performance gains [14]. ToolHop supplies a query‑driven benchmark for multi‑hop tool use, revealing substantial challenges even for leading models [15].  \n\nPrompting and inference strategies complement training by shaping how agents decide when and how to call tools. Navigation‑GPT integrates ReAct prompting with LoRA adaptation to embed maritime navigation rules and outlines a phased deployment roadmap [16]. A³T automates the annotation of ReAct‑style trajectories by pairing actions with rationales generated via an ActRe agent, enabling contrastive self‑training that boosts success rates in embodied and web‑shopping tasks [17]. LLM‑Collab establishes a cooperative framework wherein a reasoning LLM creates two agents—one for tool selection and validation, the other for execution—demonstrating seamless multi‑agent collaboration [18]. AutoTool equips LLM agents with dynamic tool‑selection capabilities through a dual‑phase optimization pipeline and a large rational‑annotated dataset, improving performance across mathematics, code generation, search‑based QA, and multimodal understanding [20].  \n\nCollectively, these works delineate a trajectory from early measurement paradigms to sophisticated reinforcement‑learning, taxonomy, and prompting approaches that together elucidate how language models learn to leverage external tools.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "DOI:10.1016/0006-2952(61)90145-9",
+        "title": "A new and rapid colorimetric determination of acetylcholinesterase activity.",
+        "year": 1961,
+        "url": "https://www.semanticscholar.org/paper/e50d15d7d5a7435d709757fa29da1a752e977d3c"
+      },
+      {
+        "n": 2,
+        "id": "DOI:10.1016/s0023-6438(95)80008-5",
+        "title": "Use of a Free Radical Method to Evaluate Antioxidant Activity",
+        "year": 1995,
+        "url": "https://www.semanticscholar.org/paper/da0d3bd2c852f480632318dc51d6768e8615f248"
+      },
+      {
+        "n": 3,
+        "id": "DOI:10.1016/s0003-2670(00)88444-5",
+        "title": "A modified single solution method for the determination of phosphate in natural waters",
+        "year": 1962,
+        "url": "https://www.semanticscholar.org/paper/843f5fc74e378414dd62a01b3a322ed32433d776"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.1016/s0076-6879(99)99017-1",
+        "title": "Analysis of total phenols and other oxidation substrates and antioxidants by means of Folin-Ciocalteu reagent",
+        "year": 1999,
+        "url": "https://www.semanticscholar.org/paper/e984728388685dda94fc27f12d08bd1588250866"
+      },
+      {
+        "n": 5,
+        "id": "DOI:10.2307/3150326",
+        "title": "A Behavioral Theory of the Firm",
+        "year": 1964,
+        "url": "https://www.semanticscholar.org/paper/2a299ddb85c94dd0579377ca556cd17189dcff4f"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2503.23383",
+        "title": "ToRL: Scaling Tool-Integrated RL",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1d0b3c90eb184ea9da554ea3381bdbf1e0f23629"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2502.11435",
+        "title": "SMART: Self-Aware Agent for Tool Overuse Mitigation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e0c33d7096a3767b595d2c3375be6daebd8dbc0d"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2505.20289",
+        "title": "VisualToolAgent (VisTA): A Reinforcement Learning Framework for Visual Tool Selection",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a6c60ad77b62677209f0a0c024e7978d1d2a0c60"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2511.19773",
+        "title": "Scaling Agentic Reinforcement Learning for Tool-Integrated Reasoning in VLMs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/4112104eb14c98cbfd08f20112bc86e25334ca00"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2502.05867",
+        "title": "Self-Training Large Language Models for Tool-Use Without Demonstrations",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/287d664f18e2eed4471c63b19d931a5a6f5e4ec1"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2307.16789",
+        "title": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/0bfc804e31eecfd77f45e4ee7f4d629fffdcd628"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2504.11536",
+        "title": "ReTool: Reinforcement Learning for Strategic Tool Use in LLMs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/8402e446158252992b6ddf1ff1b0658c39d7604e"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2303.09014",
+        "title": "ART: Automatic multi-step reasoning and tool-use for large language models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/0d42221038c05cee8443c5b5af838505ee137dc3"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2403.15452",
+        "title": "What Are Tools Anyway? A Survey from the Language Model Perspective",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/1819a53eddb4a5334937561bb57542d7f11c8308"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2501.02506",
+        "title": "ToolHop: A Query-Driven Benchmark for Evaluating Large Language Models in Multi-Hop Tool Use",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/6f3c98b477cb251d2288c84e424a99dcb5bd649d"
+      },
+      {
+        "n": 16,
+        "id": "DOI:10.1017/s0373463326101428",
+        "title": "Path planning and collision avoidance technologies for maritime autonomous surface ships: a review of COLREGs compliance, algorithmic trends and the navigation-GPT framework",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/191d88d862298370d30b8cfb2ff6c7ee17669af9"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2403.14589",
+        "title": "ReAct Meets ActRe: When Language Agents Enjoy Training Data Autonomy",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5acafd8acaebb9623af8ecc3deff8bcaeca2791e"
+      },
+      {
+        "n": 18,
+        "id": "DOI:10.3934/aci.2024019",
+        "title": "LLM-Collab: a framework for enhancing task planning via chain-of-thought and multi-agent collaboration",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/2f78e6743fa26782df98babf960c36e50a20cb46"
+      },
+      {
+        "n": 20,
+        "id": "arXiv:2512.13278",
+        "title": "AutoTool: Dynamic Tool Selection and Integration for Agentic Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3232539a385057d806774d015cc2fcd11bb855f1"
+      }
+    ],
+    "words": 493,
+    "papers_cited": 19,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Understanding how language models acquire the ability to employ external tools is a rapidly evolving research area that spans foundational analogues, training regimes, tool taxonomies, and inference techniques.  \n\nEarly methodological work that later inspired tool‑oriented thinking includes a series of classic studies on measurement and decision‑making: a rapid colorimetric determination of acetylcholinesterase activity [1], a free‑radical method for evaluating antioxidant activity [2], a modified single‑solution method for phosphate determination in natural waters [3], an analysis of total phenols and related oxidation substrates using the Folin‑Ciocalteu reagent [4], and a behavioral theory of the firm [5]. These papers establish precedents for systematic external‑process interaction and quantitative evaluation, which underpin modern attempts to integrate external programs with language models.  \n\nTraining methods for tool integration increasingly rely on reinforcement‑learning or self‑training paradigms. ToRL presents a reinforcement‑learning framework that lets LLMs explore optimal tool‑use strategies, reporting emergent behaviors such as strategic invocation and self‑regulation [6]. SMART augments this with a metacognitive component that reduces unnecessary tool calls while improving performance [7]. VisTA applies end‑to‑end reinforcement learning to visual agents, enabling autonomous discovery of effective tool‑selection pathways [8]. VISTA‑Gym provides a scalable environment for vision‑language models to learn multi‑turn tool interaction, yielding notable gains on VQA benchmarks [9]. Self‑training investigates tool use without curated demonstrations, synthesizing tool‑use traces from the model itself and observing mixed effects across datasets [10]. ReTool further combines code execution with reinforcement learning, showing rapid accuracy improvements on a mathematical Olympiad benchmark [12].  \n\nThe diversity of external tools is captured in several taxonomic and benchmark contributions. ToolLLM proposes a general framework that gathers over 16 000 real‑world APIs across 49 categories and fine‑tunes LLMs to retrieve and chain API calls [11]. ReTool focuses on structured problem‑solving tools such as code interpreters, training models to interleave real‑time execution with natural‑language reasoning [12]. ART introduces an automatic pipeline that generates intermediate reasoning programs and pauses generation to incorporate tool outputs, achieving improvements on BigBench and MMLU [13]. A recent survey defines tools as external programs used by LMs and systematically reviews tooling scenarios, measuring compute efficiency and performance gains [14]. ToolHop supplies a query‑driven benchmark for multi‑hop tool use, revealing substantial challenges even for leading models [15].  \n\nPrompting and inference strategies complement training by shaping how agents decide when and how to call tools. Navigation‑GPT integrates ReAct prompting with LoRA adaptation to embed maritime navigation rules and outlines a phased deployment roadmap [16]. A³T automates the annotation of ReAct‑style trajectories by pairing actions with rationales generated via an ActRe agent, enabling contrastive self‑training that boosts success rates in embodied and web‑shopping tasks [17]. LLM‑Collab establishes a cooperative framework wherein a reasoning LLM creates two agents—one for tool selection and validation, the other for execution—demonstrating seamless multi‑agent collaboration [18]. AutoTool equips LLM agents with dynamic tool‑selection capabilities through a dual‑phase optimization pipeline and a large rational‑annotated dataset, improving performance across mathematics, code generation, search‑based QA, and multimodal understanding [20].  \n\nCollectively, these works delineate a trajectory from early measurement paradigms to sophisticated reinforcement‑learning, taxonomy, and prompting approaches that together elucidate how language models learn to leverage external tools.",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  },
+  "attempts": 1
+}

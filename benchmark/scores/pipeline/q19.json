@@ -1,23 +1,38 @@
 {
   "system": "pipeline",
   "question": "q19",
-  "words": 559,
+  "words": 521,
   "papers_cited": 20,
-  "seconds": 62.5,
-  "cost_usd": 0.015161,
+  "seconds": 47.4,
+  "cost_usd": 0.02135,
   "citation_validity": 1.0,
-  "coverage": 0.25,
+  "coverage": 0.5,
   "missed_must_cite": [
-    "arXiv:2311.05232",
     "arXiv:2109.07958",
     "arXiv:2305.14251"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.85,
+  "faithfulness": 0.85,
   "pairs_judged": 20,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "DOI:10.1109/iscaie64985.2025.11081158",
+      "claim": "Prompt engineering for technical‑support chatbots introduces basic, advanced and combo prompts that improve confidence scoring and reduce expected calibration error, illustrating that structured prompting can enhance reliability without direct uncertainty modeling ."
+    },
+    {
+      "n": 9,
+      "id": "arXiv:2509.13262",
+      "claim": "Post‑hoc split‑point analysis provides a single‑forward‑pass framework that derives a self‑consistency discrepancy score to jointly capture aleatoric and epistemic uncertainty, enabling calibration of predictions and more fine‑grained hallucination estimation ."
+    },
+    {
+      "n": 18,
+      "id": "arXiv:2310.00259",
+      "claim": "AutoHall automatically builds model‑specific factuality datasets from existing fact‑checking resources and introduces a zero‑resource self‑contradiction detector that outperforms baselines, highlighting the link between dataset creation and detection capability ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.012584
+  "judge_cost_usd": 0.01296
 }

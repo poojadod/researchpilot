@@ -1,0 +1,28 @@
+{
+  "system": "pipeline",
+  "question": "q02",
+  "words": 582,
+  "papers_cited": 16,
+  "seconds": 49.6,
+  "cost_usd": 0.029464,
+  "citation_validity": 1.0,
+  "coverage": 0.5,
+  "missed_must_cite": [
+    "arXiv:2112.09118",
+    "arXiv:2104.08663"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.9375,
+  "faithfulness": 0.9375,
+  "pairs_judged": 16,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 12,
+      "id": "arXiv:2404.02805",
+      "claim": "Multi‑vector dense retrieval incurs higher memory and latency, but techniques like PLAID’s centroid representation and the EMVB framework reduce footprint by up to 1.8× and accelerate query processing by up to 2.8× without sacrificing accuracy ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.009903
+}

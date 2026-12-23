@@ -1,0 +1,87 @@
+{
+  "system": "baseline",
+  "question": "q23",
+  "seconds": 23.0,
+  "tokens_in": 25089,
+  "tokens_out": 1951,
+  "cost_usd": 0.004934,
+  "answer": {
+    "review": "Language models process long inputs by adapting the basic transformer attention mechanism, by augmenting it with memory structures, or by employing recurrent‑style components that can copy from earlier tokens.  Empirical analyses show that the way models retrieve and integrate information varies strongly with the position of the relevant content.  Liu et al. find that performance on multi‑document question answering and key‑value retrieval is highest when the needed span appears at the beginning or the end of a context, and drops markedly when it lies in the middle, even for models explicitly trained with long windows [1].  This “lost in the middle” behaviour suggests that naïve extensions of full‑attention do not automatically yield uniform access to all parts of a long sequence.\n\nSparse‑attention designs mitigate the quadratic cost of full self‑attention, thereby enabling longer windows while preserving a form of global access.  BigBird replaces dense attention with a combination of random, local, and global tokens, proving that the resulting model remains a universal approximator of sequence functions and can handle sequences up to eight times longer than prior hardware limits [2].  FlashAttention further reduces the I/O overhead of exact attention by tiling operations between high‑bandwidth memory and on‑chip SRAM, achieving faster training and inference for sequences up to 64 K tokens and improving downstream quality on long‑document classification [3].\n\nMemory‑augmented transformers introduce hierarchical caches that store condensed representations of earlier segments.  HMT organizes a segment‑level recurrence in which early tokens are summarized, passed forward as memory embeddings, and selectively recalled during generation, achieving comparable quality to much larger models while using far fewer parameters and far less inference memory [4].  Fully pipelined distributed transformers (FPDT) push the hardware frontier even further: by chunking sequences and pipelining across GPUs, FPDT trains an 8 B model with a 2 M‑token context on only four GPUs, demonstrating that extreme context lengths are feasible without algorithmic approximations [5].\n\nArchitectural variations that relax positional encoding also help.  SWAN‑GPT interleaves layers without positional encodings (NoPE) with sliding‑window attention layers that retain rotary embeddings, allowing the model to extrapolate to contexts far beyond its training length without additional finetuning [6].  Earlier work on pointer‑sentinel mixture models introduced a mechanism that can either generate from a softmax or copy a token from the recent context, providing a direct way for the model to reproduce rare or out‑of‑vocabulary words that appear earlier in the sequence [9].\n\nBenchmarks specifically designed for long‑context evaluation reveal both progress and remaining gaps.  LongBench aggregates 21 bilingual datasets (average 6 K–13 K words) covering QA, summarization, few‑shot learning, synthetic tasks, and code completion, and shows that commercial models still lag behind on the longest inputs despite scaled position embeddings and fine‑tuning [8].  RULER extends the classic needle‑in‑a‑haystack test with multi‑hop tracing and aggregation tasks, exposing steep performance declines as context length grows even for models that claim 32 K‑token windows [7].\n\nTogether, these studies outline a landscape in which long‑context utilization is shaped by three complementary factors: (1) the structural sparsity or hierarchy of attention that determines which tokens can be directly compared; (2) external memory or recurrence mechanisms that preserve and retrieve summarized history; and (3) training and hardware strategies that make such structures scalable.  Understanding how each factor influences retrieval of information at different positions remains central to improving the uniformity and reliability of long‑context language models.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2307.03172",
+        "title": "Lost in the Middle: How Language Models Use Long Contexts",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/1733eb7792f7a43dd21f51f4d1017a1bffd217b5"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2007.14062",
+        "title": "Big Bird: Transformers for Longer Sequences",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/044e13d7dd4e0655eb76f0bd00b2c1bdb44e2be3"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2205.14135",
+        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/87c5b281fa43e6f27191b20a8dd694eda1126336"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2405.06067",
+        "title": "HMT: Hierarchical Memory Transformer for Efficient Long Context Language Processing",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/d382fd06e12efe289869ea45d81c60b7a93a35aa"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2408.16978",
+        "title": "Training Ultra Long Context Language Model with Fully Pipelined Distributed Transformer",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/c8d09be8950b4754868b55abc3143aa6d9d3192b"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2504.08719",
+        "title": "SWAN-GPT: An Efficient and Scalable Approach for Long-Context Language Modeling",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/628ae4d9274dc1848cb32dd14267abeeee5ef1ae"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2404.06654",
+        "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ac5824e9ff924a937d9eef379d0b581de2417678"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2308.14508",
+        "title": "LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/b31a5884a8ebe96b6300839b28608b97f8f8ef76"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:1609.07843",
+        "title": "Pointer Sentinel Mixture Models",
+        "year": 2016,
+        "url": "https://www.semanticscholar.org/paper/efbd381493bb9636f489b965a2034d529cd56bcd"
+      }
+    ],
+    "words": 545,
+    "papers_cited": 9,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

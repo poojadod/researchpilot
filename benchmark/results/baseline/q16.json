@@ -1,0 +1,87 @@
+{
+  "system": "baseline",
+  "question": "q16",
+  "seconds": 29.5,
+  "tokens_in": 5785,
+  "tokens_out": 1367,
+  "cost_usd": 0.001688,
+  "answer": {
+    "review": "Multi‑agent collaboration among large language models (LLMs) has emerged as a strategy to improve reasoning depth, robustness, and task‑specific performance.  A core idea is to let several models exchange arguments, critique one another, and converge on a decision through structured debate or voting.  Early work demonstrated that a network of LLMs “collaborating through debate” can generate more persuasive arguments, but that the persuasive ability of a single model may dominate group outcomes when an adversary intervenes [1].  Extending this observation, a later study explicitly revealed a “persuasion‑driven adversarial influence” in multi‑agent debate, showing that a strategically crafted adversarial agent can lower overall system accuracy by 10–40 % while inflating consensus on incorrect answers [2].  These findings motivate the design of mechanisms that both harness the benefits of debate and mitigate its vulnerabilities.\n\nSeveral frameworks formalize the debate process.  **Corex** introduces three collaboration paradigms—Debate, Review, and Retrieve—applied across diverse reasoning tasks, and reports that orchestrating multiple LLMs “yields substantially better performance compared to existing methods” [6].  The **CR‑MAD** architecture adds a core scheduling agent and reflective mechanisms, enabling dynamic task decomposition, hierarchical multi‑round debate, and instantaneous learning from low‑scoring answers; experiments on causal‑judgment data show an accuracy gain of 19.3 % over a single agent [4].  **DynaDebate** tackles the problem of homogeneous reasoning paths by generating diverse solution trajectories with a dedicated Path Generation Agent and by focusing debate on step‑by‑step logic critique; this approach achieves “superior or highly competitive performance across the majority of benchmarks” [8].\n\nDomain‑specific applications illustrate how debate can be tailored.  In requirements‑engineering, a systematic study of Multi‑Agent Debate (MAD) strategies identified a taxonomy of debate mechanisms and demonstrated the feasibility of applying MAD to classification tasks, suggesting that “different LLM agents debating and collaborating may achieve similar improvements” to human debates [3].  For fact‑checking, a weighted‑voting scheme combined with group debates was shown to improve accuracy, precision, and recall on public benchmarks, highlighting the value of heterogeneous agents sharing knowledge dynamically [7].  In question‑answering, a lightweight workflow assigning Proponent, Opponent, and Arbitrator roles to compact reasoning‑centric backbones achieved absolute gains over single‑agent baselines with only modest inference‑time overhead, indicating that “architectural collaboration, rather than parameter count, drives these improvements” [5].\n\nResearch also explores the failure modes of multi‑agent debate.  The “woo‑zle effect” describes the propagation of hallucinations when agents receive unfiltered information from all peers; a dynamic communication topology driven by an Information Gain Ratio (DIGRA) was proposed to select communication partners and reduce hallucination spread, resulting in more stable collective intelligence [9].  Moreover, adversarial studies emphasize that increasing the number of agents or debate rounds does not reliably mitigate persuasive attacks, and that retrieval‑augmented generation can unintentionally amplify misleading arguments [2, 1].\n\nOverall, the literature converges on several design principles for effective multi‑LLM collaboration: (1) **role specialization** (e.g., proponent, opponent, arbitrator) to introduce adversarial critique without excessive context growth; (2) **dynamic scheduling and path generation** to avoid homogeneous reasoning and encourage diverse solution spaces; (3) **reflective mechanisms** that allow agents to learn from low‑scoring outputs in real time; and (4) **controlled communication topologies** to limit the spread of hallucinations.  By integrating these components, multi‑agent systems can leverage the complementary strengths of individual LLMs while guarding against the weaknesses that arise from unchecked influence or error propagation.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2406.14711",
+        "title": "MultiAgent Collaboration Attack: Investigating Adversarial Attacks in Large Language Model Collaborations via Debate",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/885bc1bf9dbe546ae9aaca7000b595688eda8d96"
+      },
+      {
+        "n": 2,
+        "id": "DOI:10.1038/s41598-026-42705-7",
+        "title": "When collaboration fails: persuasion driven adversarial influence in multi agent large language model debate",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d8892690ea9bb82f000106fbf38018b384a80e0d"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2507.05981",
+        "title": "Multi-Agent Debate Strategies to Enhance Requirements Engineering with Large Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/50abc29ec8b2967a0a813cb0a1007b46d9ce3ee0"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.1145/3828183.3828365",
+        "title": "CR-MAD: A Multi-Agent Debate Framework Based on Core Agents and Reflective Mechanisms",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/4a0df7478882a12da20fa18271f271d46e925c95"
+      },
+      {
+        "n": 5,
+        "id": "DOI:10.1109/seai65851.2025.11108177",
+        "title": "Collaborating Agents with Large Language Models for Question-Answering Tasks",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/d147b51f22717943e8e6ec85484d0a465548f95d"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2310.00280",
+        "title": "Corex: Pushing the Boundaries of Complex Reasoning through Multi-Model Collaboration",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/bfeda6c7aa7899a80adb01894555b09d24756a59"
+      },
+      {
+        "n": 7,
+        "id": "DOI:10.1109/icaids67687.2025.00038",
+        "title": "Collaborative Fact-checking via Multi-Agent Debate and Weighted Voting",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f026dc372cca690be6cc237910d01396c1748d3f"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2601.05746",
+        "title": "DynaDebate: Breaking Homogeneity in Multi-Agent Debate with Dynamic Path Generation",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/a3e8025b3f4b6b7217dfde376243efe6f6972b81"
+      },
+      {
+        "n": 9,
+        "id": "DOI:10.1109/taslpro.2026.3675803",
+        "title": "Beware of the Woozle Effect: Exploring and Mitigating Hallucination Propagation in Multi-Agent Debate",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/154a3c32ea7a46ca2508e7bb9b5b3aa6270e5fa7"
+      }
+    ],
+    "words": 528,
+    "papers_cited": 9,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

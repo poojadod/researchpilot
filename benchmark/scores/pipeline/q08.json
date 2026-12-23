@@ -1,22 +1,22 @@
 {
   "system": "pipeline",
   "question": "q08",
-  "words": 441,
+  "words": 526,
   "papers_cited": 17,
-  "seconds": 31.7,
-  "cost_usd": 0.015415,
+  "seconds": 44.7,
+  "cost_usd": 0.017244,
   "citation_validity": 1.0,
   "coverage": 0.5,
   "missed_must_cite": [
-    "arXiv:2401.10774",
+    "arXiv:2302.01318",
     "arXiv:2401.15077"
   ],
   "invalid_ids": [],
   "citation_accuracy": 1.0,
   "faithfulness": 1.0,
-  "pairs_judged": 17,
+  "pairs_judged": 10,
   "no_abstract": 0,
   "unsupported": [],
-  "judge_problem": null,
-  "judge_cost_usd": 0.012696
+  "judge_problem": "pairs 11-18: the judge's JSON doesn't fit: 1 errors",
+  "judge_cost_usd": 0.01637
 }

@@ -1,0 +1,27 @@
+{
+  "system": "baseline",
+  "question": "q07",
+  "words": 529,
+  "papers_cited": 10,
+  "seconds": 21.8,
+  "cost_usd": 0.003746,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2108.07732"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.9,
+  "faithfulness": 0.9,
+  "pairs_judged": 10,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2107.03374",
+      "claim": "Early work introduced the **HumanEval** benchmark, measuring functional correctness by executing generated Python functions against hidden unit tests and reporting the *pass@k* metric, which estimates the probability that at least one of *k* sampled programs is correct ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005322
+}

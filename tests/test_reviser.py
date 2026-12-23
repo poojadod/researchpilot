@@ -139,3 +139,20 @@ def test_punctuation_left_by_a_removed_marker_isnt_a_word(agent: ModuleType) -> 
 def test_count_words_skips_markers_and_stray_punctuation(agent: ModuleType) -> None:
     assert agent.count_words("RAG helps [1], [2]; it scales [3-5].") == 4
     assert agent.count_words("") == 0
+
+
+def test_with_no_verdicts_the_reviser_is_told_to_leave_claims_alone(agent: ModuleType) -> None:
+    """An empty claim list once made gpt-oss soften every claim with "may"."""
+    message = agent.revision_message(DRAFT_REVIEW, [], words=685)
+    assert agent.NO_VERDICTS in message and "Length:" in message
+    assert "If there are no checked claims, change no claim's wording" in agent.REVISER_PROMPT
+
+
+def test_an_empty_revision_keeps_the_draft(agent: ModuleType) -> None:
+    """gpt-oss can spend its whole reply on thinking; the draft is kept instead of an empty review."""
+    final = finish(agent, "  \n", None)
+    assert final["review"] == DRAFT_REVIEW and final["papers_cited"] == 3
+
+
+def test_the_writer_and_reviser_have_room_to_think(agent: ModuleType) -> None:
+    assert agent.WRITER_REPLY_TOKENS == agent.REVISER_REPLY_TOKENS == 8192

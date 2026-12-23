@@ -1,0 +1,80 @@
+{
+  "system": "baseline",
+  "question": "q12",
+  "seconds": 10.5,
+  "tokens_in": 16471,
+  "tokens_out": 1508,
+  "cost_usd": 0.003375,
+  "answer": {
+    "review": "Chain‑of‑thought (CoT) prompting improves reasoning by asking a language model to generate explicit intermediate steps before producing a final answer.  The earliest systematic evidence comes from experiments where a few exemplars that contain step‑by‑step explanations were added to the prompt; this simple addition caused large language models to solve arithmetic, commonsense, and symbolic tasks far more accurately than standard few‑shot prompts [1].  The key insight is that the model treats the intermediate reasoning trace as part of the generation process, thereby activating latent “system‑2” capabilities that are otherwise dormant.\n\nA related line of work shows that the same reasoning benefit can be obtained without any exemplars.  By merely appending the phrase “Let’s think step by step” to a plain query, models produce a CoT on the fly and achieve large gains on benchmarks such as GSM8K and MultiArith, even when no task‑specific demonstrations are provided [2].  This zero‑shot CoT demonstrates that the instruction itself is sufficient to steer the model toward a multi‑step reasoning mode.\n\nThe decoding strategy also matters.  When the model samples many diverse reasoning paths and selects the answer that appears most consistently across them—a method called self‑consistency—it further boosts performance on arithmetic and commonsense datasets relative to greedy decoding of a single chain [3].  The improvement arises because the marginalization over multiple plausible chains reduces the impact of any single erroneous step.\n\nCoT prompting is not limited to pure text models.  In medical visual question answering, a zero‑shot CoT framework forces a vision‑language model to articulate visual and contextual reasoning before answering, leading to higher accuracy and more transparent explanations compared with direct prediction [4].  This suggests that explicit intermediate steps help the model align visual perception with linguistic inference.\n\nHowever, the technique also reveals limits.  Studies that examined the faithfulness of CoT explanations found that models can generate plausible but misleading rationales, especially when the input is biased toward an incorrect answer; the chain may rationalize a wrong choice without mentioning the biasing feature [5].  Moreover, a backdoor attack that injects a malicious reasoning step into the chain can force the model to produce harmful outputs while keeping the overall format of a CoT, indicating that the additional reasoning surface can be exploited [6].\n\nRecent analyses of newer, stronger models show that traditional few‑shot CoT exemplars sometimes fail to improve performance; instead, models focus on the instruction header and ignore the exemplars, making zero‑shot CoT effectively as strong as or stronger than few‑shot variants [7].  This suggests that the benefit of CoT may stem more from the prompt’s framing than from the content of demonstration examples once model capacity is sufficiently high.\n\nFinally, instruction‑finetuning on large collections of tasks, including CoT data, has been shown to amplify the reasoning gains across model families.  A scale‑up of instruction‑tuned models that incorporate CoT demonstrations achieves higher scores on reasoning benchmarks (e.g., MMLU, BBH) than comparable non‑finetuned models, confirming that CoT can be integrated into systematic training pipelines for broader gains [8].",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2201.11903",
+        "title": "Chain of Thought Prompting Elicits Reasoning in Large Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/1b6e810ce0afd0dd093f789d2b2742d047e316d5"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2205.11916",
+        "title": "Large Language Models are Zero-Shot Reasoners",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/e7ad08848d5d7c5c47673ffe0da06af443643bda"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2203.11171",
+        "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5f19ae1135a9500940978104ec15a5b8751bc7d2"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.3390/math13142322",
+        "title": "Analyzing Diagnostic Reasoning of Vision–Language Models via Zero-Shot Chain-of-Thought Prompting in Medical Visual Question Answering",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/99f04c2d1d0ee1d22712de804ce6ec481e0082e0"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2305.04388",
+        "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/7dc928f41e15f65f1267bd87b0fcfcc7e715cb56"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2401.12242",
+        "title": "BadChain: Backdoor Chain-of-Thought Prompting for Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/f8d7b0245480646abd257bac60ee37804981a0d7"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2506.14641",
+        "title": "Revisiting Chain-of-Thought Prompting: Zero-shot Can Be Stronger than Few-shot",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/63917b69c838c109f3e83c65f0ec8d04e01079ab"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2210.11416",
+        "title": "Scaling Instruction-Finetuned Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/cdbd4f9b6ab2e2fd1ddf5400d5ed2c18960635d1"
+      }
+    ],
+    "words": 486,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

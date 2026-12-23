@@ -1,21 +1,35 @@
 {
   "system": "pipeline",
   "question": "q24",
-  "words": 598,
+  "words": 510,
   "papers_cited": 17,
-  "seconds": 76.0,
-  "cost_usd": 0.030993,
+  "seconds": 41.2,
+  "cost_usd": 0.01648,
   "citation_validity": 1.0,
-  "coverage": 0.75,
-  "missed_must_cite": [
-    "arXiv:2401.04088"
-  ],
+  "coverage": 1.0,
+  "missed_must_cite": [],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.8235294117647058,
+  "faithfulness": 0.8235294117647058,
   "pairs_judged": 17,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 3,
+      "id": "DOI:10.1109/ijcnn.1993.716791",
+      "claim": "Hierarchical mixtures introduced a tree‑structured EM framework for joint learning of mixture coefficients and components, providing a probabilistic basis for expert selection."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2006.16668",
+      "claim": "Automatic sharding APIs and compiler extensions further reduced engineering effort, allowing 600‑billion‑parameter multilingual Transformers on thousands of TPUs with limited extra cost."
+    },
+    {
+      "n": 18,
+      "id": "arXiv:2502.05370",
+      "claim": "Fine‑grained expert offloading (FineMoE) extracts selection patterns to prefetch and cache experts, cutting latency by 47 % without sacrificing accuracy."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.009868
+  "judge_cost_usd": 0.011
 }

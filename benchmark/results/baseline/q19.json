@@ -1,79 +1,72 @@
 {
   "system": "baseline",
   "question": "q19",
-  "seconds": 9.1,
-  "tokens_in": 15088,
-  "tokens_out": 1430,
-  "cost_usd": 0.003121,
+  "seconds": 8.8,
+  "tokens_in": 16898,
+  "tokens_out": 1603,
+  "cost_usd": 0.003497,
   "answer": {
-    "review": "Hallucination detection in large language models (LLMs) has become a distinct research focus because factual errors can undermine trust in generated text. Early work framed detection as a token‑level classification problem, proposing to label each output token as hallucinated or not and to train classifiers on synthetic data that contains inserted errors [7]. This approach was later extended with a manually annotated benchmark (HaDeS) that provides token‑level, reference‑free labels for Wikipedia‑derived sentences, enabling fine‑grained evaluation of detection models [8].\n\nA common strategy is to exploit the model’s own internal signals rather than external knowledge. SelfCheckGPT introduced a zero‑resource, black‑box method that samples multiple generations from a frozen LLM and measures consistency across the samples; divergent statements are taken as evidence of hallucination [1]. Building on the insight that internal representations retain semantic information, INSIDE proposes an EigenScore metric computed from the covariance of hidden‑state embeddings, showing that dense internal states can predict self‑consistency without looking at logits [4]. A related line of work leverages token‑level uncertainty quantification. The Claim Conditioned Probability (CCP) method isolates uncertainty about a specific claim by conditioning on the claim value, producing strong token‑level hallucination scores across several languages [6]. Semantic Entropy Probes (SEPs) take a further step by training a lightweight probe to approximate semantic entropy directly from a single hidden‑state pass, dramatically reducing computational cost while preserving detection performance [5].\n\nUnsupervised training has also been explored. MIND trains a detector on the internal states of an LLM using a contrastive objective that does not require any human‑annotated labels; the method simultaneously builds a benchmark (HELM) that records internal activations alongside model outputs [3]. Parallel to these internal‑state approaches, retrieval‑augmented generation (RAG) has been used to mitigate hallucinations, but residual errors persist. The RAGTruth corpus collects 18 k RAG‑generated responses with word‑level hallucination annotations, and demonstrates that fine‑tuning a modest LLM on this data yields detection performance comparable to prompting large models such as GPT‑4 [9].\n\nSurveys of the field highlight a taxonomy that distinguishes factual‑content hallucinations from reasoning errors, and they catalog a growing set of benchmarks and metrics [2]. Across the literature, evaluation commonly reports area‑under‑precision‑recall (AUPR) for sentence‑level detection, correlation coefficients for passage‑level factuality, and token‑level F1 scores. Methods that rely on external knowledge bases (e.g., fact‑checking pipelines) achieve higher absolute precision but incur latency and privacy concerns, whereas zero‑resource or internal‑state methods trade some accuracy for scalability and applicability to closed‑source models. Empirical studies show that consistency‑based sampling (SelfCheckGPT) attains higher AUPR than baseline grey‑box approaches, while internal‑state probes (INSIDE, SEPs) can match or surpass these scores without multiple forward passes.\n\nOverall, detection techniques can be grouped into three families: (i) external‑knowledge‑driven fact‑checking, (ii) consistency‑or‑uncertainty estimation using multiple generations, and (iii) internal‑state analysis that extracts semantic or uncertainty signals from a single forward pass. Recent advances indicate that the latter two families can provide cheap, real‑time hallucination alerts, especially when combined with curated datasets such as HaDeS and RAGTruth for supervised fine‑tuning.",
+    "review": "Hallucination detection in large language models (LLMs) has been approached from both external‑knowledge and internal‑signal perspectives. Early work on black‑box, zero‑resource methods proposes that a model’s own consistency across sampled generations can reveal factual errors. **SelfCheckGPT** leverages stochastic sampling and measures the divergence of repeated answers, asserting that “sampled responses are likely to be similar and contain consistent facts” for true statements while hallucinated facts cause contradictions [3]. A complementary black‑box strategy expands the consistency idea to multiple viewpoints: **Multi‑perspective consistency checking** aggregates scores from both the query and the response, reporting improvements in balanced accuracy (B‑ACC) and area‑under‑curve (AUC) without any external resources [1].\n\nInternal diagnostics exploit the rich representations inside LLMs. **INSIDE** introduces an EigenScore based on the eigenvalues of a response’s covariance matrix, claiming that this “measures the semantic consistency/diversity in the dense embedding space” and that test‑time feature clipping of extreme activations can reduce over‑confident hallucinations [5]. A related probing technique, **Semantic Entropy Probes (SEPs)**, “directly approximate semantic entropy from the hidden states of a single generation,” achieving high hallucination‑detection performance while keeping computational overhead near zero [6].\n\nAttention patterns also contain signals of factual drift. **Lookback Lens** hypothesizes that contextual hallucinations correlate with the ratio of attention paid to the provided context versus newly generated tokens, and reports that a linear classifier on these “lookback ratio” features matches richer detectors and transfers across model sizes [7]. Token‑level uncertainty quantification offers another fine‑grained avenue: the **Claim Conditioned Probability (CCP)** method isolates the uncertainty of a specific claim by conditioning on the claim itself, and experiments on biography generation show “strong improvements … for seven LLMs and four languages” compared with baseline uncertainty measures [8].\n\nBenchmarking these detection techniques requires annotated data at the appropriate granularity. **RAGTruth** provides a corpus of nearly 18 000 LLM responses under retrieval‑augmented generation, with word‑level hallucination annotations that enable evaluation of detection methods and facilitate finetuning of smaller models for competitive performance [4]. For reference‑free, token‑level assessment, the **HaDeS** dataset perturbs Wikipedia text, adds crowd‑sourced hallucination labels, and supports the development of models that predict hallucination without any oracle reference [9].\n\nTogether, these studies outline a two‑pronged measurement framework. External‑knowledge‑free consistency checks (e.g., SelfCheckGPT, multi‑perspective scoring) and internal‑state probes (eigen‑score, semantic entropy, attention ratios, claim‑conditioned probability) provide complementary signals that can be evaluated on richly annotated benchmarks such as RAGTruth and HaDeS. By combining coarse‑grained consistency with fine‑grained internal diagnostics, researchers can obtain both overall hallucination rates (e.g., AUC, B‑ACC) and token‑level precision‑recall metrics, enabling more reliable deployment of LLMs across domains.",
     "sources": [
       {
         "n": 1,
+        "id": "DOI:10.1631/fitee.2500180",
+        "title": "Multi-perspective consistency checking for large language model hallucination detection: a black-box zero-resource approach",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/aba67f81338e275f5ce00282f3746f021edfbfa1"
+      },
+      {
+        "n": 3,
         "id": "arXiv:2303.08896",
         "title": "SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/7c1707db9aafd209aa93db3251e7ebd593d55876"
       },
       {
-        "n": 2,
-        "id": "arXiv:2311.05232",
-        "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/1e909e2a8cdacdcdff125ebcc566f37cb869a1c8"
-      },
-      {
-        "n": 3,
-        "id": "arXiv:2403.06448",
-        "title": "Unsupervised Real-Time Hallucination Detection based on the Internal States of Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/411b725522e2747e890ba5acfbf43d22f759c00a"
-      },
-      {
         "n": 4,
+        "id": "arXiv:2401.00396",
+        "title": "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/cfce709a65f90312d2bdc1a6cf0380c19becf694"
+      },
+      {
+        "n": 5,
         "id": "arXiv:2402.03744",
         "title": "INSIDE: LLMs' Internal States Retain the Power of Hallucination Detection",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/f62acb5a743ea4d47a045460a9ee346c2cec5068"
       },
       {
-        "n": 5,
+        "n": 6,
         "id": "arXiv:2406.15927",
         "title": "Semantic Entropy Probes: Robust and Cheap Hallucination Detection in LLMs",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/648375ec8d90cb792de76030223539498612102e"
       },
       {
-        "n": 6,
+        "n": 7,
+        "id": "arXiv:2407.07071",
+        "title": "Lookback Lens: Detecting and Mitigating Contextual Hallucinations in Large Language Models Using Only Attention Maps",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/143a05fb36be8198d7675b594c0656b5652da3cb"
+      },
+      {
+        "n": 8,
         "id": "arXiv:2403.04696",
         "title": "Fact-Checking the Output of Large Language Models via Token-Level Uncertainty Quantification",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/8c5acaafe43e710d55b08c63d567550ad26ec437"
       },
       {
-        "n": 7,
-        "id": "arXiv:2011.02593",
-        "title": "Detecting Hallucinated Content in Conditional Neural Sequence Generation",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/186c3507e3f0acf80bfe65ea19d408554f688665"
-      },
-      {
-        "n": 8,
+        "n": 9,
         "id": "arXiv:2104.08704",
         "title": "A Token-level Reference-free Hallucination Detection Benchmark for Free-form Text Generation",
         "year": 2021,
         "url": "https://www.semanticscholar.org/paper/c6bf48f25e0a65d64d658b47326de5922ea7dd44"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2401.00396",
-        "title": "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/cfce709a65f90312d2bdc1a6cf0380c19becf694"
       }
     ],
-    "words": 482,
-    "papers_cited": 9,
+    "words": 412,
+    "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,

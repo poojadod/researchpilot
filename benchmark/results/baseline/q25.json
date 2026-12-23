@@ -1,0 +1,80 @@
+{
+  "system": "baseline",
+  "question": "q25",
+  "seconds": 52.6,
+  "tokens_in": 29967,
+  "tokens_out": 2006,
+  "cost_usd": 0.005699,
+  "answer": {
+    "review": "The modern landscape of large language models (LLMs) can be traced back to a sequence of transformer‑based architectures that introduced key design principles and scaling strategies.  \n\nThe first breakthrough was the **Transformer** itself, which discarded recurrence and convolution in favor of multi‑head self‑attention, enabling fully parallel computation over sequence positions [1]. Its concise formulation and strong empirical results on machine translation demonstrated that attention alone could serve as a universal sequence‑to‑sequence backbone.  \n\nBuilding on this backbone, the community quickly explored adaptations for specific modalities. In speech, the **Conformer** combined convolutional modules with self‑attention to capture both local acoustic patterns and long‑range dependencies, showing that the attention‑only core could be enriched without sacrificing the transformer’s scalability [7]. A similar hybrid approach appeared in **Reformer**, which replaced dense attention with locality‑sensitive hashing and introduced reversible residual layers, dramatically reducing memory use for very long inputs while preserving the original transformer’s functional form [4].  \n\nSoon after, the attention mechanism was instantiated in large pretrained language models. **BERT** popularized the bidirectional encoder pre‑training paradigm, and later work on **parameter‑efficient transfer learning** demonstrated that a small set of adapter modules could be inserted into a frozen BERT backbone to adapt to many downstream tasks with only a few extra parameters [3]. This modular view of the transformer facilitated rapid experimentation and paved the way for scaling without retraining the entire network.  \n\nWhen model size grew to billions of parameters, engineering challenges surfaced. **Megatron‑LM** introduced intra‑layer model parallelism, allowing a single transformer layer to be split across many GPUs. By adding a modest number of collective communication ops to native PyTorch, the authors trained models up to 8.3 B parameters and reported state‑of‑the‑art results on language modelling benchmarks [2]. The same scaling mindset was reflected in the **Swin‑Transformer V2**, which pushed transformer capacity to 3 B parameters for vision tasks, highlighting that the same parallelism and stability tricks used for LLMs could transfer across domains [8].  \n\nTo make such massive models tractable at inference time, quantization methods were introduced. **GPTQ** presented a one‑shot second‑order quantization that can compress a 175 B‑parameter model to 3–4 bits per weight within a few GPU hours, enabling single‑GPU generation with only minor accuracy loss [6]. This demonstrates that the transformer’s arithmetic can be aggressively approximated without breaking its functional integrity.  \n\nFinally, model compression through knowledge distillation has been explored to produce smaller yet capable learners. **MiniLM** distilled deep self‑attention patterns from a large teacher into a compact student, preserving attention distributions and the dot‑product between values. Experiments showed that a 50 %‑size student retained >99 % of teacher performance on several benchmarks [5].  \n\nCollectively, these works form a lineage: the original attention‑only architecture, modality‑specific hybrids, efficient adapters, large‑scale parallel training, memory‑savvy variants, aggressive quantization, and distillation. Each contribution addressed a distinct bottleneck—expressivity, scalability, adaptability, or efficiency—thereby constructing the technical foundation on which today’s LLMs, such as GPT‑4 or PaLM 2, are built.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:1706.03762",
+        "title": "Attention is All you Need",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/204e3073870fae3d05bcbc2f6a8e263d9b72e776"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:1909.08053",
+        "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/8323c591e119eb09b28b29fd6c7bc76bd889df7a"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:1902.00751",
+        "title": "Parameter-Efficient Transfer Learning for NLP",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/29ddc1f43f28af7c846515e32cc167bc66886d0c"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2001.04451",
+        "title": "Reformer: The Efficient Transformer",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/055fd6a9f7293269f1b22c1470e63bd02d8d9500"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2002.10957",
+        "title": "MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/c6c734e16f66fbfcefac7625cc64599e83292c1e"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2210.17323",
+        "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/7da0f2501034522e3d50af7e9b8fa7ec9d7b65b6"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2005.08100",
+        "title": "Conformer: Convolution-augmented Transformer for Speech Recognition",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/0170fc76e934ee643f869df18fb617d5357e8b4e"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2111.09883",
+        "title": "Swin Transformer V2: Scaling Up Capacity and Resolution",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/be0fbb810583930c071d0b9b2c5187fe260783f5"
+      }
+    ],
+    "words": 473,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 3,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

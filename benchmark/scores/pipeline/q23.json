@@ -1,0 +1,29 @@
+{
+  "system": "pipeline",
+  "question": "q23",
+  "words": 532,
+  "papers_cited": 18,
+  "seconds": 57.8,
+  "cost_usd": 0.015681,
+  "citation_validity": 1.0,
+  "coverage": 0.25,
+  "missed_must_cite": [
+    "arXiv:2104.09864",
+    "arXiv:2108.12409",
+    "arXiv:2309.12307"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.9444444444444444,
+  "faithfulness": 0.9444444444444444,
+  "pairs_judged": 18,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2307.03172",
+      "claim": "Foundational analyses reveal both strengths and limits of current models; empirical probing shows that relevance placed at the start or end of a prompt yields higher accuracy than relevance buried in the middle, indicating a “lost‑in‑the‑middle” degradation even for models advertised as long‑context capable ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.011612
+}

@@ -1,0 +1,27 @@
+{
+  "system": "baseline",
+  "question": "q26",
+  "words": 524,
+  "papers_cited": 8,
+  "seconds": 31.9,
+  "cost_usd": 0.003533,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2110.08207"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.875,
+  "faithfulness": 0.875,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 8,
+      "id": "DOI:10.18653/v1/2025.emnlp-tutorials.2",
+      "claim": "Finally, a recent tutorial overview summarizes the current best practices: supervised fine‑tuning on high‑quality instruction data, preference‑based alignment, and iterative refinement of instruction formats ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.003726
+}

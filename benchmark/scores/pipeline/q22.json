@@ -1,0 +1,29 @@
+{
+  "system": "pipeline",
+  "question": "q22",
+  "words": 463,
+  "papers_cited": 14,
+  "seconds": 49.6,
+  "cost_usd": 0.039901,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2009.03300",
+    "arXiv:2206.04615",
+    "arXiv:2211.09110"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.9285714285714286,
+  "faithfulness": 1.0,
+  "pairs_judged": 14,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:1905.00537",
+      "claim": "GLUE presented a nine‑task platform that emphasized sample‑efficient learning and cross‑domain transfer, while SuperGLUE offered a “stickier” set of more difficult tasks together with a public leaderboard to push models beyond the limits observed on GLUE ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.008421
+}

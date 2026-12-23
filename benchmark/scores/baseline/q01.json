@@ -1,0 +1,54 @@
+{
+  "system": "baseline",
+  "question": "q01",
+  "words": 531,
+  "papers_cited": 8,
+  "seconds": 15.7,
+  "cost_usd": 0.003666,
+  "citation_validity": 1.0,
+  "coverage": 0.25,
+  "missed_must_cite": [
+    "arXiv:2002.08909",
+    "arXiv:2007.01282",
+    "arXiv:2112.04426"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.25,
+  "faithfulness": 0.25,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2312.10997",
+      "claim": "By grounding the generation in external databases, RAG reduces hallucinations, supplies provenance for each answer, and enables continual updates of the knowledge base without retraining the backbone model ."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2305.06983",
+      "claim": "Across four knowledge‑intensive generation tasks, FLARE consistently outperforms baselines that retrieve only once, demonstrating that continual, forward‑looking retrieval can enhance coherence and factual coverage in extended outputs ."
+    },
+    {
+      "n": 5,
+      "id": "arXiv:2410.05779",
+      "claim": "Experiments report substantial gains in retrieval accuracy and response time, suggesting that graph structures can better model inter‑dependencies among entities and produce more context‑aware generations ."
+    },
+    {
+      "n": 6,
+      "id": "arXiv:2408.08921",
+      "claim": "The survey documents multiple downstream applications where graph‑enhanced retrieval improves answer completeness and diversity relative to conventional vector‑only RAG pipelines ."
+    },
+    {
+      "n": 7,
+      "id": "arXiv:2402.13178",
+      "claim": "The analysis identified optimal pairings of medical corpora and retrievers, and revealed scaling behaviors that guide system design for high‑stakes applications ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2402.07867",
+      "claim": "This highlights the necessity of robust provenance tracking and defensive mechanisms when deploying RAG‑enhanced models in real‑world settings ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.004324
+}

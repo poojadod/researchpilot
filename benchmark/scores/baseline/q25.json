@@ -1,0 +1,44 @@
+{
+  "system": "baseline",
+  "question": "q25",
+  "words": 473,
+  "papers_cited": 8,
+  "seconds": 52.6,
+  "cost_usd": 0.005699,
+  "citation_validity": 1.0,
+  "coverage": 0.25,
+  "missed_must_cite": [
+    "arXiv:1810.04805",
+    "arXiv:1910.10683",
+    "arXiv:2005.14165"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.5,
+  "faithfulness": 0.5,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "arXiv:2005.08100",
+      "claim": "In speech, the **Conformer** combined convolutional modules with self‑attention to capture both local acoustic patterns and long‑range dependencies, showing that the attention‑only core could be enriched without sacrificing the transformer’s scalability ."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2001.04451",
+      "claim": "A similar hybrid approach appeared in **Reformer**, which replaced dense attention with locality‑sensitive hashing and introduced reversible residual layers, dramatically reducing memory use for very long inputs while preserving the original transformer’s functional form ."
+    },
+    {
+      "n": 3,
+      "id": "arXiv:1902.00751",
+      "claim": "**BERT** popularized the bidirectional encoder pre‑training paradigm, and later work on **parameter‑efficient transfer learning** demonstrated that a small set of adapter modules could be inserted into a frozen BERT backbone to adapt to many downstream tasks with only a few extra parameters ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2111.09883",
+      "claim": "The same scaling mindset was reflected in the **Swin‑Transformer V2**, which pushed transformer capacity to 3 B parameters for vision tasks, highlighting that the same parallelism and stability tricks used for LLMs could transfer across domains ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.004737
+}

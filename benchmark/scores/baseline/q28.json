@@ -1,0 +1,34 @@
+{
+  "system": "baseline",
+  "question": "q28",
+  "words": 560,
+  "papers_cited": 9,
+  "seconds": 11.2,
+  "cost_usd": 0.002152,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:1910.01108",
+    "arXiv:2305.02301",
+    "arXiv:1503.02531"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.7777777777777778,
+  "faithfulness": 0.7777777777777778,
+  "pairs_judged": 9,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2504.17480",
+      "claim": "Unified attacks on LLM watermarks show that watermark signals survive the distillation process, enabling detection of unauthorized KD but also exposing a vector for watermark forgery ."
+    },
+    {
+      "n": 7,
+      "id": "arXiv:2401.17244",
+      "claim": "LLaMP integrates a retrieval‑augmented generation pipeline with hierarchical reasoning agents that dynamically fetch material‑science data, then uses the teacher’s responses as soft targets for a smaller model, demonstrating a “knowledge‑distillation‑as‑fine‑tuning” pathway ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005383
+}

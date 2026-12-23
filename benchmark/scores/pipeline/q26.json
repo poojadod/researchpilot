@@ -1,0 +1,27 @@
+{
+  "system": "pipeline",
+  "question": "q26",
+  "words": 512,
+  "papers_cited": 19,
+  "seconds": 38.9,
+  "cost_usd": 0.015415,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2110.08207"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.9473684210526315,
+  "faithfulness": 0.9473684210526315,
+  "pairs_judged": 19,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 14,
+      "id": "DOI:10.3724/2096-7004.di.2025.0021",
+      "claim": "A recent survey categorizes evaluation methods—human, statistical, model‑based, and LLM‑based—highlighting trade‑offs and the need for systematic quality assessment in instruction datasets ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.010376
+}

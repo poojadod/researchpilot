@@ -1,0 +1,54 @@
+{
+  "system": "baseline",
+  "question": "q17",
+  "words": 588,
+  "papers_cited": 8,
+  "seconds": 20.6,
+  "cost_usd": 0.003286,
+  "citation_validity": 1.0,
+  "coverage": 0.25,
+  "missed_must_cite": [
+    "arXiv:1706.03741",
+    "arXiv:2009.01325",
+    "arXiv:2212.08073"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.6,
+  "faithfulness": 0.6,
+  "pairs_judged": 15,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2203.02155",
+      "claim": "The core pipeline starts with a pretrained base model that is first fine‑tuned on supervised demonstrations of desired outputs and then refined through a reinforcement learning loop that maximises a learned reward model built from human preference data ."
+    },
+    {
+      "n": 2,
+      "id": "arXiv:2204.05862",
+      "claim": "In this loop the model generates several candidate completions for a prompt; human annotators rank the candidates, and these rankings train a reward model that predicts a scalar preference score for any generated text ."
+    },
+    {
+      "n": 2,
+      "id": "arXiv:2204.05862",
+      "claim": "The reward model serves as a proxy for human judgement, allowing policy optimisation with policy‑gradient algorithms such as Proximal Policy Optimization (PPO) ."
+    },
+    {
+      "n": 2,
+      "id": "arXiv:2204.05862",
+      "claim": "A later large‑scale effort applied the same methodology to produce a “helpful and harmless” assistant, showing that an iterated online training schedule—where preference models and policies are updated weekly with fresh feedback—further boosts both helpfulness and safety ."
+    },
+    {
+      "n": 3,
+      "id": "arXiv:2305.18290",
+      "claim": "Direct Preference Optimization (DPO) shows that, when the reward model is parameterised as a pairwise classifier, the optimal policy can be expressed in closed form, allowing the reinforcement learning problem to be reduced to a single classification loss ."
+    },
+    {
+      "n": 3,
+      "id": "arXiv:2305.18290",
+      "claim": "This eliminates the need for separate reward‑model training and PPO‑style policy updates, while preserving alignment quality on tasks such as sentiment control and summarisation ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.009572
+}

@@ -1,0 +1,23 @@
+{
+  "system": "pipeline",
+  "question": "q09",
+  "words": 330,
+  "papers_cited": 9,
+  "seconds": 90.9,
+  "cost_usd": 0.024062,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2205.14135",
+    "arXiv:2307.08691",
+    "arXiv:2309.06180"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 9,
+  "no_abstract": 0,
+  "unsupported": [],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005928
+}

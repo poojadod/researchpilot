@@ -1,0 +1,34 @@
+{
+  "system": "baseline",
+  "question": "q13",
+  "words": 535,
+  "papers_cited": 8,
+  "seconds": 13.4,
+  "cost_usd": 0.003624,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2211.10435",
+    "arXiv:2211.12588",
+    "arXiv:2301.13379"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.75,
+  "faithfulness": 0.75,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2305.18507",
+      "claim": "“Code prompting” explicitly asks the model to emit Python (or other language) snippets that implement each sub‑task, then executes them to obtain concrete results ."
+    },
+    {
+      "n": 7,
+      "id": "arXiv:2302.00923",
+      "claim": "By integrating visual inputs with textual rationales, multimodal‑CoT separates rationale generation from answer inference, allowing downstream modules to consume program‑like representations derived from images ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.004522
+}

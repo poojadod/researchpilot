@@ -1,0 +1,130 @@
+{
+  "system": "pipeline",
+  "question": "q22",
+  "seconds": 49.6,
+  "tokens_in": 222800,
+  "tokens_out": 10802,
+  "cost_usd": 0.039901,
+  "answer": {
+    "review": "Benchmarking language models relies on a growing ecosystem of suites that probe everything from basic linguistic understanding to safety‑critical behaviour.  \n\nThe first generation of broad‑scope evaluations introduced a unified metric for diverse NLU tasks, but soon reached human‑level performance, prompting a harder successor.  GLUE presented a nine‑task platform that emphasized sample‑efficient learning and cross‑domain transfer, while SuperGLUE offered a “stickier” set of more difficult tasks together with a public leaderboard to push models beyond the limits observed on GLUE [2][1].  To characterize the remaining gap, a conservative human‑performance estimate was collected on GLUE, showing that non‑expert annotators could still outperform state‑of‑the‑art systems on the majority of tasks [4].  Subsequent work exposed two practical robustness concerns: adversarial perturbations that degrade accuracy across all GLUE tasks, and speech‑recognition errors that similarly impair downstream understanding, leading to the creation of AdvGLUE and ASR‑GLUE respectively [3][5].  \n\nBeyond the original NLU suite, researchers have assembled extensive multi‑task collections that aim to capture reasoning, multilingual, and predictive aspects of model capability.  BIG‑Bench aggregates a wide variety of challenging tasks, and its “Hard” subset (BBH) isolates those where prior models fell short of average human raters; chain‑of‑thought prompting was shown to close the gap on many of these tasks [7].  MMLU‑ProX extends the Massive Multitask Language Understanding benchmark to 29 languages, providing parallel question sets that enable direct cross‑linguistic comparison and revealing large performance disparities between high‑ and low‑resource languages [8].  Analyses of BIG‑Bench records demonstrated that a compact “small‑bench” can predict full‑suite performance with high fidelity, highlighting task diversity as a key factor for informative evaluation [9]; a complementary study showed that average BIG‑Bench scores are reasonably forecastable from compute scaling, though individual task predictions remain noisier [10].  \n\nEvaluating the broader societal impact of LLMs has given rise to efficiency‑oriented, safety‑focused, and redundancy‑aware benchmarks.  Efficient Benchmarking examined how design choices in the HELM suite affect the computation‑reliability trade‑off, proposing an algorithm that can cut evaluation costs by orders of magnitude without sacrificing ranking fidelity [12].  Metabench distilled a sparse set of items from six large benchmarks (e.g., ARC, GSM8K, MMLU) that still captures the underlying abilities of models, achieving reconstruction errors below 2 % and a single latent factor explaining most variance [13].  Benchmark Inflation introduced retro‑holdout datasets to quantify score inflation caused by training‑data contamination, finding gaps up to 16 percentage points on TruthfulQA [14].  A lightweight hallucination firewall demonstrated that simple, offline classifiers can reliably block untruthful answers on the full TruthfulQA benchmark, offering a practical first line of defence for enterprise deployments [15].  Finally, a longitudinal audit of open‑source chat LLMs revealed that trust‑benchmark scores drift noticeably across successive releases, underscoring the necessity of re‑evaluating models whenever they are updated [16].  \n\nTogether, these benchmark families—spanning foundational NLU suites, comprehensive multi‑task challenges, multilingual reasoning probes, and safety‑oriented evaluations—constitute the primary tools researchers employ to assess the breadth of language‑model capabilities.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:1905.00537",
+        "title": "SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/d9f6ada77448664b71128bb19df15765336974a6"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:1804.07461",
+        "title": "GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/451d4a16e425ecbf38c4b1cca0dcf5d9bec8255c"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2111.02840",
+        "title": "Adversarial GLUE: A Multi-Task Benchmark for Robustness Evaluation of Language Models",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/8436897e713c2242d6291df9a6a33c1544d4dd39"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:1905.10425",
+        "title": "Human vs. Muppet: A Conservative Estimate of Human Performance on the GLUE Benchmark",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/4888102774ad93140391f3a26af0f54cfba5ec34"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2108.13048",
+        "title": "ASR-GLUE: A New Multi-task Benchmark for ASR-Robust Natural Language Understanding",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/14f34b75ac1af82b68a9906eb0399727716afdc4"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2210.09261",
+        "title": "Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/663a41c866d49ce052801fbc88947d39764cad29"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2503.10497",
+        "title": "MMLU-ProX: A Multilingual Benchmark for Advanced Large Language Model Evaluation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/4fd7dfbb3400ce60cdedfb679185c35f41bdde62"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2305.14947",
+        "title": "How Predictable Are Large Language Model Capabilities? A Case Study on BIG-bench",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/9bbe868a4d085b579183997af774309a0079e20a"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2401.04757",
+        "title": "How predictable is language model benchmark performance?",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/2257f5310f8bdcabef3a7c6303979053e2bbca7c"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2308.11696",
+        "title": "Efficient Benchmarking (of Language Models)",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/9a4765547cb43ab221fe262df7405f6795557d8c"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2407.12844",
+        "title": "metabench -- A Sparse Benchmark of Reasoning and Knowledge in Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/dfd5186def202285a0f23cd3f08415a5780895c1"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2410.09247",
+        "title": "Benchmark Inflation: Revealing LLM Performance Gaps Using Retro-Holdouts",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/57677e6e3bb2c358d8bf4b631cf530438306cc52"
+      },
+      {
+        "n": 15,
+        "id": "DOI:10.69987/jacs.2023.30104",
+        "title": "Lightweight Hallucination Firewall for Enterprise LLM Applications: Evidence Consistency, Self-Checking, and Small-Model Detection on TruthfulQA",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/02ee38367ef1d0883e562c5caa2487bd6633b1d5"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2607.02587",
+        "title": "The Moving Target: A Longitudinal Audit of Trust-Benchmark Score Drift Across Open-Source Chat LLM Release Lines",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/ede99aba753a82a8f014216f1b7adff9b76524d0"
+      }
+    ],
+    "words": 463,
+    "papers_cited": 14,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Benchmarking language models relies on a growing ecosystem of suites that probe everything from basic linguistic understanding to safety‑critical behaviour.  \n\nThe first generation of broad‑scope evaluations introduced a unified metric for diverse NLU tasks, but soon reached human‑level performance, prompting a harder successor.  GLUE presented a nine‑task platform that emphasized sample‑efficient learning and cross‑domain transfer, while SuperGLUE offered a “stickier” set of more difficult tasks together with a public leaderboard to push models beyond the limits observed on GLUE [2][1].  To characterize the remaining gap, a conservative human‑performance estimate was collected on GLUE, showing that non‑expert annotators could still outperform state‑of‑the‑art systems on the majority of tasks [4].  Subsequent work exposed two practical robustness concerns: adversarial perturbations that degrade accuracy across all GLUE tasks, and speech‑recognition errors that similarly impair downstream understanding, leading to the creation of AdvGLUE and ASR‑GLUE respectively [3][5].  \n\nBeyond the original NLU suite, researchers have assembled extensive multi‑task collections that aim to capture reasoning, multilingual, and predictive aspects of model capability.  BIG‑Bench aggregates a wide variety of challenging tasks, and its “Hard” subset (BBH) isolates those where prior models fell short of average human raters; chain‑of‑thought prompting was shown to close the gap on many of these tasks [7].  MMLU‑ProX extends the Massive Multitask Language Understanding benchmark to 29 languages, providing parallel question sets that enable direct cross‑linguistic comparison and revealing large performance disparities between high‑ and low‑resource languages [8].  Analyses of BIG‑Bench records demonstrated that a compact “small‑bench” can predict full‑suite performance with high fidelity, highlighting task diversity as a key factor for informative evaluation [9]; a complementary study showed that average BIG‑Bench scores are reasonably forecastable from compute scaling, though individual task predictions remain noisier [10].  \n\nEvaluating the broader societal impact of LLMs has given rise to efficiency‑oriented, safety‑focused, and redundancy‑aware benchmarks.  Efficient Benchmarking examined how design choices in the HELM suite affect the computation‑reliability trade‑off, proposing an algorithm that can cut evaluation costs by orders of magnitude without sacrificing ranking fidelity [12].  Metabench distilled a sparse set of items from six large benchmarks (e.g., ARC, GSM8K, MMLU) that still captures the underlying abilities of models, achieving reconstruction errors below 2 % and a single latent factor explaining most variance [13].  Benchmark Inflation introduced retro‑holdout datasets to quantify score inflation caused by training‑data contamination, finding gaps up to 16 percentage points on TruthfulQA [14].  A lightweight hallucination firewall demonstrated that simple, offline classifiers can reliably block untruthful answers on the full TruthfulQA benchmark, offering a practical first line of defence for enterprise deployments [15].  Finally, a longitudinal audit of open‑source chat LLMs revealed that trust‑benchmark scores drift noticeably across successive releases, underscoring the necessity of re‑evaluating models whenever they are updated [16].  \n\nTogether, these benchmark families—spanning foundational NLU suites, comprehensive multi‑task challenges, multilingual reasoning probes, and safety‑oriented evaluations—constitute the primary tools researchers employ to assess the breadth of language‑model capabilities.",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  },
+  "attempts": 1
+}

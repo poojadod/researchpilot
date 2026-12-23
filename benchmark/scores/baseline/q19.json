@@ -1,28 +1,23 @@
 {
   "system": "baseline",
   "question": "q19",
-  "words": 482,
-  "papers_cited": 9,
-  "seconds": 9.1,
-  "cost_usd": 0.003121,
+  "words": 412,
+  "papers_cited": 8,
+  "seconds": 8.8,
+  "cost_usd": 0.003497,
   "citation_validity": 1.0,
-  "coverage": 0.5,
+  "coverage": 0.25,
   "missed_must_cite": [
+    "arXiv:2311.05232",
     "arXiv:2109.07958",
     "arXiv:2305.14251"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.8888888888888888,
-  "faithfulness": 0.8888888888888888,
-  "pairs_judged": 9,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 8,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 2,
-      "id": "arXiv:2311.05232",
-      "claim": "Surveys of the field highlight a taxonomy that distinguishes factual‑content hallucinations from reasoning errors, and they catalog a growing set of benchmarks and metrics ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.005447
+  "judge_cost_usd": 0.005055
 }

@@ -61,3 +61,32 @@ async def test_scores_are_saved_and_summarised(evaluate: ModuleType, tmp_path: P
     means = evaluate.summary(scores)
     assert means["pipeline"]["coverage"] == 0.25 and means["pipeline"]["answers"] == 1
     assert "q01      pipeline" in evaluate.table(scores)
+
+
+def test_the_interval_holds_the_mean_and_is_repeatable(evaluate: ModuleType) -> None:
+    values = [0.0, 0.25, 0.5, 0.5, 0.75, 1.0]
+    low, high = evaluate.interval(values)
+    assert low < 0.5 < high and 0.0 <= low and high <= 1.0
+    assert evaluate.interval(values) == (low, high)  # fixed seed
+    assert evaluate.interval([0.4, 0.4, 0.4]) == (0.4, 0.4)
+    assert evaluate.interval([]) is None
+
+
+MEASURES = ("citation_validity", "coverage", "citation_accuracy", "faithfulness", "words", "papers_cited", "seconds", "cost_usd")
+
+
+def score_row(system: str, question: str, coverage: float | None) -> dict:
+    """A saved score with only coverage set."""
+    return {"system": system, "question": question} | dict.fromkeys(MEASURES, None) | {"coverage": coverage}
+
+
+def test_the_comparison_is_paired_by_question(evaluate: ModuleType) -> None:
+    scores = [score_row("pipeline", "q01", 0.75), score_row("baseline", "q01", 0.25),
+              score_row("pipeline", "q02", 0.5), score_row("baseline", "q02", 0.5),
+              score_row("pipeline", "q03", 1.0)]  # no baseline answer: left out
+    coverage = evaluate.compare(scores)["coverage"]
+    assert coverage["questions"] == 2 and coverage["difference"] == 0.25
+    assert coverage["interval"] == (0.0, 0.5)  # the two differences: 0.5 and 0.0
+    assert evaluate.compare(scores)["words"] == {"difference": None, "interval": None, "questions": 0}
+    text = evaluate.report(scores)
+    assert "pipeline - baseline, paired by question" in text and "coverage" in text

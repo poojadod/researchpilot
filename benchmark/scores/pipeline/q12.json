@@ -1,0 +1,30 @@
+{
+  "system": "pipeline",
+  "question": "q12",
+  "words": 567,
+  "papers_cited": 18,
+  "seconds": 42.4,
+  "cost_usd": 0.022065,
+  "citation_validity": 1.0,
+  "coverage": 1.0,
+  "missed_must_cite": [],
+  "invalid_ids": [],
+  "citation_accuracy": 0.8888888888888888,
+  "faithfulness": 0.8888888888888888,
+  "pairs_judged": 18,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 9,
+      "id": "arXiv:2407.20311",
+      "claim": "Analyses of the hidden mental process underlying grade‑school math solving reveal that large models develop step‑by‑step reasoning rather than merely memorizing templates, shedding light on why CoT improves accuracy ."
+    },
+    {
+      "n": 14,
+      "id": "arXiv:2504.04823",
+      "claim": "Quantization studies show that aggressive bit‑width reductions can hurt reasoning accuracy, especially for models relying on long CoT sequences, while lossless quantization preserves performance ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.011831
+}

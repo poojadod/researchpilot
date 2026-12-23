@@ -1,0 +1,47 @@
+{
+  "system": "baseline",
+  "question": "q18",
+  "words": 553,
+  "papers_cited": 9,
+  "seconds": 13.1,
+  "cost_usd": 0.004184,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2009.01325"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.6153846153846154,
+  "faithfulness": 0.6666666666666666,
+  "pairs_judged": 13,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2203.02155",
+      "claim": "The canonical RLHF pipeline is described in the InstructGPT work, which first trains an explicit reward model from pairwise human judgments and then applies Proximal Policy Optimization to maximize the learned reward while penalizing divergence from the original policy ."
+    },
+    {
+      "n": 1,
+      "id": "arXiv:2203.02155",
+      "claim": "Both approaches rely on a separate reward model that is explicitly learned, and they report improvements in truthfulness and toxicity reduction relative to purely supervised fine‑tuning ."
+    },
+    {
+      "n": 5,
+      "id": "arXiv:2204.05862",
+      "claim": "Both approaches rely on a separate reward model that is explicitly learned, and they report improvements in truthfulness and toxicity reduction relative to purely supervised fine‑tuning ."
+    },
+    {
+      "n": 1,
+      "id": "arXiv:2203.02155",
+      "claim": "Because DPO does not sample from the model during fine‑tuning, it also avoids the instability often reported for PPO ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2404.11999",
+      "claim": "Token‑level DPO (TDPO) pushes the granularity to individual tokens, applying a forward KL constraint per token and a Bradley‑Terry reward, which the authors report surpasses both DPO and PPO on win‑rate metrics for sentiment generation and dialogue ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.007674
+}

@@ -1,0 +1,80 @@
+{
+  "system": "baseline",
+  "question": "q06",
+  "seconds": 19.1,
+  "tokens_in": 16041,
+  "tokens_out": 1674,
+  "cost_usd": 0.003411,
+  "answer": {
+    "review": "Retrieval‑augmented generation (RAG) has become a central strategy for narrowing the semantic gap between a developer’s natural‑language intent and the code that a model produces. Early work introduced a concrete retrieval‑augmented framework called REDCODER, which extends dense retrieval to fetch either pure code snippets or paired code‑description examples and feeds them to a generation model as additional context, showing that such augmentation can improve both code generation and summarization on Java and Python benchmarks [1].  \n\nSubsequent analyses measured the impact of different retrieval designs on modern large language models (LLMs). An empirical study of three popular pretrained code models (CodeGen, UniXcoder, CodeT5) demonstrated that adding retrieved code via BM25 and sequential‑integration fusion consistently raises generation metrics, while a sketch‑filling fusion that extracts a rough code skeleton can further aid performance; the study also quantifies the trade‑off between accuracy gains and the computational cost of each phase [2].  \n\nA complementary investigation explored which types of retrieved material are most beneficial. By contrasting in‑context code, API documentation, and similar code snippets, the authors found that contextual code and API information substantially boost LLM performance, whereas naïvely retrieved similar snippets can introduce noise and degrade results by up to 15 % [3]. This motivates methods such as AllianceCoder that decompose a request into implementation steps and retrieve only the relevant APIs via semantic description matching.  \n\nBeyond raw functional improvement, retrieval can address security concerns in generated code. CodeGuarder builds a security knowledge base from real‑world vulnerability datasets and injects filtered security guidance into the generation prompt, achieving notable increases in code‑security rates without harming functional correctness [4]. Parallel work highlights the risk of knowledge‑base poisoning, where a single malicious snippet can compromise up to 48 % of generated code, underscoring the need for robust retriever filtering and verification mechanisms.  \n\nRecent benchmark efforts, such as CodeRAG‑Bench, assemble diverse retrieval sources—including competition solutions, tutorials, library documentation, StackOverflow posts, and GitHub repositories—to systematically evaluate the scenarios in which retrieval helps code synthesis. The analysis confirms that high‑quality context improves final code, yet current retrievers still struggle with low lexical overlap and generators often fail to integrate long retrieved passages effectively [5].  \n\nTo narrow the “preference gap” between retriever and generator, the RRG (Retrieve‑Refactor‑Generate) pipeline inserts a refactoring module that condenses raw retrieved code into concise, model‑friendly snippets, eliminating redundancy and aligning the retrieved content with the generator’s optimization objective; experiments report gains of up to 28 % on exact‑match metrics [6].  \n\nCross‑lingual retrieval‑augmented generation extends these ideas to multilingual codebases. A study across 13 programming languages shows that knowledge transfer is uneven and depends on linguistic affinity and the diversity of pretraining data; a code‑specific retriever can mitigate reliance on natural‑language cues, suggesting design guidelines for multilingual RACG systems [7].  \n\nFinally, the evolving nature of software libraries motivates dynamic knowledge bases. EvoR synchronously evolves queries and a heterogeneous document collection, achieving two‑ to four‑fold improvements in execution accuracy on tasks that require up‑to‑date library information, and can be combined with other RACG techniques such as Reflexion or DocPrompting for further gains [8].  \n\nCollectively, these works illustrate that retrieval improves code generation and completion by (1) providing concrete analogues of the target functionality, (2) supplying API and documentation cues that guide model reasoning, (3) enabling security‑aware synthesis, (4) aligning retrieved context with generator preferences, and (5) adapting to multilingual and rapidly changing code ecosystems.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2108.11601",
+        "title": "Retrieval Augmented Code Generation and Summarization",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/c56aced0f0c5cfebefadb530cb08d736c3ac5c05"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2501.13742",
+        "title": "An Empirical Study of Retrieval-Augmented Code Generation: Challenges and Opportunities",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/383bea43bbd3c606db5f3456e6c988eb41f6b92e"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2503.20589",
+        "title": "What to Retrieve for Effective Retrieval-Augmented Code Generation? An Empirical Study and Beyond",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/695f334494f305d2ff57f2d584c27cdcaa4012ff"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2504.16429",
+        "title": "Give LLMs a Security Course: Securing Retrieval-Augmented Code Generation via Knowledge Injection",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1b581383b39088dd9e4e3e8f3227c4bd6bffa856"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2406.14497",
+        "title": "CodeRAG-Bench: Can Retrieval Augment Code Generation?",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/453ecd6c333cbcafbd900633092c73a63feab8eb"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2409.15895",
+        "title": "Preference-Guided Refactored Tuning for Retrieval Augmented Code Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/da2229a4819f0fbfa612c6ad93aa95c7db453587"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2506.03535",
+        "title": "Across Programming Language Silos: A Study on Cross-Lingual Retrieval-augmented Code Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/348fd33b84dd2420a2aba5b06efddeaabf9dcf7a"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2402.12317",
+        "title": "EvoR: Evolving Retrieval for Code Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/0874581dabb0af63971fa3026779d4e1e4ea5f61"
+      }
+    ],
+    "words": 546,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

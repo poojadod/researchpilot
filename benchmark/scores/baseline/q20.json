@@ -1,0 +1,28 @@
+{
+  "system": "baseline",
+  "question": "q20",
+  "words": 533,
+  "papers_cited": 8,
+  "seconds": 24.8,
+  "cost_usd": 0.004039,
+  "citation_validity": 1.0,
+  "coverage": 0.3333333333333333,
+  "missed_must_cite": [
+    "arXiv:2203.15556",
+    "arXiv:2206.07682"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.875,
+  "faithfulness": 0.875,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 8,
+      "id": "arXiv:2510.18245",
+      "claim": "Bian, Yu, Venkataraman and colleagues introduced a conditional scaling law that augments Chinchilla with hidden‑size, MLP‑to‑attention ratio and grouped‑query attention variables; fitting this law on over 200 models revealed that wider, shallower transformers can achieve the same loss with up to 42 % lower inference latency, while preserving or improving downstream accuracy ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005034
+}

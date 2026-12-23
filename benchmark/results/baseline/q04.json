@@ -1,0 +1,94 @@
+{
+  "system": "baseline",
+  "question": "q04",
+  "seconds": 17.9,
+  "tokens_in": 6031,
+  "tokens_out": 1442,
+  "cost_usd": 0.00177,
+  "answer": {
+    "review": "Retrieval‑augmented generation (RAG) equips large language models (LLMs) with external evidence, which is essential for multi‑hop question answering (MHQA) because answers often require stitching together facts scattered across many passages. Early RAG pipelines retrieve a set of documents and let the LLM read them, but the retrieve‑then‑read pattern can be hampered by noisy or incomplete evidence, especially when several reasoning steps are needed. To mitigate this, recent work has introduced more structured interaction between retrieval and generation.\n\nOne line of research treats multi‑hop reasoning as a sequence of simpler single‑hop queries. The “generate‑then‑ground” framework first asks the LLM to produce an answer to a simplified sub‑question and then grounds that answer in retrieved passages, correcting mistakes when the evidence does not support the prediction [1]. This alternation reduces the reliance on a single, possibly noisy retrieval pass and lets the model exploit its parametric knowledge while still being anchored in text.\n\nAnother approach enriches retrieval with explicit structural guidance. Graph‑RAG methods incorporate knowledge‑graph entities to capture relationships among facts, but they may over‑focus on fine‑grained graph edges at the expense of broader semantic similarity. Cross‑granularity hypergraph retrieval (HGRAG) addresses this by building an entity hypergraph where passages act as hyperedges, allowing simultaneous exploitation of coarse‑grained document similarity and fine‑grained entity connections [2]. Hypergraph‑based evidence organization further extends this idea: HyCE‑RAG builds a query‑aware hypergraph of entities, relations, and contextual evidence, then propagates confidence scores to select coherent evidence chains before generation [10]. Both methods demonstrate that modeling higher‑order associations improves the relevance and faithfulness of the retrieved context.\n\nIterative decomposition of the question also appears in hierarchical and planning‑oriented systems. HiRAG introduces a five‑module pipeline (Decomposer, Definer, Retriever, Filter, Summarizer) and a hierarchical retrieval strategy that first performs sparse document‑level search followed by dense chunk‑level retrieval [6]. Structured planning RAG, on the other hand, performs pre‑retrieval question planning to guide iterative retrieval steps, reducing drift from the intended reasoning path and filtering out noisy evidence [5]. Reasoning‑Tree‑Guided RAG (RT‑RAG) makes the decomposition explicit by constructing a reasoning tree that separates core queries, known entities, and unknown entities, then traverses the tree bottom‑up to rewrite queries and collect evidence [3].\n\nNoise accumulation remains a major obstacle, and several papers propose mechanisms to detect and prune irrelevant documents. SG‑RAG MOT merges overlapping sub‑graphs and orders triplets using breadth‑first search, which lowers redundancy and helps the LLM generate more precise answers [4]. HANRAG employs a heuristic “revelator” that routes queries, decomposes them, and filters noise, achieving better performance on both single‑hop and multi‑hop benchmarks [7]. AdaKG‑RAG introduces a hypothesis‑and‑verification loop: it first forms a tentative answer, verifies evidence sufficiency, and triggers targeted retrieval when bridge facts are missing [9]. This loop directly addresses evidence incompleteness, a common failure mode of standard RAG.\n\nAdaptivity to varying reasoning depths is explored in SA‑RAG, which dynamically builds a knowledge‑graph‑based evidence model and uses reinforcement learning to balance accuracy, coverage, and efficiency across retrieval and reasoning phases [8]. By continuously adjusting the retrieval policy based on multi‑dimensional feedback, SA‑RAG reduces the trade‑off between scaling up retrieval size and maintaining coherent multi‑hop reasoning.\n\nCollectively, these studies illustrate that retrieval methods help LLMs answer multi‑hop questions through (i) decomposition of complex queries into tractable sub‑questions, (ii) incorporation of structured knowledge (graphs, hypergraphs, KG expansions) to capture inter‑entity relations, (iii) iterative refinement and grounding to correct hallucinations, and (iv) adaptive filtering or planning to limit noise. The convergence of retrieval and generation into tightly coupled pipelines is emerging as a key strategy for reliable, interpretable multi‑hop QA.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2406.14891",
+        "title": "Generate-then-Ground in Retrieval-Augmented Generation for Multi-hop Question Answering",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/403ff3523a949743290d4ce7b770da28ef3e1953"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2508.11247",
+        "title": "Cross-Granularity Hypergraph Retrieval-Augmented Generation for Multi-hop Question Answering",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2b8286b21fd4b6cde2bbca2e0ea29b6979cda06d"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2601.11255",
+        "title": "Reasoning in Trees: Improving Retrieval-Augmented Generation for Multi-Hop Question Answering",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d8005d2d65869eb06a5ec25f4ea18ac24a84456a"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.3390/make7030074",
+        "title": "SG-RAG MOT: SubGraph Retrieval Augmented Generation with Merging and Ordering Triplets for Knowledge Graph Multi-Hop Question Answering",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/092f905ad69b69867796f2336ac63200300583fd"
+      },
+      {
+        "n": 5,
+        "id": "DOI:10.1145/3789506",
+        "title": "Retrieval-Augmented Generation for Multi-Hop Question Answering Based on Structured Planning",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d2a2b21dd80abe915ace9818f3bd0fde0723fba0"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2408.11875",
+        "title": "Hierarchical Retrieval-Augmented Generation Model with Rethink for Multi-hop Question Answering",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/68acf42708fd3bfad548872d04330ed089019d45"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2509.09713",
+        "title": "HANRAG: Heuristic Accurate Noise-resistant Retrieval-Augmented Generation for Multi-hop Question Answering",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b25e41112053d5c36d94606d1233f565f224d1b2"
+      },
+      {
+        "n": 8,
+        "id": "DOI:10.1016/j.neunet.2026.109201",
+        "title": "SA-RAG: Structured and adaptive retrieval-augmented generation for multi-hop question answering",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/0c132e38c119fa15fe927cc511250f8f750ee742"
+      },
+      {
+        "n": 9,
+        "id": "DOI:10.1007/s44443-026-01028-3",
+        "title": "AdaKG-RAG: Adaptive KG-guided retrieval-augmented generation with hypothesis-and-verification retrieval for multi-hop question answering",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/909d572e36f1725fe3274ae8d7ee9fcd99a43b9a"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2607.22597",
+        "title": "HyCE-RAG: Hypergraph Chain-of-Evidence Retrieval-Augmented Generation for Explainable Multi-hop Question Answering",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/072233050dd676e31c05d5f366c2aa2934118be4"
+      }
+    ],
+    "words": 577,
+    "papers_cited": 10,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

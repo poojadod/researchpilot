@@ -1,25 +1,40 @@
 {
   "system": "baseline",
   "question": "q11",
-  "words": 464,
-  "papers_cited": 8,
-  "seconds": 15.5,
-  "cost_usd": 0.003396,
+  "words": 503,
+  "papers_cited": 10,
+  "seconds": 17.8,
+  "cost_usd": 0.003552,
   "citation_validity": 1.0,
-  "coverage": 0.0,
+  "coverage": 0.2,
   "missed_must_cite": [
-    "arXiv:2106.09685",
     "arXiv:2101.00190",
     "arXiv:2104.08691",
     "arXiv:1902.00751",
     "arXiv:2305.14314"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 8,
+  "citation_accuracy": 0.7,
+  "faithfulness": 0.7,
+  "pairs_judged": 10,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "arXiv:2402.04401",
+      "claim": "**One PEFT Per User (OPPU)** stores user‑specific behavior patterns in personal adapter modules, enabling privacy‑preserving personalization without altering the shared base model ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2404.06448",
+      "claim": "**FedPipe** automates federated fine‑tuning by selecting important weights, configuring low‑rank adapters within heterogeneous edge‑server constraints, and aggregating them securely ."
+    },
+    {
+      "n": 9,
+      "id": "arXiv:2407.00952",
+      "claim": "**SplitLoRA** combines split learning with LoRA, partitioning the model between client and server to lower communication costs while still training only a fraction of parameters ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005023
+  "judge_cost_usd": 0.005739
 }

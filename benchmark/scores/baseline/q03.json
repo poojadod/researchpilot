@@ -1,0 +1,37 @@
+{
+  "system": "baseline",
+  "question": "q03",
+  "words": 536,
+  "papers_cited": 8,
+  "seconds": 12.0,
+  "cost_usd": 0.003808,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2401.15884"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.625,
+  "faithfulness": 0.625,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 4,
+      "id": "arXiv:2405.06211",
+      "claim": "Dual‑decision RAG (D²‑RAG) introduces a lightweight classifier that aggregates multi‑dimensional uncertainty estimates (e.g., entropy, calibration score) into a decision vector ."
+    },
+    {
+      "n": 7,
+      "id": "arXiv:2509.25299",
+      "claim": "**Identity‑RAG (ID‑RAG)** conditions retrieval on a dynamic identity graph; the model queries the graph only when the generated action conflicts with stored persona traits, thereby preventing identity drift in long‑term agents ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2402.17753",
+      "claim": "Similarly, the **Mem0** architecture continuously extracts salient facts from dialogue history and stores them in a graph‑based memory; a learned selector decides whether to fetch from this memory or from the external corpus, enabling scalable long‑term conversational consistency ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.004556
+}

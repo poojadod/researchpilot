@@ -72,9 +72,14 @@ from .tools import keep_structured_result, scholar_tools
 log = logging.getLogger(__name__)
 
 # The most tokens one reply may use. gpt-oss "thinks" before it answers, and that
-# thinking counts toward this cap too. 1,024 tokens cost at most about $0.0006 on
+# thinking counts toward this cap too. 2,048 tokens cost at most about $0.0012 on
 # gpt-oss-120b, so a runaway reply can't get expensive.
-MAX_REPLY_TOKENS = 1024
+MAX_REPLY_TOKENS = 2048
+
+# How many times the planner may try for a valid plan. gpt-oss sometimes answers in
+# markdown instead of the JSON shape (1 of 30 questions in step 4.6), and without a
+# plan the whole question is lost; a planner call costs about $0.0002.
+PLANNER_ATTEMPTS = 3
 
 
 class AnswerByToolLiteLlm(LiteLlm):
@@ -119,6 +124,64 @@ def bedrock_model(role: str, *, answer_by_tool: bool = False) -> LiteLlm:
         )
     model_class = AnswerByToolLiteLlm if answer_by_tool else LiteLlm
     return model_class(model=f"bedrock/{model_id}")
+
+
+# --- Guards against broken model replies (step 4.6) ----------------------------------
+
+# Bedrock accepts only these characters in a tool name. gpt-oss once sent a garbled name,
+# and Bedrock then refused every later request that carried it in the history.
+TOOL_NAME = re.compile(r"[A-Za-z0-9_-]+")
+
+
+class EmptyReply(Exception):
+    """A model reply with no text and no tool call: nothing for the step to pass on."""
+
+
+def reply_summary(llm_response: LlmResponse) -> str:
+    """Why a reply ended and what it held, for the log: finish reason, tokens, and each part."""
+    usage = llm_response.usage_metadata
+    parts = llm_response.content.parts if llm_response.content and llm_response.content.parts else []
+    kinds = [("thought" if part.thought else "text") + f" {len(part.text or '')} chars" for part in parts]
+    return (f"finish={llm_response.finish_reason}, error={llm_response.error_code}, "
+            f"tokens out={usage.candidates_token_count if usage else None}, "
+            f"thinking={getattr(usage, 'thoughts_token_count', None) if usage else None}, parts={kinds or 'none'}")
+
+
+def repair_tool_names(callback_context: Context, llm_response: LlmResponse) -> None:
+    """after_model_callback: fix a garbled tool name before ADK runs the call or saves it.
+
+    Keeps the name's first run of allowed characters ("search_scholar<|x|>" becomes
+    "search_scholar"). Fixing it here, before the reply is saved, matters: a saved bad
+    name would be sent back to Bedrock with every later request, and each would fail.
+    Changes the reply in place and returns None, so other callbacks still run.
+    """
+    parts = llm_response.content.parts if llm_response.content and llm_response.content.parts else []
+    for part in parts:
+        call = part.function_call
+        if call and call.name and not TOOL_NAME.fullmatch(call.name):
+            start = TOOL_NAME.match(call.name)
+            fixed = start.group(0) if start else "unknown_tool"
+            log.warning("%s sent a garbled tool name %r; using %r.", callback_context.agent_name, call.name, fixed)
+            call.name = fixed
+
+
+def retry_empty_reply(callback_context: Context, llm_response: LlmResponse) -> None:
+    """after_model_callback: raise EmptyReply when a reply has no text and no tool call.
+
+    gpt-oss sometimes ends a reply with only its thinking (3 of 30 questions in step 4.6,
+    even with 8,192 tokens of room). The error makes the Workflow run the step again (its
+    retry_config), and the log line records why the reply ended, to find the real cause.
+    """
+    parts = llm_response.content.parts if llm_response.content and llm_response.content.parts else []
+    if any(part.function_call for part in parts) or any((part.text or "").strip() and not part.thought for part in parts):
+        return
+    summary = reply_summary(llm_response)
+    log.warning("%s sent an empty reply (%s); running it again.", callback_context.agent_name, summary)
+    raise EmptyReply(f"{callback_context.agent_name}: {summary}")
+
+
+# How many times a step may run when its reply comes back empty (see retry_empty_reply).
+EMPTY_REPLY_ATTEMPTS = 3
 
 
 # --- The planner (step 2.5) ----------------------------------------------------------
@@ -166,6 +229,8 @@ planner = LlmAgent(
     # ADK saves the checked plan in session state["plan"]; the search agents read it there.
     output_key="plan",
     generate_content_config=types.GenerateContentConfig(max_output_tokens=MAX_REPLY_TOKENS),
+    # A reply that isn't a valid Plan raises ValidationError; ADK then runs the planner again.
+    retry_config=RetryConfig(max_attempts=PLANNER_ATTEMPTS, exceptions=[ValidationError]),
 )
 
 
@@ -440,6 +505,8 @@ def search_agent(number: int) -> LlmAgent:
         before_model_callback=stop_when_too_long,
         # The model gets each search result once, not twice (see tools.py).
         after_tool_callback=keep_structured_result,
+        # A garbled tool name is fixed before it is run or saved.
+        after_model_callback=repair_tool_names,
         # The final answer must be in the shape of PickedPapers.
         output_schema=PickedPapers,
         # If the answer still fails that check (say, plain text instead of the
@@ -509,6 +576,7 @@ foundations_agent = LlmAgent(
     before_tool_callback=search_rules(FOUNDATIONS_JOB),
     before_model_callback=stop_when_too_long,
     after_tool_callback=keep_structured_result,
+    after_model_callback=repair_tool_names,
     output_schema=PickedPapers,
     retry_config=RetryConfig(max_attempts=2, exceptions=[ValidationError]),
     generate_content_config=types.GenerateContentConfig(max_output_tokens=SEARCH_REPLY_TOKENS),
@@ -672,7 +740,7 @@ one group per subtopic.
 
 # 600 words is about 800 tokens, plus gpt-oss's thinking. 4,096 tokens cost at most
 # about $0.0025 on gpt-oss-120b.
-WRITER_REPLY_TOKENS = 4096
+WRITER_REPLY_TOKENS = 8192
 
 
 def writer_prompt(ctx: ReadonlyContext) -> str:
@@ -691,6 +759,9 @@ writer = LlmAgent(
     # No output_schema: the reply is the review itself, as plain text. check_draft
     # builds the structured result, so 600 words never have to be wrapped in JSON.
     generate_content_config=types.GenerateContentConfig(max_output_tokens=WRITER_REPLY_TOKENS),
+    # A reply with no text is logged and the writer runs again.
+    after_model_callback=retry_empty_reply,
+    retry_config=RetryConfig(max_attempts=EMPTY_REPLY_ATTEMPTS, exceptions=[EmptyReply]),
 )
 
 
@@ -837,6 +908,10 @@ NOT_CHECKED = (
 # questions (685 and 628 words) in step 4.5, whatever its prompt said.
 CUT_TO_WORDS = 550
 
+# The reviser's claim list when the checker sent no verdicts. Without this, gpt-oss read
+# an empty list as "every claim is unchecked" and softened them all with "may" (step 4.6).
+NO_VERDICTS = "(none: the checker sent no verdicts, so leave every claim's wording as it is)"
+
 
 def too_long(draft: dict[str, Any]) -> bool:
     """Whether the draft has more words than the rules allow."""
@@ -849,7 +924,7 @@ def revision_message(review: str, verdicts: list[dict[str, Any]], words: int = 0
     A claim line looks like: [5] unsupported: "RAG doubles accuracy": the abstract reports 12%
     """
     lines = [f'[{v["n"]}] {v["verdict"]}: "{v["claim"]}": {v["reason"]}' for v in verdicts]
-    message = f"Review:\n{review}\n\nChecked claims:\n" + ("\n".join(lines) or "(none)")
+    message = f"Review:\n{review}\n\nChecked claims:\n" + ("\n".join(lines) or NO_VERDICTS)
     if words > MAX_WORDS:
         message += f"\n\nLength: the review has {words} words; cut it to at most {CUT_TO_WORDS}."
     return message
@@ -894,12 +969,13 @@ Don't add new claims, papers or citations, and don't renumber the [n].
 If the message ends with a Length line, the review is too long: also cut it to the word
 count given, by shortening or dropping the least important sentences, and keep at least
 {min_papers} different papers cited.
+If there are no checked claims, change no claim's wording: only cut for length.
 Keep everything else as it is, paragraph by paragraph.
 Reply with the revised review only.
 """
 
 # The same room as the writer: about 800 tokens of review plus gpt-oss's thinking.
-REVISER_REPLY_TOKENS = 4096
+REVISER_REPLY_TOKENS = WRITER_REPLY_TOKENS
 
 # Verdicts that remove a claim, and the ones that change nothing.
 REJECTED = {"unsupported", "not_found"}
@@ -938,13 +1014,17 @@ reviser = LlmAgent(
     include_contents="none",
     before_model_callback=skip_when_nothing_to_fix,
     generate_content_config=types.GenerateContentConfig(max_output_tokens=REVISER_REPLY_TOKENS),
+    # As for the writer. (A skipped reviser makes no model call, so this doesn't run.)
+    after_model_callback=retry_empty_reply,
+    retry_config=RetryConfig(max_attempts=EMPTY_REPLY_ATTEMPTS, exceptions=[EmptyReply]),
 )
 
 
 def final_review(ctx: Context, node_input: str) -> dict[str, Any]:
     """The last step: check the revised review again, and put the checker's report beside it.
 
-    `node_input` is the reviser's reply, the revised review. On top of draft_checks:
+    `node_input` is the reviser's reply, the revised review (the draft, if the reply is
+    empty). On top of draft_checks:
     - "every citation checked by the checker": verdicts came back, with no problems.
     - "no rejected paper still cited": a paper whose claims were all unsupported or
       not_found must no longer be cited (step 3.9 plants one to test this).
@@ -953,6 +1033,11 @@ def final_review(ctx: Context, node_input: str) -> dict[str, Any]:
     draft = ctx.state["draft"]
     report = ctx.state["verdicts"]
     verdicts = report.get("verdicts") or []
+    if not (node_input or "").strip():
+        # gpt-oss can spend its whole reply on thinking and send no text (step 4.6).
+        # The draft is better than nothing; its checks show whatever it still breaks.
+        log.warning("The reviser sent no text; keeping the draft.")
+        node_input = draft["review"]
     final = draft_checks(normalize_citations(node_input), ctx.state["sources"])
     by_paper: dict[int, set[str]] = {}
     for verdict in verdicts:

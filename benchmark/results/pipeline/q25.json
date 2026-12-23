@@ -1,0 +1,150 @@
+{
+  "system": "pipeline",
+  "question": "q25",
+  "seconds": 65.6,
+  "tokens_in": 229588,
+  "tokens_out": 14307,
+  "cost_usd": 0.043022,
+  "answer": {
+    "review": "The transformer family of models constitutes the technical backbone of today’s large language systems.  \n\nThe original Transformer architecture eliminated recurrence and convolution in favor of stacked self‑attention layers, achieving superior translation quality while being more parallelizable and faster to train [1]. Building on this, BERT introduced deep bidirectional encoder representations learned from unlabeled text and demonstrated that a single fine‑tuning layer can adapt the model to diverse downstream tasks [2]. A replication study later showed that the original BERT training was under‑trained and that careful hyper‑parameter scaling can match or surpass subsequent models [3]. BART framed pre‑training as a denoising sequence‑to‑sequence objective, unifying the bidirectional encoder of BERT with the left‑to‑right decoder of GPT within a standard Transformer encoder‑decoder framework [4].  \n\nEarly scaling efforts expanded the Transformer to larger, more controllable generations. CTRL released a 1.63 billion‑parameter conditional Transformer that uses control codes derived from naturally co‑occurring text structure to steer style, content and task behavior [5]. An analysis of GPT‑2 small revealed that attention heads specialize across layers, aligning with parts of speech, syntactic dependencies, and long‑distance relationships [6]. Transformer‑XL introduced a recurrence mechanism that allows language modeling across longer segments, addressing the limited context length of the vanilla Transformer [7].  \n\nParallel advances in pre‑training paradigms shaped language understanding. The GLUE benchmark gathered nine heterogeneous NLU tasks to evaluate unified models and highlighted the challenge of sample‑efficient transfer [8]. mT5 extended the Text‑to‑Text Transfer Transformer to 101 languages, pre‑training on a massive multilingual corpus and attaining state‑of‑the‑art results on multilingual benchmarks [9]. Sentence‑T5 explored how to derive sentence embeddings from T5, showing that scaling to billions of parameters consistently improves performance on SentGLUE and STS tasks [10]. STILTs demonstrated that supplementary training on intermediate labeled tasks boosts GLUE scores for BERT and other encoders [11]. A systematic comparison of 19 pre‑training tasks affirmed language modeling, especially when combined with additional supervised objectives, while noting that intermediate fine‑tuning can sometimes degrade transfer [12].  \n\nLarge‑scale autoregressive models and scaling laws elucidated the limits of growth. The “universal” language‑modeling objective was presented as an unsupervised multitask learner that can be adapted to many downstream problems [13]. Empirical scaling laws identified power‑law relationships between loss, model size, data volume and compute, providing equations for optimal resource allocation and showing that larger models are more sample‑efficient [14]. Knowledge‑capacity scaling estimated that models store roughly two bits of factual knowledge per parameter and compared GPT‑2‑style and LLaMA/Mistral architectures in this regard [15]. Research on sparse Mixture‑of‑Experts revealed optimal sparsity levels that allow parameter scaling without proportionally increasing FLOPs, improving training efficiency [16]. A later revisitation emphasized data quality and training strategies, documenting sub‑scaling effects at high data density and proposing a revised law for large‑model performance [17].",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:1706.03762",
+        "title": "Attention is All you Need",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/204e3073870fae3d05bcbc2f6a8e263d9b72e776"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/df2b0e26d0599ce3e70df8a9da02e51594e0e992"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:1907.11692",
+        "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/077f8329a7b6fa3b7c877a57b81eb6c18b5f87de"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:1910.13461",
+        "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/395de0bd3837fdf4b4b5e5f04835bcc69c279481"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:1909.05858",
+        "title": "CTRL: A Conditional Transformer Language Model for Controllable Generation",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/75acc731bdd2b626edc74672a30da3bc51010ae8"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:1906.04284",
+        "title": "Analyzing the Structure of Attention in a Transformer Language Model",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/a039ea239e37f53a2cb60c68e0a1967994353166"
+      },
+      {
+        "n": 7,
+        "id": "CorpusId:69621227",
+        "title": "Transformer-XL: Language Modeling with Longer-Term Dependency",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/5dc62bdeb879e030a05d1d1bdab9a04de9d23b32"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:1804.07461",
+        "title": "GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/451d4a16e425ecbf38c4b1cca0dcf5d9bec8255c"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2010.11934",
+        "title": "mT5: A Massively Multilingual Pre-trained Text-to-Text Transformer",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/74276a37bfa50f90dfae37f767b2b67784bd402a"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2108.08877",
+        "title": "Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/dbe87b171bfb789e1d22a047aeeee69105e6fd02"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:1811.01088",
+        "title": "Sentence Encoders on STILTs: Supplementary Training on Intermediate Labeled-data Tasks",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/b47381e04739ea3f392ba6c8faaf64105493c196"
+      },
+      {
+        "n": 12,
+        "id": "DOI:10.18653/v1/p19-1439",
+        "title": "Can You Tell Me How to Get Past Sesame Street? Sentence-Level Pretraining Beyond Language Modeling",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/06a1bf4a7333bbc78dbd7470666b33bd9e26882b"
+      },
+      {
+        "n": 13,
+        "id": "CorpusId:160025533",
+        "title": "Language Models are Unsupervised Multitask Learners",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/9405cc0d6169988371b2755e573cc28650d14dfe"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2001.08361",
+        "title": "Scaling Laws for Neural Language Models",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/e6c561d02500b2596a230b341a8eb8b921ca5bf2"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2404.05405",
+        "title": "Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/544f2bb75294ced19fc0f80d50c3f4f7bc7b327a"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2501.12370",
+        "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2559ddde36d4a861ab54b881bbd15eb40918b159"
+      },
+      {
+        "n": 17,
+        "id": "DOI:10.18653/v1/2025.acl-long.1163",
+        "title": "Revisiting Scaling Laws for Language Models: The Role of Data Quality and Training Strategies",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e3626313dfbca5a8ca7739f5411bd999414a953a"
+      }
+    ],
+    "words": 435,
+    "papers_cited": 17,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "The transformer family of models constitutes the technical backbone of today’s large language systems.  \n\nThe original Transformer architecture eliminated recurrence and convolution in favor of stacked self‑attention layers, achieving superior translation quality while being more parallelizable and faster to train [1]. Building on this, BERT introduced deep bidirectional encoder representations learned from unlabeled text and demonstrated that a single fine‑tuning layer can adapt the model to diverse downstream tasks [2]. A replication study later showed that the original BERT training was under‑trained and that careful hyper‑parameter scaling can match or surpass subsequent models [3]. BART framed pre‑training as a denoising sequence‑to‑sequence objective, unifying the bidirectional encoder of BERT with the left‑to‑right decoder of GPT within a standard Transformer encoder‑decoder framework [4].  \n\nEarly scaling efforts expanded the Transformer to larger, more controllable generations. CTRL released a 1.63 billion‑parameter conditional Transformer that uses control codes derived from naturally co‑occurring text structure to steer style, content and task behavior [5]. An analysis of GPT‑2 small revealed that attention heads specialize across layers, aligning with parts of speech, syntactic dependencies, and long‑distance relationships [6]. Transformer‑XL introduced a recurrence mechanism that allows language modeling across longer segments, addressing the limited context length of the vanilla Transformer [7].  \n\nParallel advances in pre‑training paradigms shaped language understanding. The GLUE benchmark gathered nine heterogeneous NLU tasks to evaluate unified models and highlighted the challenge of sample‑efficient transfer [8]. mT5 extended the Text‑to‑Text Transfer Transformer to 101 languages, pre‑training on a massive multilingual corpus and attaining state‑of‑the‑art results on multilingual benchmarks [9]. Sentence‑T5 explored how to derive sentence embeddings from T5, showing that scaling to billions of parameters consistently improves performance on SentGLUE and STS tasks [10]. STILTs demonstrated that supplementary training on intermediate labeled tasks boosts GLUE scores for BERT and other encoders [11]. A systematic comparison of 19 pre‑training tasks affirmed language modeling, especially when combined with additional supervised objectives, while noting that intermediate fine‑tuning can sometimes degrade transfer [12].  \n\nLarge‑scale autoregressive models and scaling laws elucidated the limits of growth. The “universal” language‑modeling objective was presented as an unsupervised multitask learner that can be adapted to many downstream problems [13]. Empirical scaling laws identified power‑law relationships between loss, model size, data volume and compute, providing equations for optimal resource allocation and showing that larger models are more sample‑efficient [14]. Knowledge‑capacity scaling estimated that models store roughly two bits of factual knowledge per parameter and compared GPT‑2‑style and LLaMA/Mistral architectures in this regard [15]. Research on sparse Mixture‑of‑Experts revealed optimal sparsity levels that allow parameter scaling without proportionally increasing FLOPs, improving training efficiency [16]. A later revisitation emphasized data quality and training strategies, documenting sub‑scaling effects at high data density and proposing a revised law for large‑model performance [17].",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  }
+}

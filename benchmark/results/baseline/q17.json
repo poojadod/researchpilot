@@ -1,0 +1,80 @@
+{
+  "system": "baseline",
+  "question": "q17",
+  "seconds": 20.6,
+  "tokens_in": 15711,
+  "tokens_out": 1549,
+  "cost_usd": 0.003286,
+  "answer": {
+    "review": "Reinforcement learning from human feedback (RLHF) has become the principal framework for steering large language models (LLMs) toward behaviours that reflect user intentions and societal norms. The core pipeline starts with a pretrained base model that is first fine‑tuned on supervised demonstrations of desired outputs and then refined through a reinforcement learning loop that maximises a learned reward model built from human preference data [1]. In this loop the model generates several candidate completions for a prompt; human annotators rank the candidates, and these rankings train a reward model that predicts a scalar preference score for any generated text [2]. The reward model serves as a proxy for human judgement, allowing policy optimisation with policy‑gradient algorithms such as Proximal Policy Optimization (PPO) [2].\n\nEarly work demonstrated that RLHF can dramatically improve alignment without increasing model size. By collecting human‑written prompts and preference rankings, InstructGPT achieved higher human preference scores than the much larger GPT‑3, while simultaneously reducing toxic and untruthful generations [1]. A later large‑scale effort applied the same methodology to produce a “helpful and harmless” assistant, showing that an iterated online training schedule—where preference models and policies are updated weekly with fresh feedback—further boosts both helpfulness and safety [2].\n\nMore recent research has focused on simplifying or replacing the explicit reward‑model step. Direct Preference Optimization (DPO) shows that, when the reward model is parameterised as a pairwise classifier, the optimal policy can be expressed in closed form, allowing the reinforcement learning problem to be reduced to a single classification loss [3]. This eliminates the need for separate reward‑model training and PPO‑style policy updates, while preserving alignment quality on tasks such as sentiment control and summarisation [3].\n\nSelf‑Play Preference Optimization (SPPO) treats alignment as a constant‑sum two‑player game, learning a Nash‑equilibrium policy through iterative self‑play without requiring external response data [4]. By leveraging a lightweight pretrained preference model (PairRM) and only 60 k prompts, SPPO matched or exceeded state‑of‑the‑art RLHF baselines on benchmarks such as AlpacaEval 2.0 and MT‑Bench, demonstrating that in‑transitivity and irrationality in human preferences can be captured directly through game‑theoretic optimisation [4].\n\nA complementary line of work proposes to generate feedback online rather than from a static dataset. Online AI Feedback (OAIF) samples two responses from the current model at each training iteration and asks a strong LLM annotator to choose the preferred one, thereby providing fresh, on‑policy preferences [5]. Human evaluations reported that OAIF outperforms both offline RLHF and offline direct‑preference methods, highlighting the importance of continual feedback that adapts to the evolving policy [5].\n\nAnalyses of reward‑model artefacts have revealed systematic biases. One study identified a strong “length bias” where the reward model incorrectly associates longer responses with higher human preference, leading the RL‑fine‑tuned model to generate unnecessarily verbose outputs [6]. The authors mitigated this by decomposing the reward into a content‑focused expert and a length‑biased expert using a product‑of‑experts formulation, and by perturbing the length expert to prevent it from dominating the learning signal [6].\n\nSurvey articles place RLHF within a broader research landscape, tracing its origins to preference‑based reinforcement learning and summarising applications across control, robotics, and LLMs [7]. A recent review extends this perspective to include reinforcement learning from AI‑generated feedback (RLAIF), which substitutes human annotators with pretrained models to reduce labeling cost while preserving alignment gains [8]. The review notes that RLAIF can improve reproducibility and scalability, though it still depends on the quality of the underlying AI feedback model.\n\nTogether, these contributions illustrate a rapidly evolving ecosystem: the basic RLHF loop remains the foundation, while innovations in reward‑model design, optimisation framing, and feedback collection are expanding the practicality and robustness of language‑model alignment.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2203.02155",
+        "title": "Training language models to follow instructions with human feedback",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/d766bffc357127e0dc86dd69561d5aeb520d6f4c"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2204.05862",
+        "title": "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/0286b2736a114198b25fb5553c671c33aed5d477"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2305.18290",
+        "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/0d1c76d45afa012ded7ab741194baf142117c495"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2405.00675",
+        "title": "Self-Play Preference Optimization for Language Model Alignment",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/df8c3a325419d63366b9b347739fcbf3e2c4d22c"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2402.04792",
+        "title": "Direct Language Model Alignment from Online AI Feedback",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b46d05bcf42295b872f3cebf875643d2e66496a4"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2310.05199",
+        "title": "Loose lips sink ships: Mitigating Length Bias in Reinforcement Learning from Human Feedback",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/73b54d0875c8c9b8f0120a29f8d7a924166a1e68"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2312.14925",
+        "title": "A Survey of Reinforcement Learning from Human Feedback",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/867c82da010e0cb2c69e7d8fe12f94ba6a49ee74"
+      },
+      {
+        "n": 8,
+        "id": "DOI:10.63503/j.ijssic.2026.234",
+        "title": "Reinforcement Learning from Human and AI Feedback for Large Language Model Alignment: A Review",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/1e661797bdff77f57be9dc2b9ce9310f89d79c99"
+      }
+    ],
+    "words": 588,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 2,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}

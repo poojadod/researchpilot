@@ -1,21 +1,25 @@
 {
   "system": "pipeline",
   "question": "q11",
-  "words": 592,
-  "papers_cited": 21,
-  "seconds": 52.6,
-  "cost_usd": 0.013225,
+  "words": 537,
+  "papers_cited": 16,
+  "seconds": 47.0,
+  "cost_usd": 0.025648,
   "citation_validity": 1.0,
-  "coverage": 0.8,
-  "missed_must_cite": [
-    "arXiv:2305.14314"
-  ],
+  "coverage": 1.0,
+  "missed_must_cite": [],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 21,
+  "citation_accuracy": 0.9375,
+  "faithfulness": 0.9333333333333333,
+  "pairs_judged": 16,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 4,
+      "id": "arXiv:2106.10199",
+      "claim": "BitFit demonstrates that updating only bias terms can be competitive with full fine‑tuning, suggesting that much of the adaptation signal resides in biases ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.013246
+  "judge_cost_usd": 0.009336
 }

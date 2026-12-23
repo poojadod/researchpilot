@@ -39,3 +39,10 @@ def test_a_plan_without_exactly_3_subtopics_is_rejected(agent: ModuleType, count
 def test_a_subtopic_without_exactly_2_queries_is_rejected(agent: ModuleType, queries: int) -> None:
     with pytest.raises(ValidationError):
         agent.Plan.model_validate({"subtopics": [subtopic(1), subtopic(2), subtopic(3, queries)]})
+
+
+def test_a_broken_plan_is_retried(agent: ModuleType) -> None:
+    """gpt-oss sometimes answers in markdown; a reply that isn't a Plan runs the planner again."""
+    retry = agent.planner.retry_config
+    assert retry.max_attempts == agent.PLANNER_ATTEMPTS == 3
+    assert retry.exceptions == ["ValidationError"]  # ADK matches by name; pydantic's error is named ValidationError

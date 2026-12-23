@@ -1,0 +1,171 @@
+{
+  "system": "pipeline",
+  "question": "q30",
+  "seconds": 78.4,
+  "tokens_in": 195298,
+  "tokens_out": 14296,
+  "cost_usd": 0.037872,
+  "answer": {
+    "review": "Vision‑language multimodal models integrate visual and textual signals by learning shared embeddings, designing fusion mechanisms, and tailoring pre‑training objectives for downstream reasoning.  \n\nFoundational work began with CLIP, which pre‑trains a visual encoder to predict the correct caption for an image using a contrastive objective, enabling zero‑shot transfer to many vision tasks [1]. Scaling this idea, a dual‑encoder trained on a noisy one‑billion‑pair alt‑text corpus achieves strong image‑text alignment and retrieval without curated data [2]. Prompt‑based adaptation (CoOp) learns continuous context vectors while keeping the backbone frozen, improving few‑shot classification over hand‑crafted prompts [3]. Instruction tuning of BLIP‑2 (InstructBLIP) reformats datasets into a unified instruction format and adds a query transformer to handle task specifications, attaining zero‑shot performance that surpasses larger Flamingo models [4]. MiniGPT‑4 demonstrates that a single projection layer can align a frozen visual encoder with a frozen large language model, producing detailed image descriptions and emergent multimodal abilities after a second‑stage fine‑tuning on curated captions [5].  \n\nFusion architectures address how visual and linguistic features are combined during inference. Med3DVLM introduces DCFormer for efficient 3‑D encoding, a pairwise sigmoid contrastive loss (SigLIP), and a dual‑stream MLP‑Mixer projector that merges low‑ and high‑level image representations with text embeddings for 3‑D medical tasks [6]. Distilled Dual‑Encoder (DiDE) transfers cross‑modal interaction knowledge from a fusion‑encoder teacher to a dual‑encoder student by aligning attention distributions, attaining near‑teacher performance with faster inference [8]. Cross‑Modal Attention Calibration (CMAC) mitigates hallucinations in large vision‑language models by masking high‑weight attention values and correcting position bias without additional training [9].  \n\nPre‑training objectives refine the quality of the joint embedding space. MaskCLIP adds masked self‑distillation to contrastive learning, encouraging local patch semantics [11]. Unified Contrastive Learning (UniCL) embeds images, texts and class labels in a single space and trains with a single loss that leverages both web‑scale image‑text pairs and supervised labels, improving zero‑shot and linear‑probe performance [12]. CyCLIP enforces geometric consistency between image‑image, text‑text and mismatched image‑text pairs, yielding more aligned representations and higher zero‑shot accuracy on standard benchmarks [13]. ROCLIP defends contrastive pre‑training against targeted data‑poisoning and backdoor attacks by repeatedly matching images with random captions, reducing attack success while preserving linear‑probe and zero‑shot results [14]. MAMO performs joint masking of image‑text inputs and predicts both latent multimodal representations and explicit visual‑token or word‑concept targets, producing fine‑grained interactions that excel on retrieval, VQA and visual grounding tasks [15]. For computed‑tomography report generation, a two‑stage framework first learns structure‑wise image‑text contrastive tokens and then freezes them for report decoding, achieving state‑of‑the‑art clinical efficiency [16].  \n\nApplications and benchmarks illustrate how vision‑language integration is evaluated. The original VQA task requires open‑ended answers to image‑based questions, probing detailed visual reasoning beyond generic captioning [17]. VQA‑v2 balances visual bias by pairing each question with two images that yield different answers, exposing models’ reliance on language priors [18]. A combined bottom‑up (region proposals) and top‑down (task‑driven weighting) attention mechanism advances both image captioning and VQA, setting new performance records on MS‑COCO and the VQA Challenge [19]. GQA provides 22 M compositional questions with functional programs, enabling fine‑grained analysis of consistency, grounding and plausibility in visual reasoning systems [20]. OK‑VQA introduces over 14 K questions that require external knowledge, revealing a sharp drop in performance of existing VQA models and encouraging knowledge‑augmented approaches [21]. DeCapBench and its DCScore metric target detailed captioning, measuring hallucinations and fine‑grained completeness, and demonstrate that preference‑based optimization can reduce hallucinations while surpassing even GPT‑4o on detailed description tasks [22].",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2103.00020",
+        "title": "Learning Transferable Visual Models From Natural Language Supervision",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/6f870f7f02a8c59c3e23f407f3ef00dd1dcf8fc4"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2102.05918",
+        "title": "Scaling Up Visual and Vision-Language Representation Learning With Noisy Text Supervision",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/141a5033d9994242b18bb3b217e79582f1ee9306"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2109.01134",
+        "title": "Learning to Prompt for Vision-Language Models",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/96ea07447d2f9adefe03852a878517a2a6d45b96"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2305.06500",
+        "title": "InstructBLIP: Towards General-purpose Vision-Language Models with Instruction Tuning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/8bd6a2a89503be083176f2cc26fabedb79238cbd"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2304.10592",
+        "title": "MiniGPT-4: Enhancing Vision-Language Understanding with Advanced Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ca6a2bc279be5a3349a22bfd6866ed633d18734b"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2503.20047",
+        "title": "Med3DVLM: An Efficient Vision-Language Model for 3D Medical Image Analysis",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3f2c084ccba3e80355fb3ebf43d546de847b761b"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2112.08723",
+        "title": "Distilled Dual-Encoder Model for Vision-Language Understanding",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/96362c3467d70ff1b471f74e0f83085b52afec34"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2501.01926",
+        "title": "Cross-Modal Attention Calibration for LVLM Hallucination Mitigation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/d58102f6acc7a1bc354cdd0a5c9f7178329ab6f0"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2208.12262",
+        "title": "MaskCLIP: Masked Self-Distillation Advances Contrastive Language-Image Pretraining",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/1114863be2a713a14771ccacb5c9436fb4a375e2"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2204.03610",
+        "title": "Unified Contrastive Learning in Image-Text-Label Space",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5e76879aaea118b532fb24a50b721076d4c6ae93"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2205.14459",
+        "title": "CyCLIP: Cyclic Contrastive Language-Image Pretraining",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/138b11c7ba96ad224b2fd4ade1bac18e8cfd7cb8"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2303.06854",
+        "title": "Robust Contrastive Language-Image Pretraining against Data Poisoning and Backdoor Attacks",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/86923a85225d18da6d7625e5768c0fc3f2a7299e"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2210.04183",
+        "title": "MAMO: Fine-Grained Vision-Language Representations Learning with Masked Multimodal Modeling",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/bdfa20099220821ab66c6ecf2cac237006f5c1df"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2603.04878",
+        "title": "Structure Observation Driven Image-Text Contrastive Learning for Computed Tomography Report Generation",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/f7e8a7ecf8829f9598ab6eb9aa871b619d8f54f0"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:1505.00468",
+        "title": "VQA: Visual Question Answering",
+        "year": 2015,
+        "url": "https://www.semanticscholar.org/paper/97ad70a9fa3f99adf18030e5e38ebe3d90daa2db"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:1612.00837",
+        "title": "Making the V in VQA Matter: Elevating the Role of Image Understanding in Visual Question Answering",
+        "year": 2016,
+        "url": "https://www.semanticscholar.org/paper/7e232313a59d735ef7c8a9f4cc7bc980a29deb5e"
+      },
+      {
+        "n": 19,
+        "id": "arXiv:1707.07998",
+        "title": "Bottom-Up and Top-Down Attention for Image Captioning and Visual Question Answering",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/a82c1d1ccaa3a3d1d6ee6677de0eed2e93ddb6e8"
+      },
+      {
+        "n": 20,
+        "id": "DOI:10.1109/cvpr.2019.00686",
+        "title": "GQA: A New Dataset for Real-World Visual Reasoning and Compositional Question Answering",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/a7ac99d7cf3f568ab1a741392144b646b856ae0c"
+      },
+      {
+        "n": 21,
+        "id": "arXiv:1906.00067",
+        "title": "OK-VQA: A Visual Question Answering Benchmark Requiring External Knowledge",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/28ad018c39d1578bea84e7cedf94459e3dbe1e70"
+      },
+      {
+        "n": 22,
+        "id": "arXiv:2503.07906",
+        "title": "Painting with Words: Elevating Detailed Image Captioning with Benchmark and Alignment Learning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/9709873a9290edb3e23eff8dde4d3ce1116539ea"
+      }
+    ],
+    "words": 550,
+    "papers_cited": 20,
+    "unknown_citations": [],
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] is a paper we found": true,
+      "every citation checked by the checker": false,
+      "no rejected paper still cited": true
+    },
+    "first_draft": "Vision‑language multimodal models integrate visual and textual signals by learning shared embeddings, designing fusion mechanisms, and tailoring pre‑training objectives for downstream reasoning.  \n\nFoundational work began with CLIP, which pre‑trains a visual encoder to predict the correct caption for an image using a contrastive objective, enabling zero‑shot transfer to many vision tasks [1].  Scaling this idea, a dual‑encoder trained on a noisy one‑billion‑pair alt‑text corpus achieves strong image‑text alignment and state‑of‑the‑art retrieval without curated data [2].  Prompt‑based adaptation (CoOp) learns continuous context vectors while keeping the backbone frozen, improving few‑shot classification over hand‑crafted prompts [3].  Instruction tuning of BLIP‑2 (InstructBLIP) reformats 26 datasets into a unified instruction format and adds a query transformer to handle task specifications, attaining zero‑shot performance that surpasses larger Flamingo models [4].  MiniGPT‑4 demonstrates that a single projection layer can align a frozen visual encoder with a frozen large language model, producing detailed image descriptions and emergent multimodal abilities after a second‑stage fine‑tuning on curated captions [5].  \n\nFusion architectures address how visual and linguistic features are combined during inference.  Med3DVLM introduces DCFormer for efficient 3‑D encoding, a pairwise sigmoid contrastive loss (SigLIP), and a dual‑stream MLP‑Mixer projector that merges low‑ and high‑level image representations with text embeddings for 3‑D medical tasks [6].  DB‑MPCA prefixes acoustic and visual tokens before feeding them to a pre‑trained language model, preserving textual dominance while learning cross‑modal attention for sentiment analysis [7].  Distilled Dual‑Encoder (DiDE) transfers cross‑modal interaction knowledge from a fusion‑encoder teacher to a dual‑encoder student by aligning attention distributions, attaining near‑teacher performance with faster inference [8].  Cross‑Modal Attention Calibration (CMAC) mitigates hallucinations in large vision‑language models by masking high‑weight attention values and correcting position bias without additional training [9].  The Multimodal GRU (MulG) integrates directed pairwise cross‑modal attention with GRU layers to synchronize asynchronous audio‑visual streams efficiently, achieving competitive accuracy on MOSI, MOSEI and IEMOCAP benchmarks [10].  \n\nPre‑training objectives refine the quality of the joint embedding space.  MaskCLIP adds masked self‑distillation to contrastive learning, encouraging local patch semantics while preserving the global image‑text alignment [11].  Unified Contrastive Learning (UniCL) embeds images, texts and class labels in a single space and trains with a single loss that leverages both web‑scale image‑text pairs and supervised labels, improving zero‑shot and linear‑probe performance [12].  CyCLIP enforces geometric consistency between image‑image, text‑text and mismatched image‑text pairs, yielding more aligned representations and higher zero‑shot accuracy on standard benchmarks [13].  ROCLIP defends contrastive pre‑training against targeted data‑poisoning and backdoor attacks by repeatedly matching images with random captions, reducing attack success while preserving linear‑probe and zero‑shot results [14].  MAMO performs joint masking of image‑text inputs and predicts both latent multimodal representations and explicit visual‑token or word‑concept targets, producing fine‑grained interactions that excel on retrieval, VQA and visual grounding tasks [15].  For computed‑tomography report generation, a two‑stage framework first learns structure‑wise image‑text contrastive tokens and then freezes them for report decoding, achieving state‑of‑the‑art clinical efficiency [16].  \n\nApplications and benchmarks illustrate how vision‑language integration is evaluated.  The original VQA task requires open‑ended answers to image‑based questions, probing detailed visual reasoning beyond generic captioning [17].  VQA‑v2 balances visual bias by pairing each question with two images that yield different answers, exposing models’ reliance on language priors [18].  A combined bottom‑up (region proposals) and top‑down (task‑driven weighting) attention mechanism advances both image captioning and VQA, setting new performance records on MS‑COCO and the VQA Challenge [19].  GQA provides 22 M compositional questions with functional programs, enabling fine‑grained analysis of consistency, grounding and plausibility in visual reasoning systems [20].  OK‑VQA introduces over 14 K questions that require external knowledge, revealing a sharp drop in performance of existing VQA models and encouraging knowledge‑augmented approaches [21].  DeCapBench and its DCScore metric target detailed captioning, measuring hallucinations and fine‑grained completeness, and demonstrate that preference‑based optimization can reduce hallucinations while surpassing even GPT‑4o on detailed description tasks [22].",
+    "rejected_but_still_cited": [],
+    "checker": {
+      "verdicts": null,
+      "problems": [],
+      "is_error": true,
+      "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
+    }
+  }
+}

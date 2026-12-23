@@ -91,3 +91,30 @@ async def test_pairs_are_judged_in_batches(calibrate: ModuleType) -> None:
     assert calls == [10, 2] and cost == pytest.approx(0.02)
     assert verdicts["p01"]["supported"] is True and verdicts["p02"]["supported"] is False
     assert verdicts["p11"]["supported"] is True  # item 1 of the second call
+
+
+async def test_a_crashed_question_is_tried_twice_then_saved_as_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    tries = []
+
+    async def crash(system: str, root_agent: object, question: dict) -> dict:
+        tries.append(1)
+        raise ValueError("not a plan")
+
+    monkeypatch.setattr(bench_run, "run_one", crash)
+    result = await bench_run.run_safely("pipeline", None, {"id": "q26"})
+    assert len(tries) == bench_run.QUESTION_ATTEMPTS == 2
+    assert result["question"] == "q26" and result["answer"] is None and result["attempts"] == 2
+    assert result["error"] == "ValueError: not a plan"
+
+
+async def test_an_empty_answer_runs_again_and_both_attempts_are_paid_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    answers = iter([{"review": "", "words": 0}, {"review": "A review.", "words": 500}])
+
+    async def run(system: str, root_agent: object, question: dict) -> dict:
+        return {"system": system, "question": question["id"], "seconds": 10.0, "tokens_in": 100,
+                "tokens_out": 50, "cost_usd": 0.01, "answer": next(answers)}
+
+    monkeypatch.setattr(bench_run, "run_one", run)
+    result = await bench_run.run_safely("pipeline", None, {"id": "q04"})
+    assert result["answer"]["words"] == 500 and result["attempts"] == 2
+    assert result["cost_usd"] == 0.02 and result["seconds"] == 20.0 and result["tokens_in"] == 200

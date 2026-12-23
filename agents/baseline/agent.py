@@ -28,7 +28,7 @@ from google.adk.agents.context import Context
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.tools import BaseTool, ToolContext
-from google.adk.workflow import Workflow
+from google.adk.workflow import RetryConfig, Workflow
 from google.genai import types
 
 # adk web puts agents/ on Python's path, so the pipeline's package is `researchpilot`
@@ -117,6 +117,10 @@ single_agent = LlmAgent(
     before_tool_callback=baseline_rules,
     before_model_callback=stop_runaway,
     after_tool_callback=keep_structured_result,
+    # The pipeline's guards against broken replies, so both systems are treated the same:
+    # a garbled tool name is fixed, and an empty reply runs the agent again.
+    after_model_callback=[pipeline.repair_tool_names, pipeline.retry_empty_reply],
+    retry_config=RetryConfig(max_attempts=pipeline.EMPTY_REPLY_ATTEMPTS, exceptions=[pipeline.EmptyReply]),
     generate_content_config=types.GenerateContentConfig(max_output_tokens=REPLY_TOKENS),
 )
 

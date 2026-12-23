@@ -1,0 +1,32 @@
+{
+  "system": "pipeline",
+  "question": "q06",
+  "words": 539,
+  "papers_cited": 20,
+  "seconds": 53.9,
+  "cost_usd": 0.02561,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2207.05987"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.8947368421052632,
+  "faithfulness": 0.8947368421052632,
+  "pairs_judged": 19,
+  "no_abstract": 1,
+  "unsupported": [
+    {
+      "n": 8,
+      "id": "arXiv:2405.07530",
+      "claim": "ProCC employs prompt‑engineered multi‑retrievers and a contextual multi‑armed bandit selector to draw from multiple semantic perspectives, surpassing RepoCoder on several benchmarks ."
+    },
+    {
+      "n": 20,
+      "id": "DOI:10.1109/fllm67465.2025.11391177",
+      "claim": "ARKS explores active retrieval within a knowledge‑rich setting for code generation, while an empirical study with Qwen2.5‑Coder shows that RAG can raise pass@1 by up to 10.11 % on MBPP+ and that self‑evaluation further mitigates errors ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.012103
+}

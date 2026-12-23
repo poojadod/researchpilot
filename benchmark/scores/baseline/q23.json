@@ -1,0 +1,39 @@
+{
+  "system": "baseline",
+  "question": "q23",
+  "words": 545,
+  "papers_cited": 9,
+  "seconds": 23.0,
+  "cost_usd": 0.004934,
+  "citation_validity": 1.0,
+  "coverage": 0.25,
+  "missed_must_cite": [
+    "arXiv:2104.09864",
+    "arXiv:2108.12409",
+    "arXiv:2309.12307"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.6666666666666666,
+  "faithfulness": 0.6666666666666666,
+  "pairs_judged": 9,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2007.14062",
+      "claim": "BigBird replaces dense attention with a combination of random, local, and global tokens, proving that the resulting model remains a universal approximator of sequence functions and can handle sequences up to eight times longer than prior hardware limits ."
+    },
+    {
+      "n": 5,
+      "id": "arXiv:2408.16978",
+      "claim": "Fully pipelined distributed transformers (FPDT) push the hardware frontier even further: by chunking sequences and pipelining across GPUs, FPDT trains an 8 B model with a 2 M‑token context on only four GPUs, demonstrating that extreme context lengths are feasible without algorithmic approximations ."
+    },
+    {
+      "n": 9,
+      "id": "arXiv:1609.07843",
+      "claim": "Earlier work on pointer‑sentinel mixture models introduced a mechanism that can either generate from a softmax or copy a token from the recent context, providing a direct way for the model to reproduce rare or out‑of‑vocabulary words that appear earlier in the sequence ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005782
+}

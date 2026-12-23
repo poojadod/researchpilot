@@ -1,0 +1,21 @@
+{
+  "system": "pipeline",
+  "question": "q20",
+  "words": 411,
+  "papers_cited": 12,
+  "seconds": 72.0,
+  "cost_usd": 0.042691,
+  "citation_validity": 1.0,
+  "coverage": 0.6666666666666666,
+  "missed_must_cite": [
+    "arXiv:2206.07682"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 12,
+  "no_abstract": 0,
+  "unsupported": [],
+  "judge_problem": null,
+  "judge_cost_usd": 0.007259
+}

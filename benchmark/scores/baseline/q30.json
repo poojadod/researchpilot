@@ -1,0 +1,30 @@
+{
+  "system": "baseline",
+  "question": "q30",
+  "words": 457,
+  "papers_cited": 10,
+  "seconds": 22.3,
+  "cost_usd": 0.004043,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2103.00020",
+    "arXiv:2204.14198",
+    "arXiv:2301.12597",
+    "arXiv:2304.08485"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.9,
+  "faithfulness": 0.9,
+  "pairs_judged": 10,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2109.01134",
+      "claim": "Prompt‑based adaptation soon followed: Context Optimization (CoOp) replaces hand‑crafted text prompts with learnable vectors, enabling few‑shot transfer by conditioning the language encoder on visual features ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005968
+}

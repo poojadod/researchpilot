@@ -1,0 +1,80 @@
+{
+  "system": "baseline",
+  "question": "q22",
+  "seconds": 12.8,
+  "tokens_in": 9321,
+  "tokens_out": 1542,
+  "cost_usd": 0.002323,
+  "answer": {
+    "review": "The evaluation of large language models (LLMs) has moved beyond isolated tasks toward comprehensive benchmarks that probe a wide spectrum of abilities. Three overlapping strands dominate the recent literature: (1) expert‑level closed‑form assessments that stretch factual recall and reasoning, (2) multi‑skill suites that test practical, domain‑specific workflows, and (3) systematic probes of architectural or alignment dimensions.\n\n**Expert‑level academic examinations.**  The Humanity’s Last Exam (HLE) was introduced as a “multi‑modal benchmark at the frontier of human knowledge” with 2 500 closed‑ended questions spanning mathematics, humanities and the natural sciences [1].  Its design emphasizes unambiguous solutions that cannot be answered by quick web retrieval, thereby exposing gaps between state‑of‑the‑art LLMs and expert human performance.  HLE’s release aims to provide a “clear understanding of model capabilities” for research and policy [1].\n\n**Architectural capability probes.**  Tasklets supplies a collection of synthetic micro‑tasks that isolate fundamental operations such as recall, sequence manipulation and state tracking [3].  By standardising task formulation and evaluation, Tasklets enables reproducible comparison of diverse sequence‑mixing layers in small‑scale models, supporting low‑cost architectural research [3].\n\n**Alignment‑aware evaluation.**  CALMA proposes a participatory methodology for deriving “context‑relevant axes” (e.g., helpfulness, harmlessness) from target user communities [4].  The pilot study demonstrated that such community‑elicited axes surface evaluation priorities absent from standard benchmarks, highlighting the need for pluralistic, transparent alignment pipelines [4].\n\n**Domain‑wide practical suites.**  LAB‑Bench targets biology research by offering > 2 400 multiple‑choice items that assess literature recall, figure interpretation, database navigation, and sequence manipulation [5].  Success on its “more difficult” tasks is posited to correspond to a useful research assistant for tasks such as protocol planning [5].  Similarly, MuBench evaluates multilingual competence across 61 languages and  a broad set of skills, revealing persistent performance gaps between English and low‑resource languages [6].  The authors introduce Multilingual Consistency (MLC) as a complementary metric to accuracy, facilitating fine‑grained analysis of cross‑lingual transfer [6].\n\n**Instruction‑following for code generation.**  CodeIF is the first benchmark explicitly measuring how well LLMs obey task‑oriented instructions in code synthesis, debugging, refactoring and explanation [7].  Its results “offer valuable insights into how well current models align with human instructions” and uncover limitations in generating maintainable, context‑aware code [7].\n\n**Education‑focused evaluation.**  L2‑Bench supplies a taxonomy of 12 competencies and 31 sub‑competencies for second‑language learning, together with a rubric‑based methodology that yields reliable signals about model strengths and weaknesses [8].  The benchmark reports that “Claude Opus 4.7 performs best overall (85.5%)” while noting performance drops on harder tasks [8], illustrating the nuanced nature of educational LLM evaluation.\n\n**Domain‑specialized reasoning benchmarks.**  AstroMLab expands the evaluation landscape to astronomy, presenting a 70‑billion‑parameter model that attains top‑tier performance (89 %) on a curated Q&A set derived from literature [10].  The work shows that “domain specialization… can enable them to outperform generalist counterparts in specialized knowledge areas like astronomy” [10].\n\nCollectively, these benchmarks illustrate a shift from single‑metric tests to multi‑dimensional suites that assess factual knowledge, procedural competence, alignment relevance, and architectural robustness.  By providing standardized, open‑source datasets and clear evaluation protocols, they enable systematic tracking of LLM progress across both breadth and depth of capability.",
+    "sources": [
+      {
+        "n": 1,
+        "id": "arXiv:2501.14249",
+        "title": "A benchmark of expert-level academic questions to assess AI capabilities",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a5524d085ac586d531021dcb1ec156eaf942b109"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2611.27607",
+        "title": "Tasklets: A Unit-Test Benchmark for Language Model Architectures",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/cd67dfa42b84f395be05ba5cfa1566574b71eef3"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2507.09060",
+        "title": "CALMA: A Process for Deriving Context-aligned Axes for Language Model Alignment",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b13d4c662b38cb5138e87105139d06931e6d353b"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2407.10362",
+        "title": "LAB-Bench: Measuring Capabilities of Language Models for Biology Research",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/2a87cbb8179f537dc1fa811b83e0b06323223c1f"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2506.19468",
+        "title": "MuBench: Assessment of Multilingual Capabilities of Large Language Models Across 61 Languages",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a77a57b7447ba071d80e1d2b0e76e24335ce7978"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2502.19166",
+        "title": "CodeIF: Benchmarking the Instruction-Following Capabilities of Large Language Models for Code Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3d1e88f27198ab65aceb35034d0f2321555c0844"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2607.08842",
+        "title": "L2-Bench: An Evaluation Benchmark for Measuring LLM Capabilities in Second Language Education",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/0fc0b83b6ca5fd27b12c9c96ecfa65594b1374c0"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2505.17592",
+        "title": "AstroMLab 4: Benchmark-Topping Performance in Astronomy Q&A with a 70B-Parameter Domain-Specialized Reasoning Model",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e1dbae2d4b486c5a83cba9d4180789b092752e3e"
+      }
+    ],
+    "words": 489,
+    "papers_cited": 8,
+    "unknown_citations": [],
+    "made_up_ids": [],
+    "searches": 1,
+    "checks": {
+      "400-600 words": true,
+      "at least 8 papers cited": true,
+      "every [n] has a reference": true,
+      "every reference is a paper search_scholar returned": true
+    }
+  }
+}
