@@ -53,7 +53,12 @@ Reply with only a JSON list, one object per item, in order:
 # About 30 pairs per answer: details with quotes, a verdict and a short reason each.
 JUDGE_REPLY_TOKENS = 8192
 # One more try if the reply isn't the JSON list asked for.
+# Pairs per judge call: the size the judge was calibrated with (calibrate.py). A whole
+# answer in one call (up to 20 pairs) made long replies, and Bedrock dropped some of them.
+JUDGE_BATCH = 10
 JUDGE_TRIES = 2
+# Retries of the call itself, when Bedrock drops the connection or is busy (found in step 4.6).
+JUDGE_CALL_RETRIES = 3
 # Sentences end at . ! or ? followed by a space; "[3]." stays with its sentence.
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
@@ -148,6 +153,8 @@ async def ask_judge(system: str, message: str) -> tuple[str, float]:
         messages=[{"role": "system", "content": system}, {"role": "user", "content": message}],
         temperature=0,
         max_tokens=JUDGE_REPLY_TOKENS,
+        # A dropped connection or a busy answer from Bedrock is tried again, up to 3 times.
+        num_retries=JUDGE_CALL_RETRIES,
     )
     try:
         cost = litellm.completion_cost(completion_response=response, model=judge_model())
@@ -157,27 +164,37 @@ async def ask_judge(system: str, message: str) -> tuple[str, float]:
 
 
 async def judge_answer(answer: dict[str, Any], resolved: dict[str, Paper | None], ask: Ask = ask_judge) -> dict[str, Any]:
-    """Judge every pair in one answer with one model call, and score it.
+    """Judge every pair in one answer, JUDGE_BATCH pairs per model call, and score it.
 
     `resolved` is the same {id: Paper or None} lookup score.py uses. Returns the two scores
     (None when nothing could be judged), the counts, each pair's verdict and reason, and the cost.
+    A batch whose call fails is left out and named in `problem`; the other batches still count.
     """
     pairs = claim_pairs(answer)
     papers = {i: p for i, p in resolved.items() if p is not None}
     items = [pair for pair in pairs if pair["id"] in papers and papers[pair["id"]].abstract]
-    cost, verdicts, problem = 0.0, [], None
-    if items:
+    cost, results, problems = 0.0, [], []
+    for start in range(0, len(items), JUDGE_BATCH):
+        batch, verdicts, problem = items[start:start + JUDGE_BATCH], [], None
         for _ in range(JUDGE_TRIES):
-            reply, spent = await ask(JUDGE_PROMPT, judge_message(items, papers))
+            try:
+                reply, spent = await ask(JUDGE_PROMPT, judge_message(batch, papers))
+            except Exception as error:  # noqa: BLE001 - one failed call must not stop a whole benchmark
+                problem = f"the judge call failed: {type(error).__name__}"
+                break
             cost += spent
             try:
-                verdicts = parse_verdicts(reply, len(items))
+                verdicts = parse_verdicts(reply, len(batch))
                 problem = None
                 break
             except ValueError as error:
                 problem = str(error)
+        if problem:
+            problems.append(f"pairs {start + 1}-{start + len(batch)}: {problem}")
+        results += zip(batch, verdicts, strict=False)
+    problem = "; ".join(problems) or None
     judged = [{k: pair[k] for k in ("sentence", "claim", "n", "id")} | {"verdict": v.verdict, "reason": v.reason}
-              for pair, v in zip(items, verdicts, strict=False)]
+              for pair, v in results]
     supported = [pair for pair in judged if pair["verdict"] == "supported"]
     sentences = {pair["sentence"] for pair in judged}
     backed = {pair["sentence"] for pair in supported}

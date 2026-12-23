@@ -14,6 +14,7 @@ from google.genai import types
 THIS_YEAR = 2026
 
 PLAN = {
+    "topic": "retrieval augmented generation",
     "subtopics": [
         {"title": "Retrieval for code", "queries": ["code retrieval", "rag code generation"]},
         {"title": "Evaluating RAG", "queries": ["rag benchmark", "rag evaluation"]},
@@ -32,9 +33,9 @@ def by_id(*papers: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {p["id"]: p for p in papers}
 
 
-def search_event(run: str, author: str, papers: list[dict[str, Any]]) -> Event:
-    """A session event holding one search_scholar result, as ADK stores it."""
-    response = types.FunctionResponse(name="search_scholar", response={"result": papers})
+def search_event(run: str, author: str, papers: list[dict[str, Any]], tool: str = "search_scholar") -> Event:
+    """A session event holding one search result, as ADK stores it."""
+    response = types.FunctionResponse(name=tool, response={"result": papers})
     return Event(
         invocation_id=run,
         author=author,
@@ -316,3 +317,88 @@ def test_the_workflow_runs_planner_then_3_searches_then_ranking(agent: ModuleTyp
         assert ("planner", f"search_{n}") in edges
         assert (f"search_{n}", "wait_for_searches") in edges
     assert ("wait_for_searches", "rank_papers") in edges
+
+
+# --- The foundations agent (step 4.5) --------------------------------------------------
+
+
+def call_event(run: str, author: str, tool: str, args: dict[str, Any]) -> Event:
+    """A session event holding one tool call the model made."""
+    call = types.FunctionCall(name=tool, args=args)
+    return Event(invocation_id=run, author=author, content=types.Content(role="model", parts=[types.Part(function_call=call)]))
+
+
+def foundations_guard_says(agent: ModuleType, tool_name: str, events: list[Event]) -> dict[str, str] | None:
+    """Run the foundations agent's guard on one tool call, with the given session events."""
+    tool_context = SimpleNamespace(
+        state={"plan": PLAN}, agent_name="search_foundations", invocation_id="run", session=SimpleNamespace(events=events)
+    )
+    return agent.search_rules(agent.FOUNDATIONS_JOB)(SimpleNamespace(name=tool_name), {}, tool_context)
+
+
+def test_the_foundations_agent_gets_the_question_and_the_main_topic(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(
+        state={"plan": PLAN}, invocation_id="run", session=SimpleNamespace(events=[user_message("run", "How is RAG used?")])
+    )
+    prompt = agent.foundations_prompt(ctx)
+    assert "Question: How is RAG used?" in prompt
+    assert 'search_scholar_classics with the topic "retrieval augmented generation"' in prompt
+    assert "max_results 15" in prompt
+
+
+def test_the_foundations_guard_allows_only_the_classics_search(agent: ModuleType) -> None:
+    assert foundations_guard_says(agent, "search_scholar_classics", []) is None
+    refused = foundations_guard_says(agent, "search_scholar", [])
+    assert refused == {"error": "Use only search_scholar_classics and set_model_response here, not search_scholar."}
+
+
+def test_the_foundations_agent_may_search_3_times(agent: ModuleType) -> None:
+    three = [search_event("run", "search_foundations", [], "search_scholar_classics") for _ in range(3)]
+    assert foundations_guard_says(agent, "search_scholar_classics", three[:2]) is None
+    refused = foundations_guard_says(agent, "search_scholar_classics", three)
+    assert refused["error"].startswith("Search limit reached")
+
+
+def test_the_foundations_agent_must_search_the_main_topic_before_answering(agent: ModuleType) -> None:
+    refused = foundations_guard_says(agent, "set_model_response", [])
+    assert refused["error"].startswith(agent.NOT_FINISHED)
+    assert '"retrieval augmented generation"' in refused["error"]
+    searched = [call_event("run", "search_foundations", "search_scholar_classics", {"topic": "Retrieval Augmented Generation"})]
+    assert foundations_guard_says(agent, "set_model_response", searched) is None
+
+
+def test_found_papers_include_the_classics_search(agent: ModuleType) -> None:
+    classic = paper(7, 5000, year=2017)
+    ctx = SimpleNamespace(invocation_id="run", session=SimpleNamespace(
+        events=[search_event("run", "search_foundations", [classic], "search_scholar_classics")]))
+    assert list(agent.found_papers(ctx, "search_foundations")) == [classic["id"]]
+
+
+def test_foundational_work_gets_no_recent_paper_added(agent: ModuleType) -> None:
+    old = [paper(n, 1000 + n, year=2017) for n in range(1, 7)]  # 6 old papers fill the top 5
+    recent = paper(9, 5, year=THIS_YEAR)
+    found = by_id(*old, recent)
+    kept, _ = agent.rank(list(found), found, THIS_YEAR, add_recent=False)
+    assert len(kept) == 5 and recent not in kept
+    kept, _ = agent.rank(list(found), found, THIS_YEAR)
+    assert kept[-1] == recent  # a subtopic still gets one recent paper added
+
+
+def test_rank_papers_puts_foundational_work_first_and_keeps_it_once(agent: ModuleType) -> None:
+    classic, newer = paper(1, 5000, year=2017), paper(2, 40, year=THIS_YEAR)
+    events = [
+        search_event("run", "search_foundations", [classic], "search_scholar_classics"),
+        search_event("run", "search_1", [classic, newer]),
+    ]
+    ctx = SimpleNamespace(state={"plan": PLAN}, invocation_id="run", session=SimpleNamespace(events=events))
+    picks = {"search_foundations": {"ids": [classic["id"]]}, "search_1": {"ids": [classic["id"], newer["id"]]}}
+    text = agent.rank_papers(ctx, picks)
+    numbered = [(s["n"], s["id"], s["subtopic"]) for s in ctx.state["sources"]]
+    assert numbered == [(1, classic["id"], "Foundational work"), (2, newer["id"], "Retrieval for code")]
+    assert text.startswith("Subtopic: Foundational work")
+
+
+def test_the_workflow_runs_the_foundations_agent_beside_the_searches(agent: ModuleType) -> None:
+    edges = {(edge.from_node.name, edge.to_node.name) for edge in agent.root_agent.graph.edges}
+    assert ("planner", "search_foundations") in edges
+    assert ("search_foundations", "wait_for_searches") in edges

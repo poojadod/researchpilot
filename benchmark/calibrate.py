@@ -46,7 +46,7 @@ def set_files(name: str) -> tuple[Path, Path, Path, Path]:
     return tuple(CALIBRATION / f"{p}{n}" for n in ("pairs.json", "abstracts.local.json", "labels.json", "report.json"))
 HOW_MANY = 50
 SEED = 45  # fixed, so the same answers always give the same 50 pairs
-JUDGE_BATCH = 10  # pairs per judge call
+JUDGE_BATCH = judge.JUDGE_BATCH  # pairs per judge call
 
 
 def load_answers(results: Path = RESULTS, questions: tuple[str, ...] | None = None) -> list[tuple[str, str, dict[str, Any]]]:

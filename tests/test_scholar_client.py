@@ -240,3 +240,35 @@ async def test_a_rejected_key_is_not_retried() -> None:
         with pytest.raises(httpx.HTTPStatusError):
             await client.search("attention")
     assert route.call_count == 1
+
+
+# --- most_cited: the papers that started a field ----------------------------------------------
+
+BULK = {"host": "api.semanticscholar.org", "path": "/graph/v1/paper/search/bulk"}
+
+
+@respx.mock
+async def test_most_cited_searches_the_phrase_by_citations_then_looks_up_the_top() -> None:
+    bulk = respx.get(**BULK).mock(
+        return_value=httpx.Response(
+            200,
+            json={"total": 3, "data": [{"paperId": "p1", "citationCount": 9}, {"paperId": "p2", "citationCount": 5},
+                                       {"paperId": "p3", "citationCount": 1}]},
+        )
+    )
+    batch = respx.post(**BATCH).mock(return_value=httpx.Response(200, json=[ATTENTION, JOURNAL_PAPER]))
+    async with ScholarClient(api_key="test-key") as client:
+        papers = await client.most_cited(' "mixture of experts" ', max_results=2)
+
+    params = bulk.calls.last.request.url.params
+    assert params["query"] == '"mixture of experts"'  # one exact phrase, quotes not doubled
+    assert params["sort"] == "citationCount:desc"
+    assert "abstract" not in params["fields"]  # the bulk reply carries ids only
+    assert json.loads(batch.calls.last.request.content)["ids"] == ["p1", "p2"]  # only the top 2
+    assert [paper.id for paper in papers] == ["arXiv:1706.03762", "DOI:10.1000/abc.123"]
+
+
+async def test_most_cited_rejects_an_empty_topic() -> None:
+    async with ScholarClient(api_key="test-key") as client:
+        with pytest.raises(ValueError, match="empty"):
+            await client.most_cited(' "" ')

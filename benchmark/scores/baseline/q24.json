@@ -1,0 +1,52 @@
+{
+  "system": "baseline",
+  "question": "q24",
+  "words": 515,
+  "papers_cited": 9,
+  "seconds": 12.8,
+  "cost_usd": 0.0038,
+  "citation_validity": 1.0,
+  "coverage": 0.75,
+  "missed_must_cite": [
+    "arXiv:2401.04088"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.3333333333333333,
+  "faithfulness": 0.3333333333333333,
+  "pairs_judged": 9,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2006.16668",
+      "claim": "Building on this idea, GShard demonstrated that conditional computation can be combined with automatic sharding to train a multilingual translation model exceeding 600 B parameters while keeping per‑token cost low; the system leveraged the same sparse routing across 2 048 TPU v3 chips in just four days ."
+    },
+    {
+      "n": 3,
+      "id": "arXiv:2101.03961",
+      "claim": "Switch Transformers later simplified the routing mechanism to a single top‑1 expert, reduced communication overhead, and reported up to a 7× increase in pre‑training speed with unchanged resources, enabling the first trillion‑parameter sparse models ."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2401.06066",
+      "claim": "Experiments show that a 2 B‑parameter MoE matches the performance of a 2.9 B GShard model while using only 40 % of the computations, and that larger 16 B and 145 B variants approach dense baselines with substantially lower FLOPs ."
+    },
+    {
+      "n": 6,
+      "id": "arXiv:2409.02060",
+      "claim": "Analysis of routing patterns in OLMoE indicates strong expert specialization, validating the claim that sparsity does not sacrifice model capacity when experts learn distinct functions ."
+    },
+    {
+      "n": 7,
+      "id": "arXiv:2312.17238",
+      "claim": "From an inference perspective, fast‑offloading techniques exploit the inherent locality of MoE routing: by swapping inactive experts to CPU memory and keeping only the active subset on accelerator memory, Mixtral‑8×7B can be run on consumer‑grade GPUs or free‑tier Colab instances, demonstrating practical deployment pathways for very large MoEs ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2501.12370",
+      "claim": "A scaling‑law study of parameter‑vs‑FLOP trade‑offs in MoEs finds an optimal sparsity level that simultaneously improves training efficiency and downstream few‑shot performance, highlighting that the interaction between parameter count and compute is not linear ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005775
+}

@@ -1,0 +1,107 @@
+"""Score saved answers with every check (steps 4.6 and later).
+
+    uv run --env-file .env python -m benchmark.evaluate              # every saved answer
+    uv run --env-file .env python -m benchmark.evaluate q05,q08      # only these questions
+
+For each answer in benchmark/results/<system>/<question>.json:
+- model-free (score.py): citation validity and must-cite coverage, through one lookup;
+- the judge (judge.py): citation accuracy and faithfulness, from the same lookup's abstracts;
+- from the run itself: words, papers cited, seconds and cost.
+Each answer's scores go to benchmark/scores/<system>/<question>.json (no abstracts and no
+judge reasons, which can quote abstracts), and a table and per-system means are printed.
+"""
+
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+from statistics import mean
+from typing import Any
+
+from benchmark import judge
+from benchmark.run import RESULTS
+from benchmark.score import Resolver, cited_ids, load_questions, score
+
+SCORES = Path(__file__).with_name("scores")
+METRICS = ("citation_validity", "coverage", "citation_accuracy", "faithfulness")
+
+
+def load_results(questions: set[str] | None = None, results: Path = RESULTS) -> list[dict[str, Any]]:
+    """Every saved run (system, question, answer, seconds, cost), only for `questions` if given."""
+    runs = [json.loads(p.read_text()) for p in sorted(results.glob("*/*.json"))]
+    return [r for r in runs if questions is None or r["question"] in questions]
+
+
+async def evaluate(runs: list[dict[str, Any]], resolver: Resolver, ask: judge.Ask = judge.ask_judge) -> list[dict[str, Any]]:
+    """Score every run with one lookup for all ids, then one judge call per answer."""
+    must = {q["id"]: [m["id"] for m in q["must_cite"]] for q in load_questions()}
+    ids = list(dict.fromkeys([i for r in runs for i in cited_ids(r["answer"] or {})] +
+                             [i for r in runs for i in must[r["question"]]]))
+    resolved = await resolver.resolve(ids)
+    out = []
+    for run in runs:
+        answer = run["answer"] or {}
+        model_free = score(answer, must[run["question"]], resolved)
+        judged = await judge.judge_answer(answer, resolved, ask)
+        out.append({
+            "system": run["system"], "question": run["question"],
+            "words": answer.get("words"), "papers_cited": answer.get("papers_cited"),
+            "seconds": run.get("seconds"), "cost_usd": run.get("cost_usd"),
+            "citation_validity": model_free["citation_validity"], "coverage": model_free["coverage"],
+            "missed_must_cite": model_free["missed"], "invalid_ids": model_free["invalid_ids"],
+            "citation_accuracy": judged["citation_accuracy"], "faithfulness": judged["faithfulness"],
+            "pairs_judged": judged["judged"], "no_abstract": judged["no_abstract"],
+            "unsupported": [{k: v[k] for k in ("n", "id", "claim")} for v in judged["verdicts"] if v["verdict"] != "supported"],
+            "judge_problem": judged["problem"], "judge_cost_usd": judged["cost_usd"],
+        })
+    return out
+
+
+def save(scores: list[dict[str, Any]], folder: Path = SCORES) -> None:
+    """Write each answer's scores to scores/<system>/<question>.json."""
+    for s in scores:
+        path = folder / s["system"] / f"{s['question']}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(s, indent=2, ensure_ascii=False) + "\n")
+
+
+def summary(scores: list[dict[str, Any]]) -> dict[str, dict[str, float | None]]:
+    """Per-system means of the four metrics, words, seconds and cost (missing values skipped)."""
+    out = {}
+    for system in sorted({s["system"] for s in scores}):
+        rows = [s for s in scores if s["system"] == system]
+        out[system] = {k: (round(mean(v), 3) if (v := [r[k] for r in rows if r[k] is not None]) else None)
+                       for k in (*METRICS, "words", "papers_cited", "seconds", "cost_usd")}
+        out[system]["answers"] = len(rows)
+    return out
+
+
+def table(scores: list[dict[str, Any]]) -> str:
+    """One line per answer, side by side, for reading."""
+    fmt = lambda x: "  - " if x is None else f"{x:4.2f}"
+    lines = ["question system   words cited valid cover accur faith  cost"]
+    for s in sorted(scores, key=lambda s: (s["question"], s["system"])):
+        lines.append(f"{s['question']:8} {s['system']:9} {s['words'] or 0:5} {s['papers_cited'] or 0:5} "
+                     f"{fmt(s['citation_validity'])}  {fmt(s['coverage'])}  {fmt(s['citation_accuracy'])}  "
+                     f"{fmt(s['faithfulness'])} {s['cost_usd'] or 0:.3f}")
+    return "\n".join(lines)
+
+
+async def main(which: str | None) -> None:
+    """Score the saved answers, save the scores, print the table and the means."""
+    from servers.cache import PaperCache
+    from servers.scholar_client import ScholarClient
+
+    runs = load_results(set(which.split(",")) if which else None)
+    with PaperCache() as cache:
+        async with ScholarClient(api_key=os.environ.get("S2_API_KEY"), cache=cache) as client:
+            scores = await evaluate(runs, client)
+    save(scores)
+    print(table(scores))
+    print(json.dumps(summary(scores), indent=2))
+    print(f"judge cost ${sum(s['judge_cost_usd'] for s in scores):.4f}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else None))

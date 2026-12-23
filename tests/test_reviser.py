@@ -60,6 +60,26 @@ def test_the_reviser_runs_when_something_needs_fixing(agent: ModuleType) -> None
         assert agent.skip_when_nothing_to_fix(ctx, None) is None, kind
 
 
+def test_the_reviser_runs_when_the_draft_is_too_long(agent: ModuleType) -> None:
+    state = state_with([verdict(1, "supported")])
+    state["draft"]["words"] = 601
+    assert agent.skip_when_nothing_to_fix(SimpleNamespace(state=state), None) is None
+    state["draft"]["words"] = 600
+    assert agent.skip_when_nothing_to_fix(SimpleNamespace(state=state), None) is not None
+
+
+def test_a_long_draft_gets_a_length_line(agent: ModuleType) -> None:
+    message = agent.revision_message(DRAFT_REVIEW, [], words=685)
+    assert message.endswith("Length: the review has 685 words; cut it to at most 550.")
+    assert "Length:" not in agent.revision_message(DRAFT_REVIEW, [], words=600)
+
+
+def test_the_prompt_explains_the_length_line(agent: ModuleType) -> None:
+    question = Event(invocation_id="run", author="user", content=types.Content(role="user", parts=[types.Part(text="Q?")]))
+    prompt = agent.reviser_prompt(SimpleNamespace(invocation_id="run", session=SimpleNamespace(events=[question])))
+    assert "Length line" in prompt and "8 different papers" in prompt
+
+
 def finish(agent: ModuleType, revised: str, verdicts: list[dict[str, Any]] | None, **extra: Any) -> dict[str, Any]:
     """Run final_review on `revised` with these verdicts."""
     return agent.final_review(SimpleNamespace(state=state_with(verdicts, **extra)), revised)

@@ -2,21 +2,23 @@
 
 `root_agent` is an ADK Workflow: a graph of steps (nodes) joined by arrows (edges).
 
-    START -> planner -> search_1 ┐
-                     -> search_2 ├-> wait_for_searches -> rank_papers -> writer -> check_draft
-                     -> search_3 ┘                                              -> citation_checker
-                                                                -> read_verdicts -> reviser
-                                                                -> final_review
+    START -> planner -> search_1           ┐
+                     -> search_2           ├-> wait_for_searches -> rank_papers -> writer
+                     -> search_3           │     -> check_draft -> citation_checker
+                     -> search_foundations ┘     -> read_verdicts -> reviser -> final_review
 
-- planner (an LlmAgent) splits the question into 3 subtopics with 2 queries each and
-  saves the plan in session state["plan"].
+- planner (an LlmAgent) names the question's main topic and splits the question into
+  3 subtopics with 2 queries each, and saves the plan in session state["plan"].
 - search_1..3 (LlmAgents) run at the same time. Each reads its own subtopic from
   state["plan"], calls search_scholar for its 2 queries, and replies with the ids of
   the relevant papers.
-- wait_for_searches (a JoinNode) waits until all three have replied.
-- rank_papers (a plain Python function) keeps only ids that search_scholar really
-  returned, sorts them by citation count, keeps the best ones and numbers them 1, 2, 3...
-- writer (an LlmAgent, no tools) writes a 400-600 word review, citing papers as [n].
+- search_foundations (an LlmAgent) runs beside them. It searches the main topic's
+  most-cited papers with search_scholar_classics and keeps the ones that started the field.
+- wait_for_searches (a JoinNode) waits until all four have replied.
+- rank_papers (a plain Python function) keeps only ids the searches really returned,
+  sorts them by citation count, keeps the best ones (foundational work first) and
+  numbers them 1, 2, 3...
+- writer (an LlmAgent, no tools) writes a 450-550 word review, citing papers as [n].
 - check_draft (Python) counts the words, checks every [n] is one of our papers, and
   lists the sources the review cites.
 - citation_checker (a RemoteA2aAgent) sends the review and its sources to our checker,
@@ -24,8 +26,8 @@
   against the cited paper's abstract.
 - read_verdicts (Python) reads the checker's report and writes the reviser's message.
 - reviser (an LlmAgent, no tools) keeps supported claims, narrows partial ones, softens
-  unchecked ones and removes unsupported and not_found ones. It is skipped when there's
-  nothing to fix.
+  unchecked ones and removes unsupported and not_found ones, and cuts a review that is
+  over 600 words. It is skipped when there's nothing to fix.
 - final_review (Python) checks the revised review again and puts the report beside it.
 
 Each agent talks to a Bedrock model through LiteLLM; the tools come from our MCP
@@ -42,6 +44,7 @@ import logging
 import os
 import re
 from collections.abc import Callable, Container, Iterator
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -128,6 +131,8 @@ Create a plan that splits the question into 3 subtopics, so the question can be 
 - The subtopics must not overlap each other, and together they must cover the whole question.
 - For each subtopic, write 2 search queries of 2 to 5 key words each. Every word must
   appear in a paper for it to match, so keep queries short.
+- Also name the question's main topic: the exact phrase papers use for it, 1 to 4 words,
+  such as "speculative decoding". It is used to find the papers that started the field.
 - Do not answer the question. Only plan.
 """
 
@@ -142,15 +147,18 @@ class Subtopic(BaseModel):
 
 
 class Plan(BaseModel):
-    """The planner's reply: exactly 3 subtopics. ADK checks the reply against this shape."""
+    """The planner's reply: the main topic and exactly 3 subtopics. ADK checks the reply against this shape."""
 
+    topic: str = Field(
+        description="The question's main topic, as the exact phrase papers use: 1 to 4 words."
+    )
     subtopics: list[Subtopic] = Field(min_length=3, max_length=3)
 
 
 planner = LlmAgent(
     name="planner",
     model=bedrock_model("PLANNER_MODEL"),
-    description="Splits a research question into 3 subtopics, with 2 search queries each.",
+    description="Names the main topic and splits the question into 3 subtopics, with 2 search queries each.",
     instruction=PLANNER_PROMPT,
     # The reply must be JSON in the shape of Plan. ADK sends the shape to the model and
     # checks the reply against it.
@@ -261,6 +269,36 @@ MAX_SEARCHES = 2 + EXTRA_SEARCHES
 # search results already have every field, so looking papers up again only costs turns.
 ALLOWED_TOOLS = {"search_scholar", "set_model_response"}
 
+# The tools whose results hold papers: the plain search, and the most-cited search the
+# foundations agent uses.
+SEARCH_TOOLS = {"search_scholar", "search_scholar_classics"}
+
+
+@dataclass(frozen=True)
+class SearchJob:
+    """What one search agent's guard enforces: its tool, its limit and its planned searches.
+
+    tool:     the one search tool it may call (besides set_model_response).
+    arg:      that tool's argument holding the query.
+    limit:    the most searches it may make.
+    planned:  reads its planned queries from session state; each must be searched once.
+    """
+
+    tool: str
+    arg: str
+    limit: int
+    planned: Callable[[dict[str, Any]], list[str]]
+
+
+def subtopic_job(number: int) -> SearchJob:
+    """The job of search agent `number`: search_scholar, its subtopic's 2 queries first."""
+    return SearchJob(
+        tool="search_scholar",
+        arg="query",
+        limit=MAX_SEARCHES,
+        planned=lambda state: state["plan"]["subtopics"][number - 1]["queries"],
+    )
+
 # The most model calls one search agent may make. A normal run takes 3 to 5 (search,
 # search, answer, maybe a send-back). One agent once made 18, re-reading every result
 # each time: 664,000 tokens, about $0.10 for one subtopic.
@@ -284,9 +322,13 @@ def query_words(query: str) -> frozenset[str]:
 
 
 def search_rules(
-    number: int,
+    job: int | SearchJob,
 ) -> Callable[[BaseTool, dict[str, Any], ToolContext], dict[str, str] | None]:
-    """Build the before_tool_callback that keeps search agent `number` to its job.
+    """Build the before_tool_callback that keeps a search agent to its job.
+
+    `job` is a SearchJob, or a subtopic number (1, 2 or 3) for that search agent's job.
+    The rules below are written for a subtopic agent; the foundations agent has the
+    same three, with search_scholar_classics, its own limit and its one planned topic.
 
     ADK calls it before each of the agent's tool calls. Returning a dict answers in the
     tool's place: the tool doesn't run, and the model reads the dict as the result.
@@ -301,34 +343,37 @@ def search_rules(
        MAX_SEND_BACKS of these, the answer is accepted as it is.
     """
 
+    if isinstance(job, int):
+        job = subtopic_job(job)
+
     def guard(
         tool: BaseTool, args: dict[str, Any], tool_context: ToolContext
     ) -> dict[str, str] | None:
-        if tool.name not in ALLOWED_TOOLS:
-            return {"error": f"Use only search_scholar and set_model_response here, not {tool.name}."}
+        if tool.name not in {job.tool, "set_model_response"}:
+            return {"error": f"Use only {job.tool} and set_model_response here, not {tool.name}."}
         events = list(this_runs_events(tool_context, tool_context.agent_name))
-        if tool.name == "search_scholar":
+        if tool.name == job.tool:
             done = sum(
                 1
                 for event in events
                 for response in event.get_function_responses()
-                if response.name == "search_scholar"
+                if response.name == job.tool
             )
-            if done >= MAX_SEARCHES:
+            if done >= job.limit:
                 return {
                     "error": f"Search limit reached: you have made {done} searches. "
                     "Call set_model_response now with your final ids."
                 }
             return None
         searched = [
-            query_words(str(call.args.get("query", "")))
+            query_words(str(call.args.get(job.arg, "")))
             for event in events
             for call in event.get_function_calls()
-            if call.name == "search_scholar" and call.args
+            if call.name == job.tool and call.args
         ]
         # A planned query counts as searched if some search used all of its words: the
         # agent may add a word, such as "decoding" to "GPU latency speculative".
-        planned = tool_context.state["plan"]["subtopics"][number - 1]["queries"]
+        planned = job.planned(tool_context.state)
         missing = [
             query
             for query in planned
@@ -346,7 +391,7 @@ def search_rules(
         queries = ", ".join(f'"{query}"' for query in missing)
         return {
             "error": f"{NOT_FINISHED}: you haven't searched for {queries} yet. Call "
-            "search_scholar for each of them, then call set_model_response again "
+            f"{job.tool} for each of them, then call set_model_response again "
             "with your final ids."
         }
 
@@ -408,6 +453,68 @@ def search_agent(number: int) -> LlmAgent:
 search_agents = [search_agent(number) for number in (1, 2, 3)]
 
 
+# --- The foundations search agent (step 4.5) -------------------------------------------
+
+# The subtopic searches rank papers by how well their words match, so recent papers win
+# and the papers that started a field are missed: on mixture of experts, the pipeline
+# found none of Shazeer 2017, GShard, Switch Transformers or Mixtral (step 4.5). This
+# agent searches the planner's main topic by citation count, then keeps the papers that
+# started or defined the field. rank_papers puts them first, as "Foundational work".
+FOUNDATIONS = "search_foundations"
+FOUNDATIONS_TITLE = "Foundational work"
+
+FOUNDATIONS_PROMPT = """\
+You find the papers that started or defined the field behind a research question.
+Question: {question}
+Main topic: {topic}
+1. Call search_scholar_classics with the topic "{topic}" and max_results {results}.
+2. Keep a paper only if it introduced, defined or is a best-known example of an idea
+   the question asks about. Skip papers that only mention the topic in passing, such as
+   the technical report of a model that happens to use it.
+3. If fewer than {most} papers are kept, call search_scholar_classics again with another
+   name papers use for the topic, at most {extra} more times.
+4. Return the ids of the papers you kept (at most {most}), copied exactly from the tool results.
+"""
+
+# How many most-cited papers one search returns. 15 found all 4 classics for mixture of
+# experts; the off-topic ones among them (technical reports) are for the agent to skip.
+CLASSICS_PER_SEARCH = 15
+
+FOUNDATIONS_JOB = SearchJob(
+    tool="search_scholar_classics",
+    arg="topic",
+    limit=1 + EXTRA_SEARCHES,
+    planned=lambda state: [state["plan"]["topic"]],
+)
+
+
+def foundations_prompt(ctx: ReadonlyContext) -> str:
+    """The foundations agent's prompt, with the question and the planner's main topic."""
+    return FOUNDATIONS_PROMPT.format(
+        question=the_question(ctx),
+        topic=ctx.state["plan"]["topic"],
+        results=CLASSICS_PER_SEARCH,
+        most=MOST_PICKED,
+        extra=EXTRA_SEARCHES,
+    )
+
+
+# Built like a subtopic search agent: same model, guard, stop and answer shape.
+foundations_agent = LlmAgent(
+    name=FOUNDATIONS,
+    model=bedrock_model("SEARCH_MODEL", answer_by_tool=True),
+    description="Finds the papers that started the field, with search_scholar_classics.",
+    instruction=foundations_prompt,
+    tools=[scholar_tools],
+    before_tool_callback=search_rules(FOUNDATIONS_JOB),
+    before_model_callback=stop_when_too_long,
+    after_tool_callback=keep_structured_result,
+    output_schema=PickedPapers,
+    retry_config=RetryConfig(max_attempts=2, exceptions=[ValidationError]),
+    generate_content_config=types.GenerateContentConfig(max_output_tokens=SEARCH_REPLY_TOKENS),
+)
+
+
 # --- Ranking the papers (step 2.6) ---------------------------------------------------
 
 # How many papers to keep for each subtopic, most cited first.
@@ -433,7 +540,7 @@ def papers_in_result(response: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def found_papers(ctx: Context, agent_name: str) -> dict[str, dict[str, Any]]:
-    """Every paper search_scholar returned to one search agent in this run, by id.
+    """Every paper a search tool returned to one search agent in this run, by id.
 
     Only this run's events from this agent count (see this_runs_events), so a paper from
     an earlier question or from a sibling agent can't sneak in.
@@ -441,7 +548,7 @@ def found_papers(ctx: Context, agent_name: str) -> dict[str, dict[str, Any]]:
     papers: dict[str, dict[str, Any]] = {}
     for event in this_runs_events(ctx, agent_name):
         for response in event.get_function_responses():
-            if response.name == "search_scholar" and isinstance(response.response, dict):
+            if response.name in SEARCH_TOOLS and isinstance(response.response, dict):
                 for paper in papers_in_result(response.response):
                     papers[paper["id"]] = paper
     return papers
@@ -452,6 +559,7 @@ def rank(
     found: dict[str, dict[str, Any]],
     this_year: int,
     already_kept: Container[str] = frozenset(),
+    add_recent: bool = True,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Turn one agent's picked ids into its best papers. Plain Python, so tests can check it.
 
@@ -459,7 +567,8 @@ def rank(
     2. Skip papers in `already_kept` (kept for an earlier subtopic), so the next-best
        paper moves up instead of the same paper appearing twice.
     3. Sort by citation count, most cited first, and keep the top PAPERS_PER_SUBTOPIC.
-    4. If none of those is recent, add the most-cited recent paper, if there is one.
+    4. If none of those is recent, add the most-cited recent paper, if there is one
+       (unless add_recent is False: foundational work is old on purpose).
 
     Returns the papers kept and the ids dropped in step 1.
     """
@@ -479,7 +588,7 @@ def rank(
 
     papers.sort(key=citations, reverse=True)
     kept = papers[:PAPERS_PER_SUBTOPIC]
-    if not any(is_recent(paper) for paper in kept):
+    if add_recent and not any(is_recent(paper) for paper in kept):
         recent = [paper for paper in papers[PAPERS_PER_SUBTOPIC:] if is_recent(paper)]
         if recent:
             kept.append(recent[0])  # already sorted, so this is the most cited
@@ -490,8 +599,9 @@ def rank_papers(ctx: Context, node_input: dict[str, Any]) -> str:
     """The Python step after the three search agents.
 
     `node_input` comes from wait_for_searches: each search agent's reply by name, such as
-    {"search_1": {"ids": [...]}, ...}. For each subtopic in the plan, in order, this looks
-    up the papers that agent's searches returned and keeps the best ones (see rank()).
+    {"search_1": {"ids": [...]}, ...}. For the foundational work, then each subtopic in the
+    plan, this looks up the papers that agent's searches returned and keeps the best ones
+    (see rank()).
     A paper kept for one subtopic is skipped for the later ones, so every paper appears
     once and the writer gets as many different papers as possible.
 
@@ -504,14 +614,18 @@ def rank_papers(ctx: Context, node_input: dict[str, Any]) -> str:
     kept_ids: set[str] = set()
     sources: list[dict[str, Any]] = []
     dropped_ids: list[str] = []
-    for number, subtopic in enumerate(ctx.state["plan"]["subtopics"], start=1):
-        name = f"search_{number}"
+    # Foundational work first, so a classic a subtopic agent also found is kept there.
+    groups = [(FOUNDATIONS, FOUNDATIONS_TITLE, False)] + [
+        (f"search_{number}", subtopic["title"], True)
+        for number, subtopic in enumerate(ctx.state["plan"]["subtopics"], start=1)
+    ]
+    for name, title, add_recent in groups:
         picked_ids = (node_input.get(name) or {}).get("ids", [])
-        papers, dropped = rank(picked_ids, found_papers(ctx, name), this_year, kept_ids)
+        papers, dropped = rank(picked_ids, found_papers(ctx, name), this_year, kept_ids, add_recent)
         kept_ids.update(paper["id"] for paper in papers)
         dropped_ids += dropped
         for paper in papers:
-            sources.append({"n": len(sources) + 1, "subtopic": subtopic["title"], **paper})
+            sources.append({"n": len(sources) + 1, "subtopic": title, **paper})
     ctx.state["sources"] = sources
     ctx.state["dropped_ids"] = dropped_ids
     return papers_for_writer(sources)
@@ -543,11 +657,17 @@ def papers_for_writer(sources: list[dict[str, Any]]) -> str:
 WRITER_PROMPT = """\
 You write a short literature review that answers a research question.
 Question: {question}
-The papers are in the message below, numbered and grouped by subtopic.
-- Write 450 to 550 words: one opening sentence, then one paragraph per subtopic.
+The papers are in the message below, numbered and grouped: foundational work first, then
+one group per subtopic.
+- Write 450 to 550 words in total, never more: one opening sentence, then one paragraph
+  per group, the paragraphs of about equal length.
 - Use only these papers. Cite a paper as [n], using its number.
 - Cite at least 8 different papers.
-- Claim only what a paper's title or abstract supports.
+- Claim only what a paper's title or abstract says, in its own terms. Don't add praise
+  or rankings it doesn't make ("dominant", "state of the art", "strong performance"),
+  or numbers it doesn't give.
+- Put each [n] right after the words that paper supports, so no paper is credited with
+  another paper's findings.
 """
 
 # 600 words is about 800 tokens, plus gpt-oss's thinking. 4,096 tokens cost at most
@@ -712,13 +832,27 @@ NOT_CHECKED = (
 )
 
 
-def revision_message(review: str, verdicts: list[dict[str, Any]]) -> str:
-    """The reviser's message: the review, then one line per checked claim.
+# A review over MAX_WORDS goes to the reviser to be cut to this many words, the writer's
+# own target, which leaves room below the limit. The writer went over on 2 of 5
+# questions (685 and 628 words) in step 4.5, whatever its prompt said.
+CUT_TO_WORDS = 550
 
-    A line looks like: [5] unsupported: "RAG doubles accuracy": the abstract reports 12%
+
+def too_long(draft: dict[str, Any]) -> bool:
+    """Whether the draft has more words than the rules allow."""
+    return draft.get("words", 0) > MAX_WORDS
+
+
+def revision_message(review: str, verdicts: list[dict[str, Any]], words: int = 0) -> str:
+    """The reviser's message: the review, one line per checked claim, and a Length line if too long.
+
+    A claim line looks like: [5] unsupported: "RAG doubles accuracy": the abstract reports 12%
     """
     lines = [f'[{v["n"]}] {v["verdict"]}: "{v["claim"]}": {v["reason"]}' for v in verdicts]
-    return f"Review:\n{review}\n\nChecked claims:\n" + ("\n".join(lines) or "(none)")
+    message = f"Review:\n{review}\n\nChecked claims:\n" + ("\n".join(lines) or "(none)")
+    if words > MAX_WORDS:
+        message += f"\n\nLength: the review has {words} words; cut it to at most {CUT_TO_WORDS}."
+    return message
 
 
 def read_verdicts(ctx: Context, node_input: str | None) -> str:
@@ -739,7 +873,8 @@ def read_verdicts(ctx: Context, node_input: str | None) -> str:
     if not isinstance(report, dict):
         report = {"verdicts": None, "problems": [], "is_error": True, "reply": reason}
     ctx.state["verdicts"] = report
-    return revision_message(ctx.state["draft"]["review"], report.get("verdicts") or [])
+    draft = ctx.state["draft"]
+    return revision_message(draft["review"], report.get("verdicts") or [], draft.get("words", 0))
 
 
 # --- The reviser (step 3.8) ------------------------------------------------------------
@@ -756,6 +891,9 @@ Change only the claims that have a verdict:
 - unsupported or not_found: remove the claim and its [n]. If the sentence has other
   citations, keep the part they support. If a paragraph ends up empty, remove it.
 Don't add new claims, papers or citations, and don't renumber the [n].
+If the message ends with a Length line, the review is too long: also cut it to the word
+count given, by shortening or dropping the least important sentences, and keep at least
+{min_papers} different papers cited.
 Keep everything else as it is, paragraph by paragraph.
 Reply with the revised review only.
 """
@@ -769,17 +907,20 @@ REJECTED = {"unsupported", "not_found"}
 
 def reviser_prompt(ctx: ReadonlyContext) -> str:
     """The reviser's prompt with this run's question filled in."""
-    return REVISER_PROMPT.format(question=the_question(ctx))
+    return REVISER_PROMPT.format(question=the_question(ctx), min_papers=MIN_PAPERS_CITED)
 
 
 def skip_when_nothing_to_fix(callback_context: Context, llm_request: LlmRequest) -> LlmResponse | None:
     """The reviser's before_model_callback: hand back the review unchanged when there's nothing to fix.
 
-    Nothing to fix means the checker gave no verdicts (it failed or couldn't be reached)
-    or every verdict is supported. Returning an LlmResponse skips the model call, so it
-    costs nothing; returning None lets the reviser call its model as usual.
+    Nothing to fix means the draft isn't too long, and the checker gave no verdicts (it
+    failed or couldn't be reached) or every verdict is supported. Returning an LlmResponse
+    skips the model call, so it costs nothing; returning None lets the reviser call its
+    model as usual.
     """
     verdicts = callback_context.state["verdicts"].get("verdicts")
+    if too_long(callback_context.state["draft"]):
+        return None
     if verdicts and any(v["verdict"] != "supported" for v in verdicts):
         return None
     why = "every claim is supported" if verdicts else "there are no verdicts"
@@ -791,7 +932,7 @@ def skip_when_nothing_to_fix(callback_context: Context, llm_request: LlmRequest)
 reviser = LlmAgent(
     name="reviser",
     model=bedrock_model("REVISER_MODEL"),
-    description="Revises the review from the checker's verdicts: keeps, narrows, softens or removes claims.",
+    description="Revises the review from the checker's verdicts (keeps, narrows, softens or removes claims) and cuts it if too long.",
     instruction=reviser_prompt,
     # Only this step's input (the review and its verdicts), as for the writer.
     include_contents="none",
@@ -837,13 +978,13 @@ root_agent = Workflow(
         "Plans a research question, searches each part at the same time, writes a cited "
         "review, has a separate checker judge every citation, then revises the review."
     ),
-    # One chain of edges. A tuple fans out: the three search agents start together.
-    # Without the JoinNode, rank_papers would run three times, once per search agent.
+    # One chain of edges. A tuple fans out: the four search agents start together.
+    # Without the JoinNode, rank_papers would run four times, once per search agent.
     edges=[
         (
             "START",
             planner,
-            tuple(search_agents),
+            (*search_agents, foundations_agent),
             JoinNode(name="wait_for_searches"),
             rank_papers,
             writer,

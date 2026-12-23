@@ -183,7 +183,7 @@ app = build_app()
 def main() -> None:
     """Start the server on port 9000, after checking CHECKER_MODEL is set."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    checker.checker_model()  # refuse to start without it, not on the first check
+    checker.checker_options()  # refuse to start without a model (and, for the API, a key)
     uvicorn.run(app, host=HOST, port=PORT)
 
 

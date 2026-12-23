@@ -1,4 +1,4 @@
-"""The Semantic Scholar MCP server: two tools, `search_scholar` and `get_scholar_papers`, over stdio.
+"""The Semantic Scholar MCP server: `search_scholar`, `search_scholar_classics` and `get_scholar_papers`, over stdio.
 
 Agents start this file themselves as a child process. It reads the API key from the
 S2_API_KEY environment variable. A stdio server starts with almost no environment
@@ -131,6 +131,31 @@ async def search_scholar(
     log.info("search_scholar query=%r max_results=%d", query, max_results)
     with _explain_errors():
         return await _client(ctx).search(query, max_results)
+
+
+@server.tool(annotations=READ_ONLY_WEB)
+async def search_scholar_classics(
+    topic: Annotated[
+        str,
+        Field(
+            description=(
+                "The topic as the exact phrase papers use for it, 1 to 4 words, "
+                "e.g. 'speculative decoding'. Matched as a whole phrase."
+            )
+        ),
+    ],
+    ctx: Context,
+    max_results: Annotated[int, Field(description="How many papers to return, 1 to 50")] = 15,
+) -> list[Paper]:
+    """Find the most-cited papers that use this exact phrase, most cited first.
+
+    Use it to find the papers that started or defined a field, which a normal search
+    often misses because newer papers match the words better. Some results only mention
+    the phrase in passing (a big model's technical report, say), so check each one.
+    """
+    log.info("search_scholar_classics topic=%r max_results=%d", topic, max_results)
+    with _explain_errors():
+        return await _client(ctx).most_cited(topic, max_results)
 
 
 @server.tool(annotations=READ_ONLY_WEB)

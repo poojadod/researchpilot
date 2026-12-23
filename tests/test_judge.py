@@ -146,3 +146,39 @@ def test_a_sentence_with_several_markers_is_split_at_them(judge: ModuleType) -> 
     assert first["sentence_text"] == "MIRAGE improves accuracy by 18% ; a multi-hop benchmark shows RAG struggles ."
     message = judge.judge_message([first], {"arXiv:1": paper("arXiv:1")})
     assert "Whole sentence, for context:" in message
+
+
+async def test_a_failed_judge_call_marks_the_answer_and_carries_on(judge: ModuleType) -> None:
+    async def broken(system: str, message: str) -> tuple[str, float]:
+        raise ConnectionError("Server disconnected")
+
+    result = await judge.judge_answer(ANSWER, RESOLVED, broken)
+    assert result["judged"] == 0 and result["citation_accuracy"] is None
+    assert result["problem"].endswith("the judge call failed: ConnectionError")
+    assert result["problem"].startswith("pairs 1-")
+
+
+async def test_an_answer_is_judged_in_batches(judge: ModuleType, monkeypatch) -> None:
+    """3 judgeable pairs, 2 per call: two calls, and their verdicts are put back together in order."""
+    monkeypatch.setattr(judge, "JUDGE_BATCH", 2)
+    ask = fake(verdicts("supported", "not_supported"), verdicts("supported"))
+    result = await judge.judge_answer(ANSWER, RESOLVED, ask)
+    assert len(ask.seen) == 2
+    assert [v["verdict"] for v in result["verdicts"]] == ["supported", "not_supported", "supported"]
+    assert result["judged"] == 3 and result["problem"] is None
+    assert result["cost_usd"] == 0.002
+
+
+async def test_a_failed_batch_leaves_the_others_judged(judge: ModuleType, monkeypatch) -> None:
+    monkeypatch.setattr(judge, "JUDGE_BATCH", 2)
+    calls = []
+
+    async def second_fails(system: str, message: str) -> tuple[str, float]:
+        calls.append(message)
+        if len(calls) == 2:
+            raise ConnectionError("Server disconnected")
+        return verdicts("supported", "supported"), 0.001
+
+    result = await judge.judge_answer(ANSWER, RESOLVED, second_fails)
+    assert result["judged"] == 2 and result["citation_accuracy"] == 1.0
+    assert result["problem"] == "pairs 3-3: the judge call failed: ConnectionError"

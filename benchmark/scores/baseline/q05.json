@@ -1,0 +1,34 @@
+{
+  "system": "baseline",
+  "question": "q05",
+  "words": 498,
+  "papers_cited": 12,
+  "seconds": 29.4,
+  "cost_usd": 0.003608,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2305.14627",
+    "arXiv:2212.08037",
+    "arXiv:2210.08726"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 0.8333333333333334,
+  "faithfulness": 0.8333333333333334,
+  "pairs_judged": 12,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "arXiv:2406.13375",
+      "claim": "**ALiiCE** proposes the first automatic framework for positional fine‑grained citation generation, parsing claims into atomic units and measuring recall, precision, and citation‑position variability; experiments on long‑form QA datasets reveal sizable gaps between current LLMs and ideal citation placement ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2508.15396",
+      "claim": "A broader survey of 134 papers introduced a unified taxonomy for evidence‑based text generation, highlighting fragmentation in terminology and evaluation practices and calling for standardized benchmarks that encompass citation, attribution, and quotation ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.007
+}

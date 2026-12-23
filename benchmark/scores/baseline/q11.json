@@ -1,0 +1,25 @@
+{
+  "system": "baseline",
+  "question": "q11",
+  "words": 464,
+  "papers_cited": 8,
+  "seconds": 15.5,
+  "cost_usd": 0.003396,
+  "citation_validity": 1.0,
+  "coverage": 0.0,
+  "missed_must_cite": [
+    "arXiv:2106.09685",
+    "arXiv:2101.00190",
+    "arXiv:2104.08691",
+    "arXiv:1902.00751",
+    "arXiv:2305.14314"
+  ],
+  "invalid_ids": [],
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 8,
+  "no_abstract": 0,
+  "unsupported": [],
+  "judge_problem": null,
+  "judge_cost_usd": 0.005023
+}

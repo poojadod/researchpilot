@@ -102,14 +102,40 @@ OUTPUT_FORMAT = {"type": "json_schema", "schema": Verdicts.model_json_schema()}
 
 
 def checker_model() -> str:
-    """The Bedrock model id for the checker, from CHECKER_MODEL in .env.
+    """The checker's model id, from CHECKER_MODEL in .env.
 
-    Refuses to run without it, rather than letting the SDK fall back to Opus.
+    A plain Claude id (claude-haiku-5-5) is called through Anthropic's API; a Bedrock id
+    (global.anthropic.claude-haiku-5-5) through Amazon Bedrock. Refuses to run without
+    one, rather than letting the SDK fall back to its default, Opus.
     """
     model = os.environ.get("CHECKER_MODEL", "").strip()
     if not model:
         raise RuntimeError("Set CHECKER_MODEL in .env: the SDK's Bedrock default is Opus.")
     return model
+
+
+def uses_anthropic_api(model: str) -> bool:
+    """True when the checker calls Claude through Anthropic's API, False for Bedrock."""
+    return model.startswith("claude-")
+
+
+def model_env(model: str) -> dict[str, str]:
+    """The settings that send Claude Code to the checker's model, and nowhere else.
+
+    Bedrock: our AWS profile and region. Anthropic's API: the key from ANTHROPIC_API_KEY,
+    required, because without one Claude Code would fall back to your own Claude login and
+    bill your subscription. Bedrock is switched off explicitly in that case, in case your
+    shell has it on.
+    """
+    if not uses_anthropic_api(model):
+        return {"CLAUDE_CODE_USE_BEDROCK": "1", "AWS_PROFILE": AWS_PROFILE, "AWS_REGION": AWS_REGION}
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError(
+            "Set ANTHROPIC_API_KEY in .env for an Anthropic API model "
+            "(otherwise Claude Code would use your own Claude login)."
+        )
+    return {"CLAUDE_CODE_USE_BEDROCK": "0", "ANTHROPIC_API_KEY": key}
 
 
 def mcp_servers() -> dict[str, dict[str, Any]]:
@@ -143,7 +169,8 @@ def checker_options() -> ClaudeAgentOptions:
       the answer tool run without asking, and disallowed_tools blocks the two searches.
     - setting_sources=[] loads no settings files. By default the SDK loads all of them,
       including your own ~/.claude/settings.json with its hooks, and CLAUDE.md files.
-    - env sends Claude Code to Bedrock with our AWS profile. ANTHROPIC_DEFAULT_HAIKU_MODEL
+    - env sends Claude Code to the checker's model only (model_env: Bedrock or Anthropic's
+      API, never your own Claude login). ANTHROPIC_DEFAULT_HAIKU_MODEL
       makes its small background calls use the checker's model too,
       CLAUDE_CODE_MAX_RETRIES caps its retries of a failed model call, and
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC turns off telemetry and update checks.
@@ -163,10 +190,7 @@ def checker_options() -> ClaudeAgentOptions:
         max_budget_usd=MAX_BUDGET_USD,
         output_format=OUTPUT_FORMAT,
         cwd=PROJECT_ROOT,
-        env={
-            "CLAUDE_CODE_USE_BEDROCK": "1",
-            "AWS_PROFILE": AWS_PROFILE,
-            "AWS_REGION": AWS_REGION,
+        env=model_env(model) | {
             "ANTHROPIC_DEFAULT_HAIKU_MODEL": model,
             "CLAUDE_CODE_MAX_RETRIES": str(MAX_MODEL_RETRIES),
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",

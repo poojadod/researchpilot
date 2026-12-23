@@ -15,8 +15,18 @@ def subtopic(n: int, queries: int = 2) -> dict:
 
 
 def test_a_plan_of_3_subtopics_with_2_queries_each_is_accepted(agent: ModuleType) -> None:
-    plan = agent.Plan.model_validate({"subtopics": [subtopic(1), subtopic(2), subtopic(3)]})
+    plan = agent.Plan.model_validate({"topic": "speculative decoding", "subtopics": [subtopic(1), subtopic(2), subtopic(3)]})
     assert [len(s.queries) for s in plan.subtopics] == [2, 2, 2]
+    assert plan.topic == "speculative decoding"
+
+
+def test_a_plan_without_a_main_topic_is_rejected(agent: ModuleType) -> None:
+    with pytest.raises(ValidationError):
+        agent.Plan.model_validate({"subtopics": [subtopic(1), subtopic(2), subtopic(3)]})
+
+
+def test_the_planner_is_asked_for_the_main_topic(agent: ModuleType) -> None:
+    assert "main topic" in agent.PLANNER_PROMPT
 
 
 @pytest.mark.parametrize("count", [2, 4])

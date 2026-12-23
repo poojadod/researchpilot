@@ -234,3 +234,21 @@ async def test_a_run_stopped_by_a_cap_is_reported(monkeypatch: pytest.MonkeyPatc
     outcome = await checker.check_citations("Claim [1].", SOURCES)
     assert (outcome["is_error"], outcome["stop"], outcome["reply"]) == (True, "error_max_turns", None)
     assert (outcome["verdicts"], outcome["problems"]) == (None, [])  # the error says what happened
+
+
+def test_a_plain_claude_id_goes_to_anthropics_api(monkeypatch) -> None:
+    monkeypatch.setenv("CHECKER_MODEL", "claude-haiku-5-5")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    env = checker.checker_options().env
+    assert env["ANTHROPIC_API_KEY"] == "test-key"
+    assert env["CLAUDE_CODE_USE_BEDROCK"] == "0"  # even if the shell has Bedrock on
+    assert "AWS_PROFILE" not in env
+    assert env["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "claude-haiku-5-5"
+
+
+def test_the_api_without_a_key_refuses_to_run(monkeypatch) -> None:
+    """Without a key, Claude Code would fall back to your own Claude login."""
+    monkeypatch.setenv("CHECKER_MODEL", "claude-haiku-5-5")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
+        checker.checker_options()

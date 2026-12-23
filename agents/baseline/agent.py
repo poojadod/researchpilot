@@ -3,18 +3,19 @@
 Phase 4 asks whether ResearchPilot's extra agents are worth their cost, so it needs
 something simple to compare against. This is one LlmAgent with:
 - the same model family (BASELINE_MODEL, gpt-oss-120b like the pipeline's agents),
-- the same tool (search_scholar, through the same shared Scholar server),
+- the same tools (search_scholar and search_scholar_classics, through the same shared
+  Scholar server),
 - the same writing rules as the pipeline's writer (450-550 words, cite [n], at least
-  8 papers, claim only what titles and abstracts support),
+  8 papers, claim only what titles and abstracts say, no added praise),
 - and no planner, no parallel search, no ranking in Python, no checker, no reviser.
 
-It searches as it likes (within the same budget as the three search agents together),
+It searches as it likes (within the same budget as the four search agents together),
 writes the review, and lists its references with the paper ids it copied from the
 search results. A Python step then measures the reply exactly as the pipeline measures
-its own draft, and also flags reference ids that search_scholar never returned. The
+its own draft, and also flags reference ids the searches never returned. The
 Python step only measures; it changes nothing the agent wrote.
 
-    START -> single_agent (gpt-oss + search_scholar) -> read_baseline (Python)
+    START -> single_agent (gpt-oss + both search tools) -> read_baseline (Python)
 
 Run it beside the pipeline: uv run --env-file .env adk web agents, then pick "baseline".
 """
@@ -42,8 +43,11 @@ except ImportError:
 
 AGENT_NAME = "single_agent"
 
-# The same search budget as the pipeline's three search agents together (3 x 4).
-MAX_SEARCHES = 3 * pipeline.MAX_SEARCHES
+# The same search budget as the pipeline's four search agents together (3 x 4 + 3).
+MAX_SEARCHES = 3 * pipeline.MAX_SEARCHES + pipeline.FOUNDATIONS_JOB.limit
+
+# The tools it may use: the two the pipeline's search agents use.
+SEARCH_TOOLS = ("search_scholar", "search_scholar_classics")
 # A hard stop, so one confused run can't cost dollars: about one call per search,
 # plus room to write. Each call re-reads every search result so far.
 MAX_MODEL_CALLS = 16
@@ -52,11 +56,16 @@ REPLY_TOKENS = 4096
 
 BASELINE_PROMPT = f"""\
 You write a short literature review that answers the user's research question.
-Find papers with search_scholar, using max_results {pipeline.RESULTS_PER_SEARCH}. You may search up to \
-{MAX_SEARCHES} times; choose your own queries.
-- Write 450 to 550 words. Cite a paper as [n].
-- Cite at least 8 different papers, and only papers search_scholar returned.
-- Claim only what a paper's title or abstract supports.
+Find papers with search_scholar (max_results {pipeline.RESULTS_PER_SEARCH}) and \
+search_scholar_classics, which finds a topic's most-cited papers (max_results \
+{pipeline.CLASSICS_PER_SEARCH}). You may search up to {MAX_SEARCHES} times in all; choose your own queries.
+- Write 450 to 550 words in total, never more. Cite a paper as [n].
+- Cite at least 8 different papers, and only papers the searches returned.
+- Claim only what a paper's title or abstract says, in its own terms. Don't add praise
+  or rankings it doesn't make ("dominant", "state of the art", "strong performance"),
+  or numbers it doesn't give.
+- Put each [n] right after the words that paper supports, so no paper is credited with
+  another paper's findings.
 After the review, write a line with only the word References, then one line per cited
 paper: [n] and its id, copied exactly from the search results, for example
 [1] arXiv:2401.15884
@@ -64,21 +73,21 @@ paper: [n] and its id, copied exactly from the search results, for example
 
 
 def searches_done(ctx: Context) -> int:
-    """How many search_scholar results the single agent has had in this run."""
+    """How many search results (either tool) the single agent has had in this run."""
     return sum(
-        response.name == "search_scholar"
+        response.name in SEARCH_TOOLS
         for event in pipeline.this_runs_events(ctx, AGENT_NAME)
         for response in event.get_function_responses()
     )
 
 
 def baseline_rules(tool: BaseTool, args: dict[str, Any], tool_context: ToolContext) -> dict[str, Any] | None:
-    """before_tool_callback: only search_scholar, and at most MAX_SEARCHES of them.
+    """before_tool_callback: only the two search tools, and at most MAX_SEARCHES searches in all.
 
     Returning a dict answers in the tool's place (the tool doesn't run); None lets it run.
     """
-    if tool.name != "search_scholar":
-        return {"error": f"Use only search_scholar here, not {tool.name}."}
+    if tool.name not in SEARCH_TOOLS:
+        return {"error": f"Use only search_scholar and search_scholar_classics here, not {tool.name}."}
     if searches_done(tool_context) >= MAX_SEARCHES:
         return {"error": f"Search limit reached ({MAX_SEARCHES} searches). Write the review now from the papers you have."}
     return None
@@ -135,7 +144,7 @@ def read_baseline(ctx: Context, node_input: str) -> dict[str, Any]:
     """Measure the single agent's review the way the pipeline measures its draft.
 
     On top of the draft checks: every [n] needs a reference line, and every cited
-    reference id must be a paper search_scholar returned in this run (a made-up id is
+    reference id must be a paper the searches returned in this run (a made-up id is
     listed in made_up_ids). Ids are compared without regard to case.
     """
     review, refs = split_references(pipeline.normalize_citations(node_input or ""))

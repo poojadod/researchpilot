@@ -115,3 +115,8 @@ def test_check_draft_reads_gpt_oss_style_citations(agent: ModuleType) -> None:
     result = agent.check_draft(ctx, "One claim 【1】. Another 【2†source】.")
     assert result["papers_cited"] == 2
     assert result["review"] == "One claim [1]. Another [2]."
+
+
+def test_the_writer_is_told_not_to_overclaim(agent: ModuleType) -> None:
+    for rule in ("never more", "foundational work first", "Don't add praise", "right after the words that paper supports"):
+        assert rule in agent.WRITER_PROMPT

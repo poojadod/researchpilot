@@ -35,6 +35,9 @@ MIN_SECONDS_BETWEEN_REQUESTS = 1.0
 # The most results one search may ask for (the API allows 100), to keep replies small.
 MAX_SEARCH_RESULTS = 50
 
+# The cache's name for most_cited() results, kept apart from plain searches.
+MOST_CITED = "semantic_scholar_most_cited"
+
 # How many ids to send in one batch request (the API allows 500).
 IDS_PER_REQUEST = 100
 
@@ -215,6 +218,45 @@ class ScholarClient:
         if self._cache:
             self._cache.put_search("semantic_scholar", query, max_results, papers)
         return papers
+
+    async def most_cited(self, topic: str, max_results: int = 15) -> list[Paper]:
+        """The most-cited papers whose title or abstract has `topic` as an exact phrase, most cited first.
+
+        The plain search ranks by how well the words match, and recent papers match a short
+        query best, so the papers that started a field rarely make its top 10 (step 4.5:
+        the pipeline missed Switch Transformers, GShard and Mixtral on mixture of experts).
+        Sorting by citations finds them.
+
+        Two requests: the bulk search sorted by citations, asking only for ids (it always
+        returns up to 1,000 papers, 2.5 MB with abstracts), then a batch lookup of the
+        top `max_results` with every field.
+        """
+        topic = topic.strip().strip('"').strip()
+        if not topic:
+            raise ValueError("the topic is empty")
+        max_results = max(1, min(max_results, MAX_SEARCH_RESULTS))
+
+        if self._cache and (saved := self._cache.get_search(MOST_CITED, topic, max_results)) is not None:
+            log.info("Semantic Scholar most-cited search answered from the cache")
+            return saved
+
+        data = await self._request(
+            "GET",
+            "/paper/search/bulk",
+            # Quotes make it a phrase: "mixture of experts", not papers with those words anywhere.
+            params={"query": f'"{topic}"', "fields": "citationCount", "sort": "citationCount:desc"},
+        )
+        top_ids = [item["paperId"] for item in (data.get("data") or [])[:max_results] if item.get("paperId")]
+        # Semantic Scholar's own paper ids pass through lookup_id unchanged.
+        found = await self.resolve(top_ids)
+        papers: dict[str, Paper] = {}
+        for paper in found.values():
+            if paper is not None:
+                papers.setdefault(paper.id, paper)
+        result = list(papers.values())
+        if self._cache:
+            self._cache.put_search(MOST_CITED, topic, max_results, result)
+        return result
 
     async def resolve(self, ids: list[str]) -> dict[str, Paper | None]:
         """Look papers up by id, many per request: {each id as given: its Paper, or None}.

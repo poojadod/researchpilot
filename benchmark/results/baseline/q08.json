@@ -1,84 +1,84 @@
 {
   "system": "baseline",
   "question": "q08",
-  "seconds": 26.6,
-  "tokens_in": 11461,
-  "tokens_out": 2375,
-  "cost_usd": 0.003144,
+  "seconds": 13.1,
+  "tokens_in": 8284,
+  "tokens_out": 1703,
+  "cost_usd": 0.002264,
   "answer": {
-    "review": "Speculative decoding, also called draft‑verification decoding, restructures the traditional autoregressive loop of a large language model (LLM) so that several tokens can be produced in a single forward pass.  The core idea is to introduce a lightweight **draft model** that quickly proposes a short sequence of candidate tokens; a **target model** then simultaneously checks the entire draft and either accepts a prefix of the candidates or rejects them and falls back to standard sampling.  By collapsing multiple autoregressive steps into one verification step, the overall wall‑clock latency is reduced while the statistical distribution of the target model is preserved.\n\nThe survey by Xia et al. formalises this paradigm and highlights that the draft‑verification pipeline “facilitates the simultaneous decoding of multiple tokens per step, thereby accelerating inference” [1].  The authors also enumerate design choices such as draft‑model selection, verification strategies, and the trade‑off between draft length and acceptance rate, providing a taxonomy that underpins later works.\n\nThe first concrete algorithm, **speculative sampling**, demonstrates that a fast draft model can generate short continuations whose parallel scoring cost is comparable to sampling a single token from the large model [2].  A modified rejection‑sampling scheme guarantees that the accepted tokens follow the target model’s distribution, and experiments with the 70‑B Chinchilla model report a 2‑2.5× speed‑up without degrading sample quality.\n\nBuilding on this foundation, several recent systems adapt speculative decoding to real‑world serving constraints.  **AdaSpec** introduces an adaptive controller that tunes draft length and verification thresholds according to dynamic request loads, achieving up to 66 % latency reduction while meeting service‑level objectives [3].  A complementary approach, **AdaSD**, removes the need for offline hyper‑parameter tuning by adjusting generation length and acceptance criteria in real time based on token entropy and Jensen‑Shannon distance, delivering up to 1.46× speed‑up with < 2 % accuracy loss [4].\n\nHardware‑specific optimizations further amplify the benefits.  In mobile‑NPU environments, the sd.npu framework pipelines graph loading with chunked pre‑fill and employs a “NPU‑centric speculative decoding” that fills idle cycles with validated draft tokens, reporting 1.06‑3.81× speed‑ups across Retrieval‑Augmented Generation tasks [5].  On the server side, **LayerSkip** integrates early‑exit training with a self‑speculative procedure that uses early layers as a draft and later layers for verification, achieving up to 2.16× speed‑up on summarization and coding workloads while keeping the memory footprint lower than classic speculative decoders [6].\n\nSpeculative decoding is not limited to text generation.  The TPP‑SD method transfers the draft‑verification idea to transformer‑based temporal point‑process sampling, using a small draft transformer to propose candidate events that a larger model verifies in parallel, and shows 2‑6× acceleration while preserving the exact output distribution [7].  Similarly, **STree** extends speculative decoding to hybrid state‑space models, exploiting the linear structure of accumulated state transition matrices to enable a tree‑based verification stage that outperforms vanilla speculative decoding for SSMs [8].\n\nFinally, the choice of draft architecture influences both speed and quality.  Mamba‑based drafters replace quadratic‑complexity Transformers with linear‑time state‑space models, offering faster drafting and lower memory usage while retaining cross‑model adaptability; a test‑time tree search further improves draft quality, matching state‑of‑the‑art self‑speculative methods [9].\n\nTogether, these works illustrate that speculative decoding speeds up LLM inference by (1) collapsing multiple autoregressive steps into a single verification pass, (2) exploiting parallel hardware to score short drafts simultaneously, (3) dynamically adapting draft length and acceptance criteria to workload and hardware conditions, and (4) extending the paradigm to alternative model families and edge devices.  The cumulative effect is a consistent reduction in latency—often exceeding 2×—while preserving the target model’s probabilistic output.",
+    "review": "Speculative decoding speeds up inference by restructuring the classic autoregressive generation loop into a draft‑and‑verify pipeline that can process several tokens in parallel.  In a standard decoder, producing *K* tokens requires *K* sequential forward passes through the full model, because each token’s probability depends on the previously generated token.  Speculative decoding replaces this strict serial dependence with a two‑stage process: a lightweight **draft model** first proposes a short sequence of candidate tokens, and the **target model** then evaluates all candidates in a single forward pass, accepting those that pass an exact acceptance test and falling back to recompute only the rejected portion.  Because the target model’s verification is performed on a batch of tokens, the total number of forward passes is reduced roughly by the average acceptance length, yielding a proportional speedup while preserving the exact output distribution of the large model [1].\n\nThe original formulation introduced a separate draft model that is deliberately smaller or more efficient than the target, such that its forward pass is cheap and can be run many times ahead of the verification step [1].  The acceptance test is derived from a rejection‑sampling argument that guarantees the combined process samples from the same distribution as the target model, so no quality loss is introduced [1].  Empirically, applying this method to T5‑XXL achieved a 2×‑3× acceleration with identical outputs [1].\n\nSubsequent work generalized the draft‑and‑verify idea to sequence‑to‑sequence tasks, showing that speculative decoding can be applied to translation and summarisation pipelines and still obtain around five‑fold speedups on popular Transformer architectures [2].  The same principle has been adapted to a **big‑little decoder** setup, where a small autoregressive model runs continuously and a large model is invoked only when the small model’s predictions are deemed unreliable, acting as a non‑autoregressive corrector [3].  This policy‑driven coordination achieves up to 2.12× speedup without modifying training or architecture [3].\n\nBecause maintaining a separate draft model can be cumbersome, several alternatives have been proposed.  **Medusa** adds multiple decoding heads on top of the frozen backbone, each head predicting a different future token; the heads are evaluated in parallel and verified by the backbone, eliminating the need for an external draft model while still delivering 2.2×‑3.6× speedups [4].  **LayerSkip** combines early‑exit training with a self‑speculative scheme: earlier layers generate draft tokens that are subsequently verified by deeper layers of the same model, reducing memory overhead and achieving up to 2.16× acceleration on summarisation tasks [5].  **REST** replaces the draft model with a retrieval system that fetches likely continuations from a datastore, turning the draft stage into a nearest‑neighbor lookup; this plug‑and‑play approach yields 1.6×‑2.4× speedups on 7B‑13B models without any additional training [6].\n\nFurther refinements focus on aligning the draft and target distributions.  **DistillSpec** first distills the large model into a compact draft using on‑policy generation and task‑specific divergence functions, which raises the acceptance rate and results in 10‑45 % additional speedups over vanilla speculative decoding [7].  **Staged speculative decoding** restructures the speculative batch into a tree, allowing a second stage of speculation that increases the expected tokens per batch and reduces single‑batch latency by 3.16× on a 762M‑parameter model [8].  Finally, a theoretical treatment based on optimal transport (SpecTr) derives a principled draft‑selection algorithm with provable acceptance guarantees, delivering a 2.13× wall‑clock speedup and an extra 1.37× improvement over prior speculative methods [9].\n\nAcross these variants, the common thread is that speculative decoding amortizes the expensive verification cost of the large model over multiple tokens, either by employing a separate draft, reusing early layers, adding parallel heads, or retrieving candidates.  The resulting reduction in the number of sequential forward passes translates directly into lower latency and higher throughput, while the rigorous acceptance criteria ensure that the final output remains statistically identical to that of the original autoregressive decoder.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2401.07851",
-        "title": "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/0cee098244c9978032702862a43a09f468f691a4"
+        "id": "arXiv:2211.17192",
+        "title": "Fast Inference from Transformers via Speculative Decoding",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/d8e9f8c8a37cb4cd26b92ad0d942d641cd512644"
       },
       {
         "n": 2,
-        "id": "arXiv:2302.01318",
-        "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/a1f8082505c7e90b0a033e1b9da0a97d67aad66c"
+        "id": "arXiv:2203.16487",
+        "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/218c5c69f3cf0c158e9b6af239a2cc62a688c6de"
       },
       {
         "n": 3,
-        "id": "arXiv:2503.05096",
-        "title": "AdaSpec: Adaptive Speculative Decoding for Fast, SLO-Aware Large Language Model Serving",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/1df7661b39c278d1ae9991aee6e2c5d8be42f326"
+        "id": "arXiv:2302.07863",
+        "title": "Speculative Decoding with Big Little Decoder",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/b7d12aec8a0152ec4921dfa43ab525a63b334385"
       },
       {
         "n": 4,
-        "id": "arXiv:2512.11280",
-        "title": "AdaSD: Adaptive Speculative Decoding for Efficient Language Model Inference",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/26f4a042ec714cf609559d274c56a7092055b56b"
+        "id": "arXiv:2401.10774",
+        "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/57e7af0b69325fafb371ef5d502e39ef9c90ef7e"
       },
       {
         "n": 5,
-        "id": "arXiv:2510.22641",
-        "title": "FastVLM: Self-Speculative Decoding for Fast Vision-Language Model Inference",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/fb98d8f8477d433eba22a5246bfba59e9c345e6a"
-      },
-      {
-        "n": 6,
         "id": "arXiv:2404.16710",
         "title": "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/eee108b3e51e89d160d1116935e062c4d169b475"
       },
       {
+        "n": 6,
+        "id": "arXiv:2311.08252",
+        "title": "REST: Retrieval-Based Speculative Decoding",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/532c2c7a247d9e97d20abec1b2f4612984fdab93"
+      },
+      {
         "n": 7,
-        "id": "arXiv:2507.09252",
-        "title": "TPP-SD: Accelerating Transformer Point Process Sampling with Speculative Decoding",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/63e54678b55574f8a48a669964f184ff0077c5ff"
+        "id": "arXiv:2310.08461",
+        "title": "DistillSpec: Improving Speculative Decoding via Knowledge Distillation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/56767c18bb5aaa2b6377624168bed1b6dcc4b94d"
       },
       {
         "n": 8,
-        "id": "arXiv:2505.14969",
-        "title": "STree: Speculative Tree Decoding for Hybrid State-Space Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/b51cf6dda4a86f9211243e3442186d6921d2b297"
+        "id": "arXiv:2308.04623",
+        "title": "Accelerating LLM Inference with Staged Speculative Decoding",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/43e624ddeed82df944a6cae0dedec3372438e243"
       },
       {
         "n": 9,
-        "id": "arXiv:2506.01206",
-        "title": "Mamba Drafters for Speculative Decoding",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/458679121f151b721b73e07441d32b02ae481b0e"
+        "id": "arXiv:2310.15141",
+        "title": "SpecTr: Fast Speculative Decoding via Optimal Transport",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ea1f648988c632a6dbab6d8b88432456aa021cfb"
       }
     ],
-    "words": 568,
+    "words": 613,
     "papers_cited": 9,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 2,
+    "searches": 1,
     "checks": {
-      "400-600 words": true,
+      "400-600 words": false,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
