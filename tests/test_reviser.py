@@ -156,3 +156,51 @@ def test_an_empty_revision_keeps_the_draft(agent: ModuleType) -> None:
 
 def test_the_writer_and_reviser_have_room_to_think(agent: ModuleType) -> None:
     assert agent.WRITER_REPLY_TOKENS == agent.REVISER_REPLY_TOKENS == 8192
+
+
+def long_review(sentences: int, papers: int = 9) -> str:
+    """A review of `sentences` 20-word sentences, citing papers 1..papers in turn."""
+    words = " ".join(["word"] * 19)
+    return " ".join(f"{words} claim [{(i % papers) + 1}]." for i in range(sentences))
+
+
+def length_state(verdicts: list[dict[str, Any]] | None = None, kept: str | None = None) -> dict[str, Any]:
+    state = state_with(verdicts) | {"sources": [source(n) for n in range(1, 11)], "draft": {"review": long_review(35)}}
+    return state | ({"kept_review": kept} if kept else {})
+
+
+def test_a_long_review_gets_the_exact_number_of_words_to_remove(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(state=length_state())
+    message = agent.length_check(ctx, long_review(34))  # 680 words
+    assert ctx.state["needs_cut"] is True
+    assert message.endswith("Length: the review has 680 words; remove at least 130 words, so it has at most 550.")
+
+
+def test_a_short_enough_review_skips_the_cutter_at_no_cost(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(state=length_state())
+    agent.length_check(ctx, long_review(25))  # 500 words
+    assert ctx.state["needs_cut"] is False
+    reply = agent.skip_when_short_enough(ctx, None)
+    assert reply.content.parts[0].text == long_review(25)
+
+
+def test_a_cut_too_far_keeps_the_version_before(agent: ModuleType) -> None:
+    """q27 went from 707 words to 360: a cutter's version under 400 words or 8 papers is dropped."""
+    ctx = SimpleNamespace(state=length_state(kept=long_review(32)))
+    assert agent.choose_review(ctx, long_review(15)) == long_review(32)  # 300 words: too few
+    assert agent.choose_review(ctx, long_review(25, papers=5)) == long_review(32)  # 5 papers: too few
+    assert agent.choose_review(ctx, long_review(26)) == long_review(26)  # 520 words, 9 papers: kept
+
+
+def test_a_reviser_that_cut_too_far_for_length_starts_again_from_the_draft(agent: ModuleType) -> None:
+    ctx = SimpleNamespace(state=length_state())
+    assert agent.choose_review(ctx, long_review(15)) == long_review(35)
+    # With verdicts, removing rejected claims may shorten it legitimately: kept.
+    ctx = SimpleNamespace(state=length_state(verdicts=[verdict(1, "unsupported")]))
+    assert agent.choose_review(ctx, long_review(15)) == long_review(15)
+
+
+def test_the_cutter_is_told_to_remove_whole_sentences(agent: ModuleType) -> None:
+    prompt = agent.cutter_1.instruction
+    assert "Remove whole sentences" in prompt and "8 different papers" in prompt
+    assert agent.cutter_1.before_model_callback is agent.skip_when_short_enough

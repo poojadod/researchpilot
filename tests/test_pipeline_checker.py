@@ -93,7 +93,10 @@ def test_the_checker_runs_after_check_draft(agent: ModuleType) -> None:
     assert ("check_draft", "citation_checker") in edges
     assert ("citation_checker", "read_verdicts") in edges
     assert ("read_verdicts", "reviser") in edges
-    assert ("reviser", "final_review") in edges
+    # Then the length checks and cutters (step 5.6), then final_review.
+    for step in (("reviser", "length_check_1"), ("length_check_1", "cutter_1"), ("cutter_1", "length_check_2"),
+                 ("length_check_2", "cutter_2"), ("cutter_2", "final_review")):
+        assert step in edges
 
 
 def test_the_message_part_is_plain_text(agent: ModuleType) -> None:

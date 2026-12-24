@@ -352,10 +352,11 @@ def test_the_foundations_guard_allows_only_the_classics_search(agent: ModuleType
     assert refused == {"error": "Use only search_scholar_classics and set_model_response here, not search_scholar."}
 
 
-def test_the_foundations_agent_may_search_3_times(agent: ModuleType) -> None:
-    three = [search_event("run", "search_foundations", [], "search_scholar_classics") for _ in range(3)]
-    assert foundations_guard_says(agent, "search_scholar_classics", three[:2]) is None
-    refused = foundations_guard_says(agent, "search_scholar_classics", three)
+def test_the_foundations_agent_may_search_5_times(agent: ModuleType) -> None:
+    """3 used to block it from fetching missing classics by name (step 5.6)."""
+    five = [search_event("run", "search_foundations", [], "search_scholar_classics") for _ in range(5)]
+    assert foundations_guard_says(agent, "search_scholar_classics", five[:4]) is None
+    refused = foundations_guard_says(agent, "search_scholar_classics", five)
     assert refused["error"].startswith("Search limit reached")
 
 

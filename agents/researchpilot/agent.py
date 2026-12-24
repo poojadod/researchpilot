@@ -5,7 +5,8 @@
     START -> planner -> search_1           ┐
                      -> search_2           ├-> wait_for_searches -> rank_papers -> writer
                      -> search_3           │     -> check_draft -> citation_checker
-                     -> search_foundations ┘     -> read_verdicts -> reviser -> final_review
+                     -> search_foundations ┘     -> read_verdicts -> reviser -> length_check_1
+                                                 -> cutter_1 -> length_check_2 -> cutter_2 -> final_review
 
 - planner (an LlmAgent) names the question's main topic and splits the question into
   3 subtopics with 2 queries each, and saves the plan in session state["plan"].
@@ -28,7 +29,12 @@
 - reviser (an LlmAgent, no tools) keeps supported claims, narrows partial ones, softens
   unchecked ones and removes unsupported and not_found ones, and cuts a review that is
   over 600 words. It is skipped when there's nothing to fix.
-- final_review (Python) checks the revised review again and puts the report beside it.
+- length_check_1/2 (Python) count the words. A review still over 600 words goes to the
+  next cutter with the exact number of words to remove; a version cut too far (under 400
+  words or 8 papers) is dropped for the one before it.
+- cutter_1/2 (LlmAgents, no tools) remove whole sentences until the review is short
+  enough. Skipped, with no model call, when it already is.
+- final_review (Python) checks the review again and puts the report beside it.
 
 Each agent talks to a Bedrock model through LiteLLM; the tools come from our MCP
 servers (see tools.py).
@@ -236,6 +242,7 @@ Create a plan that splits the question into 3 subtopics, so the question can be 
 - Also name the question's main topic: the exact phrase papers use for it, 1 to 4 words,
   such as "speculative decoding". It is used to find the papers that started the field.
 - Do not answer the question. Only plan.
+- Reply with only the JSON object: no markdown, no headings, no explanation.
 """
 
 
@@ -268,8 +275,11 @@ planner = LlmAgent(
     # ADK saves the checked plan in session state["plan"]; the search agents read it there.
     output_key="plan",
     generate_content_config=types.GenerateContentConfig(max_output_tokens=MAX_REPLY_TOKENS),
-    # A reply that isn't a valid Plan raises ValidationError; ADK then runs the planner again.
-    retry_config=RetryConfig(max_attempts=PLANNER_ATTEMPTS, exceptions=[ValidationError]),
+    # A reply that isn't a valid Plan raises ValidationError, and an empty one (only
+    # thinking, no text: it gave no plan and no error in step 5.6) raises EmptyReply;
+    # either way ADK runs the planner again.
+    after_model_callback=retry_empty_reply,
+    retry_config=RetryConfig(max_attempts=PLANNER_ATTEMPTS, exceptions=[ValidationError, EmptyReply]),
 )
 
 
@@ -575,8 +585,9 @@ Main topic: {topic}
 2. Keep a paper only if it introduced, defined or is a best-known example of an idea
    the question asks about. Skip papers that only mention the topic in passing, such as
    the technical report of a model that happens to use it.
-3. If fewer than {most} papers are kept, call search_scholar_classics again with another
-   name papers use for the topic, at most {extra} more times.
+3. If fewer than {most} papers are kept, or a landmark paper you know of is missing, call
+   search_scholar_classics again, with another name papers use for the topic or with the
+   name of that paper, model or benchmark, at most {extra} more times.
 4. Return the ids of the papers you kept (at most {most}), copied exactly from the tool results.
 """
 
@@ -584,10 +595,15 @@ Main topic: {topic}
 # experts; the off-topic ones among them (technical reports) are for the agent to skip.
 CLASSICS_PER_SEARCH = 15
 
+# How many more classics searches search_foundations may make after its planned topic.
+# The traces in step 5.6 showed it trying to fetch missing classics by name (Toolformer,
+# MMLU, REALM, GPT-1) and being refused at 3 searches in all, so it gets 5.
+FOUNDATIONS_EXTRA_SEARCHES = 4
+
 FOUNDATIONS_JOB = SearchJob(
     tool="search_scholar_classics",
     arg="topic",
-    limit=1 + EXTRA_SEARCHES,
+    limit=1 + FOUNDATIONS_EXTRA_SEARCHES,
     planned=lambda state: [state["plan"]["topic"]],
 )
 
@@ -599,7 +615,7 @@ def foundations_prompt(ctx: ReadonlyContext) -> str:
         topic=ctx.state["plan"]["topic"],
         results=CLASSICS_PER_SEARCH,
         most=MOST_PICKED,
-        extra=EXTRA_SEARCHES,
+        extra=FOUNDATIONS_EXTRA_SEARCHES,
     )
 
 
@@ -1057,11 +1073,106 @@ reviser = LlmAgent(
 )
 
 
+# --- Cutting a review that is still too long (step 5.6) --------------------------------
+
+# The traces showed the reviser can't cut to a word count: of 12 drafts over 600 words,
+# 8 were still over 600 after it ("666 -> 664") and one was cut to 360 words. Python
+# counts instead, and asks a cutter to remove an exact number of words, up to twice.
+CUTTER_PROMPT = """\
+You shorten a literature review that is too long.
+The message has the review, then a Length line saying how many words to remove.
+- Remove whole sentences, the least important first, until at least that many words are gone.
+- Don't rewrite, reorder or add anything, and keep each [n] in the sentences you keep.
+- Keep at least {min_papers} different papers cited.
+Reply with the shortened review only.
+"""
+
+
+def cut_too_far(checks: dict[str, Any]) -> bool:
+    """Whether a version has fewer words or papers than the rules ask for."""
+    return checks["words"] < MIN_WORDS or checks["papers_cited"] < MIN_PAPERS_CITED
+
+
+def choose_review(ctx: Context, candidate: str | None) -> str:
+    """Decide which version of the review to keep, save it in state["kept_review"], and return it.
+
+    `candidate` is the latest step's text: the reviser's, or a cutter's.
+    - Empty (gpt-oss can stop with no text): the version kept so far, or the draft.
+    - The reviser's version (nothing kept yet): kept, unless it was cut too far while only
+      cutting for length (no verdicts); then the draft is kept and the cutters shorten it.
+    - A cutter's version: kept, unless it was cut too far; then the one before stays.
+    """
+    draft = ctx.state["draft"]["review"]
+    kept = ctx.state.get("kept_review")
+    text = normalize_citations((candidate or "").strip())
+    if not text:
+        log.warning("The step before sent no text; keeping the last version.")
+        text = kept or draft
+    elif cut_too_far(draft_checks(text, ctx.state["sources"])):
+        if kept is not None:
+            log.warning("A cutter cut the review too far; keeping the version before.")
+            text = kept
+        elif not (ctx.state["verdicts"].get("verdicts") or []):
+            log.warning("The reviser cut the review too far; starting again from the draft.")
+            text = draft
+    ctx.state["kept_review"] = text
+    return text
+
+
+def length_check(ctx: Context, node_input: str) -> str:
+    """Keep the right version (choose_review), then write the next cutter's message with its word count.
+
+    Saves state["needs_cut"]: whether the review is still over MAX_WORDS. The cutter is
+    skipped, at no cost, when it isn't.
+    """
+    review = choose_review(ctx, node_input)
+    words = count_words(review)
+    ctx.state["needs_cut"] = words > MAX_WORDS
+    return (f"Review:\n{review}\n\nLength: the review has {words} words; remove at least "
+            f"{max(words - CUT_TO_WORDS, 0)} words, so it has at most {CUT_TO_WORDS}.")
+
+
+def length_check_1(ctx: Context, node_input: str) -> str:
+    """length_check after the reviser."""
+    return length_check(ctx, node_input)
+
+
+def length_check_2(ctx: Context, node_input: str) -> str:
+    """length_check after the first cutter."""
+    return length_check(ctx, node_input)
+
+
+def skip_when_short_enough(callback_context: Context, llm_request: LlmRequest) -> LlmResponse | None:
+    """The cutters' before_model_callback: hand back the kept review, with no model call, if it isn't too long."""
+    if callback_context.state.get("needs_cut"):
+        return None
+    review = callback_context.state["kept_review"]
+    return LlmResponse(content=types.Content(role="model", parts=[types.Part(text=review)]))
+
+
+def cutter(number: int) -> LlmAgent:
+    """Cutter `number` (1 or 2): removes whole sentences from a review that is still too long."""
+    return LlmAgent(
+        name=f"cutter_{number}",
+        model=bedrock_model("REVISER_MODEL"),
+        description="Removes whole sentences from a review that is still over 600 words.",
+        instruction=CUTTER_PROMPT.format(min_papers=MIN_PAPERS_CITED),
+        include_contents="none",
+        before_model_callback=skip_when_short_enough,
+        after_model_callback=retry_empty_reply,
+        retry_config=RetryConfig(max_attempts=EMPTY_REPLY_ATTEMPTS, exceptions=[EmptyReply]),
+        generate_content_config=types.GenerateContentConfig(max_output_tokens=REVISER_REPLY_TOKENS),
+    )
+
+
+cutter_1, cutter_2 = cutter(1), cutter(2)
+
+
 def final_review(ctx: Context, node_input: str) -> dict[str, Any]:
     """The last step: check the revised review again, and put the checker's report beside it.
 
-    `node_input` is the reviser's reply, the revised review (the draft, if the reply is
-    empty). On top of draft_checks:
+    `node_input` is the last cutter's reply; choose_review decides the version kept (the
+    one before, if the cutter cut too far or sent nothing). On top of draft_checks:
     - "every citation checked by the checker": verdicts came back, with no problems.
     - "no rejected paper still cited": a paper whose claims were all unsupported or
       not_found must no longer be cited (step 3.9 plants one to test this).
@@ -1070,12 +1181,7 @@ def final_review(ctx: Context, node_input: str) -> dict[str, Any]:
     draft = ctx.state["draft"]
     report = ctx.state["verdicts"]
     verdicts = report.get("verdicts") or []
-    if not (node_input or "").strip():
-        # gpt-oss can spend its whole reply on thinking and send no text (step 4.6).
-        # The draft is better than nothing; its checks show whatever it still breaks.
-        log.warning("The reviser sent no text; keeping the draft.")
-        node_input = draft["review"]
-    final = draft_checks(normalize_citations(node_input), ctx.state["sources"])
+    final = draft_checks(choose_review(ctx, node_input), ctx.state["sources"])
     by_paper: dict[int, set[str]] = {}
     for verdict in verdicts:
         by_paper.setdefault(verdict["n"], set()).add(verdict["verdict"])
@@ -1114,6 +1220,10 @@ root_agent = Workflow(
             citation_checker,
             read_verdicts,
             reviser,
+            length_check_1,
+            cutter_1,
+            length_check_2,
+            cutter_2,
             final_review,
         )
     ],

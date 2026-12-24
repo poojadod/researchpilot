@@ -34,13 +34,13 @@ def ctx_with(events: list[Event]) -> SimpleNamespace:
 
 def test_the_prompt_has_the_writers_rules_and_the_search_budget(baseline: ModuleType) -> None:
     prompt = baseline.BASELINE_PROMPT
-    for rule in ("450 to 550 words", "Cite a paper as [n]", "at least 8 different papers", "title or abstract", "up to 15 times", "max_results 10", "search_scholar_classics", "max_results 15"):
+    for rule in ("450 to 550 words", "Cite a paper as [n]", "at least 8 different papers", "title or abstract", "up to 17 times", "max_results 10", "search_scholar_classics", "max_results 15"):
         assert rule in prompt
     assert "References" in prompt
 
 
 def test_the_search_budget_matches_the_four_search_agents(agent: ModuleType, baseline: ModuleType) -> None:
-    assert baseline.MAX_SEARCHES == 3 * agent.MAX_SEARCHES + agent.FOUNDATIONS_JOB.limit == 15
+    assert baseline.MAX_SEARCHES == 3 * agent.MAX_SEARCHES + agent.FOUNDATIONS_JOB.limit == 17
 
 
 def test_only_search_scholar_is_allowed(baseline: ModuleType) -> None:
@@ -51,10 +51,10 @@ def test_only_search_scholar_is_allowed(baseline: ModuleType) -> None:
     assert baseline.baseline_rules(SimpleNamespace(name="search_scholar_classics"), {}, ctx) is None
 
 
-def test_the_sixteenth_search_is_refused(baseline: ModuleType) -> None:
-    ctx = ctx_with([search_event([]) for _ in range(14)])
+def test_the_eighteenth_search_is_refused(baseline: ModuleType) -> None:
+    ctx = ctx_with([search_event([]) for _ in range(16)])
     assert baseline.baseline_rules(SimpleNamespace(name="search_scholar"), {}, ctx) is None
-    ctx = ctx_with([search_event([]) for _ in range(15)])
+    ctx = ctx_with([search_event([]) for _ in range(17)])
     refused = baseline.baseline_rules(SimpleNamespace(name="search_scholar_classics"), {}, ctx)
     assert "Search limit reached" in refused["error"]
 

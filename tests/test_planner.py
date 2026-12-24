@@ -45,4 +45,10 @@ def test_a_broken_plan_is_retried(agent: ModuleType) -> None:
     """gpt-oss sometimes answers in markdown; a reply that isn't a Plan runs the planner again."""
     retry = agent.planner.retry_config
     assert retry.max_attempts == agent.PLANNER_ATTEMPTS == 3
-    assert retry.exceptions == ["ValidationError"]  # ADK matches by name; pydantic's error is named ValidationError
+    assert retry.exceptions == ["ValidationError", "EmptyReply"]
+    assert agent.planner.after_model_callback is agent.retry_empty_reply  # ADK matches by name; pydantic's error is named ValidationError
+
+
+def test_the_planner_is_told_to_reply_with_json_only(agent: ModuleType) -> None:
+    """7 of 30 first replies were markdown in step 5.6."""
+    assert "Reply with only the JSON object" in agent.PLANNER_PROMPT
