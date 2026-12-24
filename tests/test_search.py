@@ -205,6 +205,70 @@ def test_after_2_send_backs_the_answer_is_accepted(agent: ModuleType) -> None:
     assert guard_says(agent, "set_model_response", events) is None
 
 
+# --- The guard: no repeated search (step 5.6) ------------------------------------------
+
+
+def ran(author: str, query: str, call_id: str, tool: str = "search_scholar", answer: dict[str, Any] | None = None) -> list[Event]:
+    """The two session events of one search that ran: the model's call, then its result.
+
+    ADK gives the result the call's id. `answer` is the result; default: no papers.
+    """
+    arg = "topic" if tool == "search_scholar_classics" else "query"
+    call = types.FunctionCall(id=call_id, name=tool, args={arg: query})
+    response = types.FunctionResponse(id=call_id, name=tool, response=answer or {"result": []})
+    return [
+        Event(invocation_id="run", author=author, content=types.Content(role="model", parts=[types.Part(function_call=call)])),
+        Event(invocation_id="run", author=author, content=types.Content(role="user", parts=[types.Part(function_response=response)])),
+    ]
+
+
+def search_guard_says(agent: ModuleType, query: str, events: list[Event]) -> dict[str, str] | None:
+    """Run search agent 2's guard on a search_scholar call for `query`."""
+    tool_context = SimpleNamespace(state={"plan": PLAN}, agent_name="search_2", invocation_id="run", session=SimpleNamespace(events=events))
+    return agent.search_rules(2)(SimpleNamespace(name="search_scholar"), {"query": query}, tool_context)
+
+
+def test_the_same_search_again_is_refused(agent: ModuleType) -> None:
+    answer = search_guard_says(agent, "  RAG   Benchmark ", ran("search_2", "rag benchmark", "a"))
+    assert answer is not None
+    assert answer["error"].startswith(agent.ALREADY_SEARCHED)
+    assert '"RAG   Benchmark"' in answer["error"]
+
+
+def test_a_search_with_different_words_is_not_a_repeat(agent: ModuleType) -> None:
+    assert search_guard_says(agent, "rag benchmark code", ran("search_2", "rag benchmark", "a")) is None
+
+
+def test_the_call_being_checked_is_not_a_repeat_of_itself(agent: ModuleType) -> None:
+    """ADK saves the model's call before running the tool, so the call is already in the history."""
+    being_checked = ran("search_2", "rag benchmark", "a")[:1]  # the call, with no result yet
+    assert search_guard_says(agent, "rag benchmark", being_checked) is None
+
+
+def test_repeats_by_a_sibling_agent_dont_count(agent: ModuleType) -> None:
+    assert search_guard_says(agent, "rag benchmark", ran("search_1", "rag benchmark", "a")) is None
+
+
+def test_a_refused_repeat_doesnt_count_toward_the_limit(agent: ModuleType) -> None:
+    events = ran("search_2", "one", "a") + ran("search_2", "two", "b") + ran("search_2", "three", "c")
+    refusal = {"error": f"{agent.ALREADY_SEARCHED}: you already searched for ..."}
+    events += ran("search_2", "one", "d", answer=refusal) + ran("search_2", "two", "e", answer=refusal)
+    assert search_guard_says(agent, "four", events) is None  # 3 ran, so a 4th may run
+    events += ran("search_2", "four", "f")
+    answer = search_guard_says(agent, "five", events)
+    assert answer is not None and answer["error"].startswith("Search limit reached: you have made 4 searches")
+
+
+def test_the_foundations_agent_cant_repeat_a_classics_search(agent: ModuleType) -> None:
+    events = ran("search_foundations", "GLUE benchmark", "a", tool="search_scholar_classics")
+    tool_context = SimpleNamespace(state={"plan": PLAN}, agent_name="search_foundations", invocation_id="run", session=SimpleNamespace(events=events))
+    guard = agent.search_rules(agent.FOUNDATIONS_JOB)
+    answer = guard(SimpleNamespace(name="search_scholar_classics"), {"topic": "GLUE benchmark"}, tool_context)
+    assert answer is not None and answer["error"].startswith(agent.ALREADY_SEARCHED)
+    other = guard(SimpleNamespace(name="search_scholar_classics"), {"topic": "GLUE multi-task benchmark"}, tool_context)
+    assert other is None
+
+
 def model_reply(run: str, author: str) -> Event:
     """A session event holding one model reply."""
     return Event(

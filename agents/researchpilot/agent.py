@@ -376,6 +376,12 @@ MAX_SEND_BACKS = 2
 # How the guard's answer starts, so the guard can count how often it has sent an agent back.
 NOT_FINISHED = "Not finished"
 
+# How the guard's answer to a repeated search starts. The step 5.6 traces showed agents
+# making the same search again ("ReAct" twice, "GLUE benchmark" three times), which
+# returns the same papers and used up the limit, so a missing classic was then refused.
+# A repeat is refused and doesn't count toward the limit.
+ALREADY_SEARCHED = "Already searched"
+
 # The most searches one agent may make: its 2 planned queries plus EXTRA_SEARCHES.
 MAX_SEARCHES = 2 + EXTRA_SEARCHES
 
@@ -442,15 +448,17 @@ def search_rules(
 
     `job` is a SearchJob, or a subtopic number (1, 2 or 3) for that search agent's job.
     The rules below are written for a subtopic agent; the foundations agent has the
-    same three, with search_scholar_classics, its own limit and its one planned topic.
+    same four, with search_scholar_classics, its own limit and its one planned topic.
 
     ADK calls it before each of the agent's tool calls. Returning a dict answers in the
     tool's place: the tool doesn't run, and the model reads the dict as the result.
-    Returning None lets the tool run as usual. Three rules:
+    Returning None lets the tool run as usual. Four rules:
 
     1. Only search_scholar and set_model_response (ALLOWED_TOOLS).
-    2. At most MAX_SEARCHES searches. After that: "Search limit reached, answer now."
-    3. Before set_model_response, the agent's "I'm done" call, both planned queries must
+    2. No repeated search: a query with the same words as an earlier search that ran is
+       refused ("Already searched"), and the refusal doesn't count as a search.
+    3. At most MAX_SEARCHES searches. After that: "Search limit reached, answer now."
+    4. Before set_model_response, the agent's "I'm done" call, both planned queries must
        have been searched: gpt-oss sometimes skips one, whatever the prompt says. If one
        is missing, the answer names it. The tool didn't run, so ADK doesn't save the
        answer, and the agent carries on: it searches, then answers again. After
@@ -467,12 +475,31 @@ def search_rules(
             return {"error": f"Use only {job.tool} and set_model_response here, not {tool.name}."}
         events = list(this_runs_events(tool_context, tool_context.agent_name))
         if tool.name == job.tool:
-            done = sum(
-                1
+            # The searches that ran: each has a result with its call's id. A refused repeat
+            # has a result too, so it is left out. The call being checked has no result yet.
+            ran = [
+                response
                 for event in events
                 for response in event.get_function_responses()
                 if response.name == job.tool
-            )
+                and not str((response.response or {}).get("error", "")).startswith(ALREADY_SEARCHED)
+            ]
+            ran_ids = {response.id for response in ran if response.id}
+            earlier = {
+                query_words(str(call.args.get(job.arg, "")))
+                for event in events
+                for call in event.get_function_calls()
+                if call.name == job.tool and call.id in ran_ids and call.args
+            }
+            query = str(args.get(job.arg, ""))
+            if query_words(query) in earlier:
+                return {
+                    "error": f'{ALREADY_SEARCHED}: you already searched for "{query.strip()}", '
+                    "and the same search returns the same papers. This doesn't count toward "
+                    "your limit. Search for something different, or call set_model_response "
+                    "with your final ids."
+                }
+            done = len(ran)
             if done >= job.limit:
                 return {
                     "error": f"Search limit reached: you have made {done} searches. "
