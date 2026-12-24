@@ -1,0 +1,37 @@
+# Step 6.1: lint and the offline tests on every push and pull request.
+# No secrets, no models, no internet calls from the tests: fake HTTP replies,
+# MCP's in-memory client and fake models only, so this costs nothing.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# Read the code, nothing more.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still going for the older one.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # uv installs the Python in .python-version (3.13) and the exact
+      # package versions in uv.lock.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      # --locked fails if uv.lock doesn't match pyproject.toml.
+      - run: uv sync --locked
+
+      - run: uv run ruff check .
+
+      - run: uv run pytest -q
