@@ -36,18 +36,26 @@ from google.genai import types
 # Either way it is the same module, so both apps share one Scholar server (one rate limit).
 try:
     from researchpilot import agent as pipeline
-    from researchpilot.tools import keep_structured_result, scholar_tools
+    from researchpilot.tools import (
+        OnlyTheseTools,
+        keep_structured_result,
+        scholar_tools,
+    )
 except ImportError:
     from agents.researchpilot import agent as pipeline
-    from agents.researchpilot.tools import keep_structured_result, scholar_tools
+    from agents.researchpilot.tools import (
+        OnlyTheseTools,
+        keep_structured_result,
+        scholar_tools,
+    )
 
 AGENT_NAME = "single_agent"
 
 # The same search budget as the pipeline's four search agents together (3 x 4 + 3).
 MAX_SEARCHES = 3 * pipeline.MAX_SEARCHES + pipeline.FOUNDATIONS_JOB.limit
 
-# The tools it may use: the two the pipeline's search agents use.
-SEARCH_TOOLS = ("search_scholar", "search_scholar_classics")
+# The tools it sees and may use: the two the pipeline's search agents use.
+SEARCH_TOOLS = pipeline.TOOLS_FOR[AGENT_NAME]
 # A hard stop, so one confused run can't cost dollars: about one call per search,
 # plus room to write. Each call re-reads every search result so far.
 MAX_MODEL_CALLS = 16
@@ -113,7 +121,7 @@ single_agent = LlmAgent(
     model=pipeline.bedrock_model("BASELINE_MODEL"),
     description="One agent that searches and writes a cited review by itself.",
     instruction=BASELINE_PROMPT,
-    tools=[scholar_tools],
+    tools=[OnlyTheseTools(scholar_tools, SEARCH_TOOLS)],
     before_tool_callback=baseline_rules,
     before_model_callback=stop_runaway,
     after_tool_callback=keep_structured_result,

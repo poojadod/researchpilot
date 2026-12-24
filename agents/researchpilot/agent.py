@@ -66,7 +66,7 @@ from google.adk.workflow import JoinNode, RetryConfig, Workflow
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 
-from .tools import keep_structured_result, scholar_tools
+from .tools import OnlyTheseTools, keep_structured_result, scholar_tools
 
 # Warnings go through Python's logging, which adk web prints in its terminal.
 log = logging.getLogger(__name__)
@@ -132,6 +132,36 @@ def bedrock_model(role: str, *, answer_by_tool: bool = False) -> LiteLlm:
 # and Bedrock then refused every later request that carried it in the history.
 TOOL_NAME = re.compile(r"[A-Za-z0-9_-]+")
 
+# The search tools each agent sees (OnlyTheseTools) and may call. ADK adds
+# set_model_response to the search agents itself, and every agent may call it.
+TOOLS_FOR: dict[str, tuple[str, ...]] = {
+    "search_1": ("search_scholar",),
+    "search_2": ("search_scholar",),
+    "search_3": ("search_scholar",),
+    "search_foundations": ("search_scholar_classics",),
+    "single_agent": ("search_scholar", "search_scholar_classics"),
+}
+ANSWER_TOOL = "set_model_response"
+
+
+def allowed_tool_for(agent_name: str, name: str) -> str:
+    """The tool a garbled call most likely meant, among the ones this agent may use.
+
+    `name` is the garbled name's valid start. Kept if the agent may use it; otherwise the
+    agent's only tool that starts with it ("search_scholar" for search_foundations is
+    search_scholar_classics), or the agent's only search tool. Failing that, kept as it is,
+    and ADK tells the model the tool doesn't exist.
+    """
+    tools = TOOLS_FOR.get(agent_name, ())
+    if name in (*tools, ANSWER_TOOL):
+        return name
+    starting = [tool for tool in tools if name and tool.startswith(name)]
+    if len(starting) == 1:
+        return starting[0]
+    if len(tools) == 1:
+        return tools[0]
+    return name or "unknown_tool"
+
 
 class EmptyReply(Exception):
     """A model reply with no text and no tool call: nothing for the step to pass on."""
@@ -150,17 +180,19 @@ def reply_summary(llm_response: LlmResponse) -> str:
 def repair_tool_names(callback_context: Context, llm_response: LlmResponse) -> None:
     """after_model_callback: fix a garbled tool name before ADK runs the call or saves it.
 
-    Keeps the name's first run of allowed characters ("search_scholar<|x|>" becomes
-    "search_scholar"). Fixing it here, before the reply is saved, matters: a saved bad
-    name would be sent back to Bedrock with every later request, and each would fail.
-    Changes the reply in place and returns None, so other callbacks still run.
+    gpt-oss sometimes leaks its own message markers into the name:
+    "search_scholar<|channel|>commentary". This keeps the name's first run of allowed
+    characters, then maps it to a tool this agent may use (allowed_tool_for). Fixing it
+    here, before the reply is saved, matters: a saved bad name would be sent back to
+    Bedrock with every later request, and each would fail. Changes the reply in place and
+    returns None, so other callbacks still run.
     """
     parts = llm_response.content.parts if llm_response.content and llm_response.content.parts else []
     for part in parts:
         call = part.function_call
         if call and call.name and not TOOL_NAME.fullmatch(call.name):
             start = TOOL_NAME.match(call.name)
-            fixed = start.group(0) if start else "unknown_tool"
+            fixed = allowed_tool_for(callback_context.agent_name, start.group(0) if start else "")
             log.warning("%s sent a garbled tool name %r; using %r.", callback_context.agent_name, call.name, fixed)
             call.name = fixed
 
@@ -169,8 +201,10 @@ def retry_empty_reply(callback_context: Context, llm_response: LlmResponse) -> N
     """after_model_callback: raise EmptyReply when a reply has no text and no tool call.
 
     gpt-oss sometimes ends a reply with only its thinking (3 of 30 questions in step 4.6,
-    even with 8,192 tokens of room). The error makes the Workflow run the step again (its
-    retry_config), and the log line records why the reply ended, to find the real cause.
+    even with 8,192 tokens of room). The log caught one: finish reason STOP after 282
+    tokens, 249 of them thinking, and no text. So the model simply stopped, it didn't run
+    out of room; asking again works. The error makes the Workflow run the step again (its
+    retry_config), and the log line records why the reply ended.
     """
     parts = llm_response.content.parts if llm_response.content and llm_response.content.parts else []
     if any(part.function_call for part in parts) or any((part.text or "").strip() and not part.thought for part in parts):
@@ -494,11 +528,9 @@ def search_agent(number: int) -> LlmAgent:
         model=bedrock_model("SEARCH_MODEL", answer_by_tool=True),
         description=f"Finds papers on subtopic {number} of the plan with search_scholar.",
         instruction=search_prompt(number),
-        # The shared Semantic Scholar toolset (search_scholar, and get_scholar_papers,
-        # which search_rules refuses).
-        # All three agents use this one object, so they share one server process and
-        # its one-request-per-second rate limit.
-        tools=[scholar_tools],
+        # Only search_scholar, from the shared Semantic Scholar toolset: all the agents
+        # share its one server process and its one-request-per-second rate limit.
+        tools=[OnlyTheseTools(scholar_tools, TOOLS_FOR[f"search_{number}"])],
         # Keeps the agent to its tools, its search limit and its planned queries.
         before_tool_callback=search_rules(number),
         # Stops an agent that keeps going, handing in what it found.
@@ -572,7 +604,7 @@ foundations_agent = LlmAgent(
     model=bedrock_model("SEARCH_MODEL", answer_by_tool=True),
     description="Finds the papers that started the field, with search_scholar_classics.",
     instruction=foundations_prompt,
-    tools=[scholar_tools],
+    tools=[OnlyTheseTools(scholar_tools, TOOLS_FOR[FOUNDATIONS])],
     before_tool_callback=search_rules(FOUNDATIONS_JOB),
     before_model_callback=stop_when_too_long,
     after_tool_callback=keep_structured_result,

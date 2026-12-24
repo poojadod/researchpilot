@@ -19,7 +19,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.tools import BaseTool, ToolContext
+from google.adk.tools.base_toolset import BaseToolset
 from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
 from mcp import StdioServerParameters
 
@@ -65,6 +67,31 @@ arxiv_tools = server_toolset("servers.arxiv_server")
 # search_scholar and get_scholar_papers. Without S2_API_KEY the server still works,
 # through Semantic Scholar's slower shared pool, and logs a warning.
 scholar_tools = server_toolset("servers.scholar_server", env_names=("S2_API_KEY",))
+
+
+class OnlyTheseTools(BaseToolset):
+    """One agent's view of a shared toolset: only the tools named.
+
+    Every agent used to see all of a server's tools, and its guard refused the wrong ones
+    afterwards. gpt-oss kept trying tools it could see but mustn't use, sometimes with a
+    garbled name (step 4.6: search_foundations tried search_scholar 7 times in one run).
+    Showing each agent only its own tools removes the temptation.
+
+    It wraps the shared toolset rather than making a new one, so there is still one
+    server process and one rate limit for every agent.
+    """
+
+    def __init__(self, toolset: BaseToolset, names: tuple[str, ...]) -> None:
+        super().__init__(tool_filter=list(names))
+        self._toolset = toolset
+
+    async def get_tools(self, readonly_context: ReadonlyContext | None = None) -> list[BaseTool]:
+        """The shared toolset's tools, keeping only the names given."""
+        tools = await self._toolset.get_tools(readonly_context)
+        return [tool for tool in tools if self._is_tool_selected(tool, readonly_context)]
+
+    async def close(self) -> None:
+        """Leave the shared toolset running: other agents still use it, and its owner closes it."""
 
 
 def keep_structured_result(

@@ -118,7 +118,7 @@ def test_the_baseline_is_one_agent_then_one_python_step(baseline: ModuleType) ->
     edges = {(edge.from_node.name, edge.to_node.name) for edge in baseline.root_agent.graph.edges}
     assert ("single_agent", "read_baseline") in edges
     assert len(edges) == 2  # START -> single_agent -> read_baseline, nothing else
-    assert baseline.single_agent.tools[0] is baseline.scholar_tools
+    assert baseline.single_agent.tools[0]._toolset is baseline.scholar_tools  # a view of the shared toolset
 
 
 def test_read_baseline_reads_gpt_oss_style_citations(baseline: ModuleType) -> None:
