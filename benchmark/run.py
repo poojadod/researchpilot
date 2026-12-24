@@ -53,28 +53,36 @@ async def run_one(system: str, root_agent: Any, question: dict[str, Any]) -> dic
     Tokens come from each model reply's usage in ADK's events; the checker's own Claude
     cost is in its report, not here.
     """
+    # Loaded here, after the system's agents: importing the package builds the pipeline.
+    from agents.researchpilot.tracing import question_trace
+
     runner = Runner(app_name=system, agent=root_agent, session_service=InMemorySessionService())
     session = await runner.session_service.create_session(app_name=system, user_id="bench")
     message = types.Content(role="user", parts=[types.Part(text=question["question"])])
     start, final, tokens_in, tokens_out, cost = time.monotonic(), None, 0, 0, 0.0
-    async for event in runner.run_async(user_id="bench", session_id=session.id, new_message=message):
-        usage = event.usage_metadata
-        model = model_for(event.author)
-        if usage and model:
-            used_in, used_out = usage.prompt_token_count or 0, usage.candidates_token_count or 0
-            tokens_in, tokens_out = tokens_in + used_in, tokens_out + used_out
-            cost += token_cost(model, used_in, used_out)
-        if getattr(event, "output", None) is not None:
-            final = event.output
-    return {
-        "system": system,
-        "question": question["id"],
-        "seconds": round(time.monotonic() - start, 1),
-        "tokens_in": tokens_in,
-        "tokens_out": tokens_out,
-        "cost_usd": round(cost, 6),
-        "answer": final,
-    }
+    # One trace per question when tracing is on (Phase 5); every step nests under it.
+    with question_trace(system, question) as trace:
+        async for event in runner.run_async(user_id="bench", session_id=session.id, new_message=message):
+            usage = event.usage_metadata
+            model = model_for(event.author)
+            if usage and model:
+                used_in, used_out = usage.prompt_token_count or 0, usage.candidates_token_count or 0
+                tokens_in, tokens_out = tokens_in + used_in, tokens_out + used_out
+                cost += token_cost(model, used_in, used_out)
+            if getattr(event, "output", None) is not None:
+                final = event.output
+        result = {
+            "system": system,
+            "question": question["id"],
+            "seconds": round(time.monotonic() - start, 1),
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "cost_usd": round(cost, 6),
+            "answer": final,
+        }
+        answer = final if isinstance(final, dict) else {}
+        trace.update(output={k: answer.get(k) for k in ("words", "papers_cited", "checks")} | {"cost_usd": result["cost_usd"]})
+    return result
 
 
 # How many times a question may run when it crashes or comes back empty. The same for
@@ -148,6 +156,7 @@ async def main(system: str, which: str) -> None:
                   f"{' FAILED: ' + result['error'] if result.get('error') else ''} -> {save(result)}", flush=True)
     finally:
         await pipeline.scholar_tools.close()
+        importlib.import_module("agents.researchpilot.tracing").flush()
 
 
 if __name__ == "__main__":

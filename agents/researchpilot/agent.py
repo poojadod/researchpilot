@@ -67,9 +67,14 @@ from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 
 from .tools import OnlyTheseTools, keep_structured_result, scholar_tools
+from .tracing import start_tracing
 
 # Warnings go through Python's logging, which adk web prints in its terminal.
 log = logging.getLogger(__name__)
+
+# Tracing to Langfuse, if it is set up in .env (see tracing.py). Started here, as the
+# pipeline loads, so adk web runs are traced too; the benchmark labels each question.
+start_tracing()
 
 # The most tokens one reply may use. gpt-oss "thinks" before it answers, and that
 # thinking counts toward this cap too. 2,048 tokens cost at most about $0.0012 on
