@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q30",
-  "words": 457,
-  "papers_cited": 10,
-  "seconds": 22.3,
-  "cost_usd": 0.004043,
+  "words": 558,
+  "papers_cited": 8,
+  "seconds": 19.0,
+  "cost_usd": 0.003492,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -14,17 +14,18 @@
     "arXiv:2304.08485"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.9,
-  "faithfulness": 0.9,
-  "pairs_judged": 10,
+  "citation_accuracy": 0.875,
+  "faithfulness": 0.875,
+  "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 2,
+      "n": 1,
       "id": "arXiv:2109.01134",
-      "claim": "Prompt‑based adaptation soon followed: Context Optimization (CoOp) replaces hand‑crafted text prompts with learnable vectors, enabling few‑shot transfer by conditioning the language encoder on visual features ."
+      "claim": "Early work highlighted a “dual‑stream” design, in which a vision encoder produces embeddings that are projected into the same space as language model hidden states, and a simple projection layer is learned to align the two streams ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005968
+  "judge_cost_usd": 0.005161
 }

@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q01",
-  "seconds": 33.9,
-  "tokens_in": 99908,
-  "tokens_out": 8713,
-  "cost_usd": 0.020214,
+  "seconds": 33.1,
+  "tokens_in": 68596,
+  "tokens_out": 7701,
+  "cost_usd": 0.01491,
   "answer": {
-    "review": "Retrieval‑augmented generation (RAG) improves language models on knowledge‑intensive tasks by coupling parametric language understanding with external, up‑datable memory sources.  \n\nThe seminal work on RAG introduced a general‑purpose fine‑tuning recipe that pairs a pre‑trained seq2seq model with a dense vector index of Wikipedia accessed by a neural retriever, showing that conditioning generation on retrieved passages yields more specific, diverse and factual language than a parametric‑only baseline and sets new results on open‑domain question answering [1].  \n\nArchitecturally, recent proposals broaden the RAG paradigm.  A hardware‑oriented design embeds processing‑in‑memory (PIM) and processing‑near‑memory (PNM) within HBM to accelerate the GEMV‑heavy attention of the language model and the lookup‑intensive retriever, achieving large speed and energy gains for batched RAG workloads [2].  OpenRAG presents a modular, open‑source stack (generator, retriever, indexer, orchestration) that enables seamless customization for personalized learning applications and reports increased learner engagement [3].  The CL‑RAG system adapts enterprise‑grade RAG components to real‑time robot control, demonstrating improved instruction comprehension and semantic robustness in bipedal and inspection scenarios [5].  HybRAG further enriches the architecture by jointly integrating a semantic node‑level retriever with a structural path‑level retriever, constructing hybrid subgraphs that align semantic proximity and relational structure, which leads to better answer accuracy on complex KG‑QA benchmarks [6].  \n\nPerformance evaluations confirm that the external memory component directly benefits knowledge‑intensive behavior.  The KILT benchmark shows that a shared dense index coupled with a seq2seq model outperforms many task‑specific baselines on fact‑checking, open‑domain QA, dialogue, entity linking and slot filling, while also providing provenance for decisions [7].  MIRAGE introduces a QA dataset and novel metrics (noise vulnerability, context acceptability, etc.) for dissecting retrieval versus generation quality, revealing how different retriever‑LLM pairings affect adaptability [8].  Retrieval‑augmented translation models raise idiomatic translation accuracy by up to 13 % absolute when combined with loss weighting for idiom‑rich sentences [9].  In molecular machine learning, integrating neural graph matching into a retrieval‑augmented pipeline (MARASON) improves top‑1 accuracy from 19 % to 28 % for mass‑spectrum simulation, outperforming both naive RAG and traditional graph matching approaches [10].  LexKeyPlan adds anticipatory keyphrase planning to legal text generation, aligning retrieval with future content and thereby enhancing factual accuracy and coherence on European Court of Human Rights cases [11].  \n\nTraining and inference techniques target tighter integration of retrieval and generation.  LightRAG incorporates graph‑structured indexing and a dual‑level retrieval system, achieving higher retrieval accuracy and faster response times while supporting incremental updates of the knowledge base [12].  End‑to‑end differentiable training of a multi‑document reader and retriever treats retrieval sets as latent variables, enabling gradient flow from answer generation back to the retriever and yielding consistent gains on OpenQA benchmarks [13].  PathRAG prunes redundant information by extracting relational paths from a graph index and converting them to textual prompts, which leads to more logical and coherent generations across multiple datasets [14].  Separate end‑to‑end training of neural retrievers, combined with unsupervised pre‑training (Inverse Cloze Task) and supervised fine‑tuning, raises top‑20 retrieval accuracy on Natural Questions to 84 % and improves answer extraction beyond prior models such as REALM and RAG [15].  Finally, HiRAG exploits hierarchical knowledge during indexing and retrieval, demonstrating significant performance improvements over existing baselines in domain‑specific settings [16].  \n\nTogether, these studies illustrate that RAG enhances language models on knowledge‑intensive tasks by providing explicit, up‑datable evidence, enabling richer reasoning over structured and hierarchical knowledge, and supporting training regimes that align retrieval signals with downstream generation objectives.",
+    "review": "Retrieval‑augmented generation (RAG) improves language models by coupling their internal parametric knowledge with external information sources, thereby addressing factual inaccuracy and limited updatability on knowledge‑intensive tasks.  \n\nFoundational work introduced the core idea of RAG as a combination of a pretrained seq2seq generator with a dense Wikipedia index accessed by a neural retriever, showing more specific, diverse and factual language than a parametric‑only baseline and setting new results on open‑domain QA [1].  Building on this, Self‑RAG equipped a single LM with on‑demand retrieval and self‑reflection tokens, enabling adaptive retrieval such that factuality and citation accuracy were markedly improved across QA, reasoning and long‑form generation tasks [2].  Active Retrieval‑Augmented Generation (FLARE) further generalized RAG by letting the model predict upcoming sentences, issue retrieval queries during generation, and regenerate low‑confidence content, achieving competitive performance on several long‑form knowledge‑intensive benchmarks [3].  \n\nResearch on integration methods has mapped the evolution of RAG architectures.  A comprehensive survey categorized RAG into Naive, Advanced and Modular paradigms and described the tripartite foundation of retrieval, generation and augmentation techniques [4].  GraphRAG extended this view by exploiting graph‑based indexing and graph‑guided retrieval to capture relational knowledge, enabling more precise, context‑aware responses [5].  In the medical domain, the MIRAGE benchmark demonstrated that pairing diverse medical corpora with suitable retrievers can raise LLM accuracy by up to 18 % over chain‑of‑thought prompting, effectively bringing GPT‑3.5‑level models to GPT‑4‑level performance [6].  LightRAG introduced a dual‑level retrieval system that fuses graph structures with vector representations, markedly improving retrieval accuracy and latency while supporting incremental updates [7].  More recently, Agentic RAG embedded autonomous AI agents that plan, reflect and collaborate to steer retrieval strategies dynamically, offering flexible, scalable reasoning for complex applications such as healthcare and finance [8].  \n\nEmpirical evaluations across benchmarks confirm that RAG tangibly benefits knowledge‑intensive tasks.  Leveraging retrieved passages enables seq2seq models to aggregate evidence from multiple sources, yielding state‑of‑the‑art results on Natural Questions and TriviaQA and showing performance gains that grow with the number of passages retrieved [9].  PullNet’s iterative retrieve‑and‑reason loop constructs question‑specific subgraphs over text and knowledge‑base resources, achieving strong improvements on multi‑hop QA compared with prior systems [10].  Knowledge‑Augmented Reasoning Distillation (KARD) fine‑tunes small LMs with retrieved rationales and a neural reranker, allowing a 250 M‑parameter T5 model to surpass larger 3 B models on MedQA‑USMLE, StrategyQA and OpenbookQA [11].  Search‑in‑the‑Chain (SearChain) creates a Chain‑of‑Query where each node’s answer is verified by IR, correcting inconsistencies and providing provenance, which boosts accuracy on multi‑hop QA, slot filling, fact‑checking and long‑form generation tasks [12].  \n\nWhile RAG mitigates hallucinations and improves factuality, it also introduces new challenges.  A recent review highlighted that RAG methods substantially enhance factual consistency compared with pure generation, but underscore the need for robust fact‑checking frameworks and reliable external evidence [14].  Optimizing BM25‑guided traversal for learned sparse representations balances relevance and speed, yet mismatches between BM25 and sparse models can cause relevance loss if not carefully aligned [15].  Hyperparameter optimisation of RAG components (embedding model, top‑k, temperature, reranker threshold) demonstrated trade‑offs between latency and faithfulness, with Bayesian optimisation achieving the best composite quality score for chatbot deployments [16].  Continuous‑update scenarios expose staleness‑latency trade‑offs; EviDex’s provenance‑weighted evidence‑path indexing offers low‑latency, fresh retrieval while preserving exact top‑B rankings, addressing these operational concerns [17].  Finally, conformal factuality control applied to multi‑hop RAG raises the proportion of fully supported claims to above 95 % at stringent confidence levels, albeit at the cost of retaining fewer generated claims, illustrating the balance between reliability and coverage that must be managed in practice [18].",
     "sources": [
       {
         "n": 1,
@@ -17,105 +17,119 @@
       },
       {
         "n": 2,
-        "id": "DOI:10.1145/3725843.3756020",
-        "title": "Accelerating Retrieval Augmented Language Model via PIM and PNM Integration",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d6e406790b8e7993c15c2d5a25c80587b4428f30"
+        "id": "arXiv:2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ddbd8fe782ac98e9c64dd98710687a962195dd9b"
       },
       {
         "n": 3,
-        "id": "DOI:10.1109/icairc64177.2024.10900069",
-        "title": "OpenRAG: Open-source Retrieval-Augmented Generation Architecture for Personalized Learning",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f6e8e64334f784b498d7e2159872992ffde82c8f"
+        "id": "arXiv:2305.06983",
+        "title": "Active Retrieval Augmented Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/88884b8806262a4095036041e3567d450dba39f7"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/46f9f7b8f88f72e12cbdb21e3311f995eb6e65c5"
       },
       {
         "n": 5,
-        "id": "DOI:10.1109/wrcsara68202.2025.11194943",
-        "title": "CL-RAG: A Closed-Loop Multimodal Retrieval-Augmented Generation Architecture for Robust Human-Robot Control Interaction",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2812b106fa6032dad16257f3aa80eeeaf94e18e8"
+        "id": "arXiv:2408.08921",
+        "title": "Graph Retrieval-Augmented Generation: A Survey",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9ab45aa875b56335303398e84a59a3756cd9d530"
       },
       {
         "n": 6,
-        "id": "DOI:10.3390/app16052244",
-        "title": "Hybrid Retrieval-Augmented Generation: Semantic and Structural Integration for Large Language Model Reasoning",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/dcba616e881d3abf7f0f046fe562fa0169b0a2d6"
+        "id": "arXiv:2402.13178",
+        "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b798cf6af813638fab09a8af6ad0f3df6c241485"
       },
       {
         "n": 7,
-        "id": "arXiv:2009.02252",
-        "title": "KILT: a Benchmark for Knowledge Intensive Language Tasks",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/3af229f3da1bd24378fd8d76c88fd393b4464058"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:2504.17137",
-        "title": "MIRAGE: A Metric-Intensive Benchmark for Retrieval-Augmented Generation Evaluation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/1f3332443c19238a2799f9f9c7878c97b76b4ad2"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2310.07081",
-        "title": "Crossing the Threshold: Idiomatic Machine Translation through Retrieval Augmentation and Loss Weighting",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/b4987da792dd45a84232cfb06d71b1c2ec488f38"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2502.17874",
-        "title": "Neural Graph Matching Improves Retrieval Augmented Generation in Molecular Machine Learning",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d0a078604a8797efd104c6d35b88511b5f7a0e07"
-      },
-      {
-        "n": 11,
-        "id": "DOI:10.18653/v1/2025.acl-short.32",
-        "title": "LexKeyPlan: Planning with Keyphrases and Retrieval Augmentation for Legal Text Generation: A Case Study on European Court of Human Rights Cases",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/42bfffbc4140e882bd49f2a953a64bb3f3d5a165"
-      },
-      {
-        "n": 12,
         "id": "arXiv:2410.05779",
         "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/1ea143c34b9bc359780f79ba4d68dee68bcc1129"
       },
       {
-        "n": 13,
-        "id": "arXiv:2106.05346",
-        "title": "End-to-End Training of Multi-Document Reader and Retriever for Open-Domain Question Answering",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/6d4a9f1c41b078846901362ba0dce8295dd6a2a8"
+        "n": 8,
+        "id": "arXiv:2501.09136",
+        "title": "Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/ba7952e7c4fb891c36980ca19f94251257da6eb7"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2007.01282",
+        "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/ea8c46e193d5121e440daf96edfd15a47151c293"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:1904.09537",
+        "title": "PullNet: Open Domain Question Answering with Iterative Retrieval on Knowledge Bases and Text",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/71c7104eaed93497824cf197949c77e7d6cb36d3"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2305.18395",
+        "title": "Knowledge-Augmented Reasoning Distillation for Small Language Models in Knowledge-Intensive Tasks",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ebf3a59aacdd9982283d7f41229ee2a93800d6ef"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2304.14732",
+        "title": "Search-in-the-Chain: Interactively Enhancing Large Language Models with Search for Knowledge-intensive Tasks",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/d47b9407cf0938e9f15ce019031d7cd63b308a01"
       },
       {
         "n": 14,
-        "id": "arXiv:2502.14902",
-        "title": "PathRAG: Pruning Graph-based Retrieval Augmented Generation with Relational Paths",
+        "id": "arXiv:2508.03860",
+        "title": "Hallucination to truth: a review of fact-checking and factuality evaluation in large language models",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/00e92a3b206b7acb75ddb6dfc5fdaa80190cec78"
+        "url": "https://www.semanticscholar.org/paper/f60bb389d81905a12c3bc2fe329419d11358c214"
       },
       {
         "n": 15,
-        "id": "arXiv:2101.00408",
-        "title": "End-to-End Training of Neural Retrievers for Open-Domain Question Answering",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/6658f682d31d017db54382daf31a99f77620d989"
+        "id": "arXiv:2305.01203",
+        "title": "Optimizing Guided Traversal for Fast Learned Sparse Retrieval",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/6d3c98b4844b9cfced8abb9c104ac4a9783e071e"
       },
       {
         "n": 16,
-        "id": "arXiv:2503.10150",
-        "title": "Retrieval-Augmented Generation with Hierarchical Knowledge",
+        "id": "DOI:10.1109/icera66156.2025.11087302",
+        "title": "Optimizing Retrieval-Augmented Generation Chatbot with Hyperparameter Tuning",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d00b9b7a22fa0f90a80bcdbd16f03d6a5f6017ba"
+        "url": "https://www.semanticscholar.org/paper/130b9c6f1fed24e5fc07a00d1602f884aaf8c7a5"
+      },
+      {
+        "n": 17,
+        "id": "DOI:10.1145/3805636",
+        "title": "EviDex: Provenance-Weighted Evidence-Path Indexing for Fresh and Auditable Retrieval under Continuous Updates",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/fd6a0f8dc5a09006f87fca0005b0b0ce287107a1"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:2609.38222",
+        "title": "Conformal Factuality Control for Multi-Hop Retrieval-Augmented Generation",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/b471eac7db93d18cd6fca298d4d4fe4313181476"
       }
     ],
-    "words": 539,
-    "papers_cited": 15,
+    "words": 561,
+    "papers_cited": 17,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -124,7 +138,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Retrieval‑augmented generation (RAG) improves language models on knowledge‑intensive tasks by coupling parametric language understanding with external, up‑datable memory sources.  \n\nThe seminal work on RAG introduced a general‑purpose fine‑tuning recipe that pairs a pre‑trained seq2seq model with a dense vector index of Wikipedia accessed by a neural retriever, showing that conditioning generation on retrieved passages yields more specific, diverse and factual language than a parametric‑only baseline and sets new results on open‑domain question answering [1].  \n\nArchitecturally, recent proposals broaden the RAG paradigm.  A hardware‑oriented design embeds processing‑in‑memory (PIM) and processing‑near‑memory (PNM) within HBM to accelerate the GEMV‑heavy attention of the language model and the lookup‑intensive retriever, achieving large speed and energy gains for batched RAG workloads [2].  OpenRAG presents a modular, open‑source stack (generator, retriever, indexer, orchestration) that enables seamless customization for personalized learning applications and reports increased learner engagement [3].  The CL‑RAG system adapts enterprise‑grade RAG components to real‑time robot control, demonstrating improved instruction comprehension and semantic robustness in bipedal and inspection scenarios [5].  HybRAG further enriches the architecture by jointly integrating a semantic node‑level retriever with a structural path‑level retriever, constructing hybrid subgraphs that align semantic proximity and relational structure, which leads to better answer accuracy on complex KG‑QA benchmarks [6].  \n\nPerformance evaluations confirm that the external memory component directly benefits knowledge‑intensive behavior.  The KILT benchmark shows that a shared dense index coupled with a seq2seq model outperforms many task‑specific baselines on fact‑checking, open‑domain QA, dialogue, entity linking and slot filling, while also providing provenance for decisions [7].  MIRAGE introduces a QA dataset and novel metrics (noise vulnerability, context acceptability, etc.) for dissecting retrieval versus generation quality, revealing how different retriever‑LLM pairings affect adaptability [8].  Retrieval‑augmented translation models raise idiomatic translation accuracy by up to 13 % absolute when combined with loss weighting for idiom‑rich sentences [9].  In molecular machine learning, integrating neural graph matching into a retrieval‑augmented pipeline (MARASON) improves top‑1 accuracy from 19 % to 28 % for mass‑spectrum simulation, outperforming both naive RAG and traditional graph matching approaches [10].  LexKeyPlan adds anticipatory keyphrase planning to legal text generation, aligning retrieval with future content and thereby enhancing factual accuracy and coherence on European Court of Human Rights cases [11].  \n\nTraining and inference techniques target tighter integration of retrieval and generation.  LightRAG incorporates graph‑structured indexing and a dual‑level retrieval system, achieving higher retrieval accuracy and faster response times while supporting incremental updates of the knowledge base [12].  End‑to‑end differentiable training of a multi‑document reader and retriever treats retrieval sets as latent variables, enabling gradient flow from answer generation back to the retriever and yielding consistent gains on OpenQA benchmarks [13].  PathRAG prunes redundant information by extracting relational paths from a graph index and converting them to textual prompts, which leads to more logical and coherent generations across multiple datasets [14].  Separate end‑to‑end training of neural retrievers, combined with unsupervised pre‑training (Inverse Cloze Task) and supervised fine‑tuning, raises top‑20 retrieval accuracy on Natural Questions to 84 % and improves answer extraction beyond prior models such as REALM and RAG [15].  Finally, HiRAG exploits hierarchical knowledge during indexing and retrieval, demonstrating significant performance improvements over existing baselines in domain‑specific settings [16].  \n\nTogether, these studies illustrate that RAG enhances language models on knowledge‑intensive tasks by providing explicit, up‑datable evidence, enabling richer reasoning over structured and hierarchical knowledge, and supporting training regimes that align retrieval signals with downstream generation objectives.",
+    "first_draft": "Retrieval‑augmented generation (RAG) improves language models by coupling their internal parametric knowledge with external information sources, thereby addressing factual inaccuracy and limited updatability on knowledge‑intensive tasks.  \n\nFoundational work introduced the core idea of RAG as a combination of a pretrained seq2seq generator with a dense Wikipedia index accessed by a neural retriever, showing more specific, diverse and factual language than a parametric‑only baseline and setting new results on open‑domain QA [1].  Building on this, Self‑RAG equipped a single LM with on‑demand retrieval and self‑reflection tokens, enabling adaptive retrieval such that factuality and citation accuracy were markedly improved across QA, reasoning and long‑form generation tasks [2].  Active Retrieval‑Augmented Generation (FLARE) further generalized RAG by letting the model predict upcoming sentences, issue retrieval queries during generation, and regenerate low‑confidence content, achieving competitive performance on several long‑form knowledge‑intensive benchmarks [3].  \n\nResearch on integration methods has mapped the evolution of RAG architectures.  A comprehensive survey categorized RAG into Naive, Advanced and Modular paradigms and described the tripartite foundation of retrieval, generation and augmentation techniques [4].  GraphRAG extended this view by exploiting graph‑based indexing and graph‑guided retrieval to capture relational knowledge, enabling more precise, context‑aware responses [5].  In the medical domain, the MIRAGE benchmark demonstrated that pairing diverse medical corpora with suitable retrievers can raise LLM accuracy by up to 18 % over chain‑of‑thought prompting, effectively bringing GPT‑3.5‑level models to GPT‑4‑level performance [6].  LightRAG introduced a dual‑level retrieval system that fuses graph structures with vector representations, markedly improving retrieval accuracy and latency while supporting incremental updates [7].  More recently, Agentic RAG embedded autonomous AI agents that plan, reflect and collaborate to steer retrieval strategies dynamically, offering flexible, scalable reasoning for complex applications such as healthcare and finance [8].  \n\nEmpirical evaluations across benchmarks confirm that RAG tangibly benefits knowledge‑intensive tasks.  Leveraging retrieved passages enables seq2seq models to aggregate evidence from multiple sources, yielding state‑of‑the‑art results on Natural Questions and TriviaQA and showing performance gains that grow with the number of passages retrieved [9].  PullNet’s iterative retrieve‑and‑reason loop constructs question‑specific subgraphs over text and knowledge‑base resources, achieving strong improvements on multi‑hop QA compared with prior systems [10].  Knowledge‑Augmented Reasoning Distillation (KARD) fine‑tunes small LMs with retrieved rationales and a neural reranker, allowing a 250 M‑parameter T5 model to surpass larger 3 B models on MedQA‑USMLE, StrategyQA and OpenbookQA [11].  Search‑in‑the‑Chain (SearChain) creates a Chain‑of‑Query where each node’s answer is verified by IR, correcting inconsistencies and providing provenance, which boosts accuracy on multi‑hop QA, slot filling, fact‑checking and long‑form generation tasks [12].  \n\nWhile RAG mitigates hallucinations and improves factuality, it also introduces new challenges.  A recent review highlighted that RAG methods substantially enhance factual consistency compared with pure generation, but underscore the need for robust fact‑checking frameworks and reliable external evidence [14].  Optimizing BM25‑guided traversal for learned sparse representations balances relevance and speed, yet mismatches between BM25 and sparse models can cause relevance loss if not carefully aligned [15].  Hyperparameter optimisation of RAG components (embedding model, top‑k, temperature, reranker threshold) demonstrated trade‑offs between latency and faithfulness, with Bayesian optimisation achieving the best composite quality score for chatbot deployments [16].  Continuous‑update scenarios expose staleness‑latency trade‑offs; EviDex’s provenance‑weighted evidence‑path indexing offers low‑latency, fresh retrieval while preserving exact top‑B rankings, addressing these operational concerns [17].  Finally, conformal factuality control applied to multi‑hop RAG raises the proportion of fully supported claims to above 95 % at stringent confidence levels, albeit at the cost of retaining fewer generated claims, illustrating the balance between reliability and coverage that must be managed in practice [18].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -132,5 +146,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

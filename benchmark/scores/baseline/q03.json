@@ -1,37 +1,40 @@
 {
   "system": "baseline",
   "question": "q03",
-  "words": 536,
+  "words": 540,
   "papers_cited": 8,
-  "seconds": 12.0,
-  "cost_usd": 0.003808,
+  "seconds": 11.1,
+  "cost_usd": 0.001826,
   "citation_validity": 1.0,
-  "coverage": 0.6666666666666666,
+  "coverage": 0.0,
   "missed_must_cite": [
+    "arXiv:2310.11511",
+    "arXiv:2305.06983",
     "arXiv:2401.15884"
   ],
   "invalid_ids": [],
   "citation_accuracy": 0.625,
   "faithfulness": 0.625,
   "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 4,
-      "id": "arXiv:2405.06211",
-      "claim": "Dual‑decision RAG (D²‑RAG) introduces a lightweight classifier that aggregates multi‑dimensional uncertainty estimates (e.g., entropy, calibration score) into a decision vector ."
+      "n": 2,
+      "id": "arXiv:2503.20757",
+      "claim": "MCTS‑RAG couples a Monte Carlo Tree Search with RAG so that each expansion step can either retrieve new evidence or advance reasoning; the search balances the expected gain of additional context against the cost of extra retrieval ."
     },
     {
-      "n": 7,
-      "id": "arXiv:2509.25299",
-      "claim": "**Identity‑RAG (ID‑RAG)** conditions retrieval on a dynamic identity graph; the model queries the graph only when the generated action conflicts with stored persona traits, thereby preventing identity drift in long‑term agents ."
+      "n": 5,
+      "id": "arXiv:2507.00355",
+      "claim": "Question Decomposition for RAG first asks an LLM to split a multi‑hop question into sub‑questions, retrieves evidence for each sub‑question, and then reranks the combined pool; the decomposition itself signals that multiple retrieval steps are needed ."
     },
     {
       "n": 8,
-      "id": "arXiv:2402.17753",
-      "claim": "Similarly, the **Mem0** architecture continuously extracts salient facts from dialogue history and stores them in a graph‑based memory; a learned selector decides whether to fetch from this memory or from the external corpus, enabling scalable long‑term conversational consistency ."
+      "id": "arXiv:2510.23998",
+      "claim": "PICOs‑RAG rewrites user queries into the PICO format (Population, Intervention, Comparison, Outcome) and expands missing information before invoking the retriever, thereby ensuring that the retrieval operation is only triggered for queries that have been normalized into a medically meaningful shape ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.004556
+  "judge_cost_usd": 0.009523
 }

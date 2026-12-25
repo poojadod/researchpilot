@@ -1,27 +1,23 @@
 {
   "system": "pipeline",
   "question": "q18",
-  "words": 594,
+  "words": 533,
   "papers_cited": 16,
-  "seconds": 61.6,
-  "cost_usd": 0.025182,
+  "seconds": 35.2,
+  "cost_usd": 0.014116,
   "citation_validity": 1.0,
-  "coverage": 0.6666666666666666,
+  "coverage": 0.3333333333333333,
   "missed_must_cite": [
+    "arXiv:2203.02155",
     "arXiv:2009.01325"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.9375,
-  "faithfulness": 0.9375,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
   "pairs_judged": 16,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 16,
-      "id": "arXiv:2605.21883",
-      "claim": "Token‑weighted DPO (TwDPO) leverages attention‑derived token importance to weight the DPO loss, yielding gains on AlpacaEval, MT‑Bench and Arena‑Hard without extra components ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.01069
+  "judge_cost_usd": 0.010277
 }

@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q08",
-  "words": 526,
-  "papers_cited": 17,
-  "seconds": 44.7,
-  "cost_usd": 0.017244,
+  "words": 436,
+  "papers_cited": 18,
+  "seconds": 34.5,
+  "cost_usd": 0.014791,
   "citation_validity": 1.0,
   "coverage": 0.5,
   "missed_must_cite": [
@@ -12,11 +12,18 @@
     "arXiv:2401.15077"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 10,
+  "citation_accuracy": 0.9444444444444444,
+  "faithfulness": 0.9444444444444444,
+  "pairs_judged": 18,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
-  "judge_problem": "pairs 11-18: the judge's JSON doesn't fit: 1 errors",
-  "judge_cost_usd": 0.01637
+  "unsupported": [
+    {
+      "n": 17,
+      "id": "arXiv:2510.02358",
+      "claim": "DiffuSpec replaces the autoregressive drafter with a pretrained diffusion language model, achieving up to 3× wall‑clock speedup while maintaining quality ."
+    }
+  ],
+  "judge_problem": null,
+  "judge_cost_usd": 0.01046
 }

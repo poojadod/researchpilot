@@ -1,80 +1,74 @@
 {
   "system": "baseline",
   "question": "q02",
-  "seconds": 11.5,
-  "tokens_in": 15572,
-  "tokens_out": 1463,
-  "cost_usd": 0.003214,
+  "seconds": 9.8,
+  "tokens_in": 14772,
+  "tokens_out": 2063,
+  "cost_usd": 0.003454,
   "answer": {
-    "review": "Dense neural retrievers and sparse lexical methods such as BM25 differ fundamentally in how they encode queries and documents, and the literature reports a nuanced trade‑off between recall, efficiency, and robustness. Early work on dual‑encoder dense passage retrieval (DPR) highlighted that BM25, when carefully tuned, can be surprisingly strong. A replication study showed that the original DPR paper under‑reported BM25 effectiveness and that the dense‑sparse hybrid baseline was less impressive than claimed, suggesting that a well‑implemented BM25 can match dense retrievers on many open‑domain QA tasks [1]. Nevertheless, dense models have been shown to surpass BM25 when trained with larger batches and hard negatives. An efficient training scheme that clusters queries and balances margin sampling reported a 44 % gain in NDCG@10 over BM20, together with superior recall across TREC‑DL query sets [2].  \n\nThe superiority of dense retrieval is not universal. A benchmarking effort on mixed text‑and‑table financial documents found that BM25 consistently outperformed state‑of‑the‑art dense models on those sources, overturning the common belief that semantic search universally dominates [3]. This domain‑specific advantage of lexical matching was echoed in a study that paired a BM25 retriever with a large‑language‑model (LLM) selector: the training‑free BM25 + LLM pipeline achieved recall and F1 scores close to those of a trained dense retriever, and even exceeded it when abstention was permitted [4].  \n\nA deeper analysis of dense encoders revealed that they implicitly learn sparse‑style vocabularies. By extracting latent terms from frozen dense models, researchers demonstrated that the resulting Zipfian vocabularies can be used directly with classic BM25 scoring, matching or outperforming the original dense scorer on tasks designed to expose single‑vector weaknesses [5]. This suggests that dense and sparse signals are not mutually exclusive but rather complementary components of the same representation space.  \n\nTraining dynamics also shape the comparison. Approximate‑nearest‑neighbor negative contrastive learning (ANCE) built a dynamic negative set from an ANN index and reported that the resulting dense retriever nearly matched the accuracy of a sparse‑plus‑BERT reranking pipeline while offering a 100× speed‑up [6]. Conversely, a theoretical investigation of hard‑negative sampling argued that static hard negatives can destabilize dense training, and proposed a stable algorithm that injects random negatives. The new approach improved dense retriever performance without sacrificing the lexical baseline, underscoring that careful negative selection is crucial for dense models to beat BM25 [7].  \n\nRecent query‑expansion techniques further blur the line between the two paradigms. Prompt‑based generation of pseudo‑documents using LLMs was shown to boost BM25 performance by 3 %–15 % on standard ad‑hoc IR collections, while simultaneously improving dense retrievers on both in‑domain and out‑of‑domain evaluations [8]. This indicates that augmenting lexical queries can raise sparse methods to the level of dense retrieval, and that dense models can also profit from richer textual contexts.  \n\nOverall, the evidence points to a complementary relationship: dense neural retrievers excel when large supervised corpora and sophisticated training pipelines are available, yet sparse BM25 remains competitive in domain‑specific or resource‑constrained settings and can be enhanced by modern LLM‑driven techniques. The convergence of latent sparse features within dense models further suggests that hybrid or adaptive strategies may capture the strengths of both worlds.",
+    "review": "Dense neural retrievers and sparse methods such as BM25 embody two opposite philosophies of information retrieval. Sparse retrieval treats documents as bags of terms and scores matches with exact or near‑exact lexical overlap, while dense retrievers embed queries and passages into a continuous vector space and evaluate similarity with dot‑product or cosine distance. Early work on dense retrieval highlighted the potential of the latter to close the lexical gap.  Approximate Nearest‑Neighbour Negative Contrastive Estimation (ANCE) showed that a BERT‑Siamese dense model, trained with hard negatives drawn from an ANN index, “nearly matches the accuracy of sparse‑retrieval‑and‑BERT‑reranking using dot‑product in the ANCE‑learned representation space” and offers a ~100× speed‑up over the traditionally expensive reranking pipeline [5].  \n\nSubsequent studies, however, reveal that dense superiority is not universal.  In a benchmark of financial question answering, BM25 “outperforms state‑of‑the‑art dense retrieval on financial documents, challenging the common assumption that semantic search universally dominates” [1].  The same work notes that hybrid pipelines that first retrieve with BM25 and then rerank with a neural model achieve the best recall, emphasizing that exact term matching remains critical when the target corpus contains many numbers and tables.  \n\nHybrid fusion is further examined in the Evidence‑Unit Fairness study, which reports that “fusing BM25 and a compact dense encoder improves reference‑level Hit@10 by roughly 28 % over either component” on corporate 10‑K filings [3].  Even simple reciprocal‑rank fusion without per‑query weighting outperforms more elaborate adaptive routers, suggesting that the complementary error patterns of the two retrievers are readily exploitable.  \n\nEfficiency and interpretability also differentiate the approaches.  The Vectorless Retrieval‑Augmented Generation paper replaces dense embeddings with “conventional information retrieval methods such as full‑text matching, BM25 ranking, and keyword matching” and finds that the vectorless system “achieves competitive performance while providing advantages in terms of efficiency, interpretability, and grounding”, yet “exhibits limitations in handling semantically complex queries” [4].  This trade‑off mirrors the findings of the hard‑negative analysis, where BM25‑based hard‑negative mining did not consistently improve dense passage retrieval and “overall Recall@10 differences are not statistically significant” compared with in‑batch negative sampling [2].  \n\nPractical tooling confirms that both paradigms can coexist.  The Pyserini toolkit supports “sparse retrieval (e.g., BM25 scoring using bag‑of‑words representations), dense retrieval (e.g., nearest‑neighbor search on transformer‑encoded representations), as well as hybrid retrieval that integrates both approaches” and reports empirical results that dense first‑stage retrieval matches BM25 on standard test collections while incurring higher computational cost [6].  \n\nRecent advances in few‑shot dense retrieval further narrow the gap.  Promptagator leverages large language models to generate task‑specific queries from as few as eight examples and trains dual‑encoder dense retrievers that “outperform heavily engineered models trained on MS MARCO like ColBERT v2 by more than 1.2 nDCG on average on 11 retrieval sets” [7].  This demonstrates that, given modest supervision, dense retrievers can surpass strong BM25 baselines even without large‑scale pretraining.  \n\nIn summary, dense neural retrievers excel at bridging semantic gaps and can be trained efficiently with techniques such as ANCE, but their advantages are domain‑dependent.  Sparse BM25 remains robust for queries that rely on exact term matches, numeric values, or highly structured documents, and hybrid systems consistently inherit the best of both worlds.  The choice between dense, sparse, or hybrid retrieval should therefore be guided by corpus characteristics, latency constraints, and the semantic complexity of user queries.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2104.05740",
-        "title": "A Replication Study of Dense Passage Retriever",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/89a19523b0cfb587d272b9ceb950c7bc4e8e221e"
-      },
-      {
-        "n": 2,
-        "id": "arXiv:2104.06967",
-        "title": "Efficiently Teaching an Effective Dense Retriever with Balanced Topic Aware Sampling",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/4deed74a3eee7e629dce2b8ef1e437ca74b2e64a"
-      },
-      {
-        "n": 3,
         "id": "arXiv:2604.01733",
         "title": "From BM25 to Corrective RAG: Benchmarking Retrieval Strategies for Text-and-Table Documents",
         "year": 2026,
         "url": "https://www.semanticscholar.org/paper/2d0b4b34f319de8da4296b1853d2f4903d71a75c"
       },
       {
-        "n": 4,
-        "id": "arXiv:2608.27470",
-        "title": "Select, Don't Train: The Benefits of Modular Entity Disambiguation with LLM-Based Selection",
+        "n": 2,
+        "id": "DOI:10.1109/idap71869.2026.11728071",
+        "title": "When Hard Negatives Are Not Enough: A Query-Difficulty Analysis of Dense Retrieval Fine-Tuning",
         "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/3edfe8e2b0eb6ab0d2534ebc1e2966ddc1bd7c6a"
+        "url": "https://www.semanticscholar.org/paper/503d41d31fcd6d71b4b15c39e097ec48628b85f2"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2608.00183",
+        "title": "Evidence-Unit Fairness and the Limits of Query-Adaptive Sparse-Dense Fusion in Financial Document Retrieval",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/e612faf10c3f8d204722b28807c8e6a1fdfebe3a"
+      },
+      {
+        "n": 4,
+        "id": "DOI:10.1109/icscsa69367.2026.11708381",
+        "title": "Vectorless Retrieval-Augmented Generation: A BM25-Based Alternative to Embedding-Driven RAG Systems",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/4db941c42c5a3f63a984a63d81b94f6c2a79e568"
       },
       {
         "n": 5,
-        "id": "arXiv:2605.29384",
-        "title": "Latent Terms: Dense Retrievers Contain Trivially Extractable BM25-ready Zipfian Vocabularies",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/be412d9177749d025e4754be5508f21e140c5995"
-      },
-      {
-        "n": 6,
         "id": "arXiv:2007.00808",
         "title": "Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval",
         "year": 2020,
         "url": "https://www.semanticscholar.org/paper/c9b8593db099869fe7254aa1fa53f3c9073b0176"
       },
       {
-        "n": 7,
-        "id": "arXiv:2104.08051",
-        "title": "Optimizing Dense Retrieval Model Training with Hard Negatives",
+        "n": 6,
+        "id": "DOI:10.1145/3404835.3463238",
+        "title": "Pyserini: A Python Toolkit for Reproducible Information Retrieval Research with Sparse and Dense Representations",
         "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/7b577ba0e4230b2ac58d297b3d2cfc3d2f1aaace"
+        "url": "https://www.semanticscholar.org/paper/d69c0ed04ecc852e8c921900d3e7967f74f81263"
       },
       {
-        "n": 8,
-        "id": "arXiv:2303.07678",
-        "title": "Query2doc: Query Expansion with Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/ccc772d88c231275f24c4fac9b28bbe0942e1107"
+        "n": 7,
+        "id": "arXiv:2209.11755",
+        "title": "Promptagator: Few-shot Dense Retrieval From 8 Examples",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/e86009d9f9b1cdf083a48d087552bc4153784451"
       }
     ],
-    "words": 506,
-    "papers_cited": 8,
+    "words": 537,
+    "papers_cited": 7,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,
     "checks": {
       "400-600 words": true,
-      "at least 8 papers cited": true,
+      "at least 8 papers cited": false,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

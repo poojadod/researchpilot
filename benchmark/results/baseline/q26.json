@@ -1,71 +1,71 @@
 {
   "system": "baseline",
   "question": "q26",
-  "seconds": 31.9,
-  "tokens_in": 17985,
-  "tokens_out": 1392,
-  "cost_usd": 0.003533,
+  "seconds": 10.7,
+  "tokens_in": 18187,
+  "tokens_out": 1855,
+  "cost_usd": 0.003841,
   "answer": {
-    "review": "Instruction tuning — the process of finetuning a pretrained language model on a collection of natural‑language instructions and their desired responses — has emerged as a central technique for turning generic text generators into models that can reliably obey user prompts. Early work showed that merely adding a supervised instruction‑following stage can dramatically improve zero‑shot performance on unseen tasks [1]. By exposing the model to a wide variety of task descriptions, the finetuning stage teaches the model to interpret the “instruction” token sequence as a cue for the type of reasoning or output format required, rather than treating it as ordinary text.\n\nA key insight from Self‑Instruct is that the diversity of instruction data can be generated automatically from the model itself, allowing the construction of large, varied instruction sets without extensive human annotation [2]. Experiments demonstrated that models tuned on self‑generated instructions achieve performance on novel tasks comparable to models trained on curated human‑written prompts, confirming that the core benefit of instruction tuning lies in teaching the model a general mapping from natural‑language directives to appropriate response structures.\n\nThe synergy between architectural innovations and instruction tuning is illustrated by Mixture‑of‑Experts (MoE) models. When MoE models are instruction‑tuned, they gain larger gains than dense models of similar compute [3]. The tuning process appears to activate the expert routing mechanisms to specialize on different instruction families, thereby improving the model’s ability to handle a broader spectrum of commands without increasing inference cost.\n\nComplex, multi‑step instructions expose a limitation of single‑instruction datasets. Chain‑of‑Instructions (CoI) tuning augments the data with compositional instruction chains, where the output of one sub‑instruction becomes the input to the next [4]. CoI‑tuned models show more consistent success on tasks that require sequential reasoning or the combination of subtasks, indicating that instruction tuning can be extended to teach hierarchical execution strategies.\n\nInstruction tuning also influences model safety and factuality. NOVA introduces data‑filtering criteria that prefer instruction‑response pairs aligned with the model’s existing knowledge, reducing hallucinations after tuning [5]. The framework measures internal consistency and semantic equivalence to select data that the model already “understands,” demonstrating that the quality of instruction data directly affects the reliability of the instructed behavior.\n\nSafety‑tuned LLaMAs reveal a trade‑off between helpfulness and harmlessness [6]. Adding a modest proportion of safety‑focused instructions improves the model’s refusal of harmful prompts while preserving overall capability. This shows that instruction tuning provides a flexible mechanism for steering models toward desired policy constraints by simply augmenting the instruction set with targeted examples.\n\nCross‑lingual experiments show that instruction tuning can transfer instruction‑following ability to languages not seen during training, provided that hyper‑parameters accommodate multilinguality and sufficient instruction data volume is used [7]. English‑only instruction tuning still yields correct‑language and helpful responses in other languages, although factual accuracy may drop, highlighting that instruction tuning imparts a language‑agnostic procedural competence that can generalize across linguistic boundaries.\n\nFinally, a recent tutorial overview summarizes the current best practices: supervised fine‑tuning on high‑quality instruction data, preference‑based alignment, and iterative refinement of instruction formats [8]. The consensus is that instruction tuning works because it aligns the model’s latent representation space with the semantic structure of task definitions, enabling the model to treat instructions as actionable programs rather than passive text.",
+    "review": "Instruction tuning reshapes a pre‑trained language model from a generic next‑token predictor into a system that reliably obeys human commands.  The core idea, highlighted in recent surveys, is to continue training on a supervised corpus of (instruction, output) pairs, thereby narrowing the gap between the model’s pre‑training objective and the user’s goal of faithful instruction compliance [1].  Empirical work on pure text models shows that this step dramatically lifts zero‑shot performance on tasks that were never seen during fine‑tuning.  A 137 B‑parameter model fine‑tuned on over 60 NLP tasks with natural‑language instructions achieved substantially higher scores than its un‑tuned counterpart and even surpassed few‑shot GPT‑3 on a range of benchmarks; ablations identified the number of instruction datasets, model scale and the use of full‑sentence instructions as key factors [2].\n\nA complementary line of research demonstrates that the instruction data itself can be generated automatically.  By prompting a strong language model to create its own instruction–response triples, then filtering and using those triples for fine‑tuning, a smaller model can reach performance comparable to proprietary instruction‑tuned systems, with a mere 33 % absolute gain on a large hidden‑instruction benchmark [3].  This “self‑instruct” approach suggests that the qualitative diversity of instructions, rather than sheer human labour, is the main driver of improved alignment.\n\nBeyond pure text, instruction tuning has been extended to multimodal settings.  The first large‑scale visual instruction‑tuning effort transformed 26 vision‑language datasets into instruction format using GPT‑4, then fine‑tuned a vision encoder–LLM connector.  The resulting model, LLaVA, displayed multimodal chat abilities and achieved an 85 % relative score compared with GPT‑4 on a synthetic multimodal instruction set, illustrating how language‑level instruction tuning can endow vision‑language systems with robust follow‑through behaviour [4].  A related study on BLIP‑2 introduced an “instruction‑aware Query Transformer” and showed that vision‑language instruction tuning on 13 held‑in tasks produced state‑of‑the‑art zero‑shot results on 13 held‑out datasets, outperforming larger Flamingo models despite using far less data [5].\n\nSurprisingly small instruction sets can still be highly effective.  Fine‑tuning a 65 B LLaMa model on only 1 000 hand‑curated prompts (LIMA) yielded strong adherence to specific response formats and good generalisation to unseen tasks; human judges preferred its answers to those of GPT‑4 in 43 % of cases, underscoring that most world knowledge is already captured during pre‑training and that a modest, high‑quality instruction set suffices to teach “how to answer” [6].\n\nInstruction tuning also benefits domain‑specific LLMs.  The Qwen2 series reports that after a large‑scale supervised instruction fine‑tuning phase (over 1 M samples), the models show marked improvements in human‑preference alignment, long‑text generation, structural data analysis and—in particular—instruction following, achieving competitive scores on standard benchmarks [7].\n\nFinally, instruction tuning can be specialised to structured data.  GraphGPT integrates graph structural knowledge into an LLM via a dual‑stage graph instruction‑tuning pipeline, enabling the model to comprehend and follow complex graph‑based instructions in zero‑shot settings, and outperforming existing graph‑learning baselines on both supervised and zero‑shot tasks [8].  Across these studies, the recurring pattern is clear: supervised exposure to diverse, well‑formulated instructions reshapes the model’s internal representations, aligns its generation dynamics with user intent, and dramatically improves its ability to follow instructions across text, vision, and structured domains.",
     "sources": [
       {
         "n": 1,
+        "id": "arXiv:2308.10792",
+        "title": "Instruction Tuning for Large Language Models: A Survey",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/f0950a3f27c0fefffba60ae1c9a8ee360d5eb55f"
+      },
+      {
+        "n": 2,
         "id": "arXiv:2109.01652",
         "title": "Finetuned Language Models Are Zero-Shot Learners",
         "year": 2021,
         "url": "https://www.semanticscholar.org/paper/ff0b2681d7b05e16c46dfb71d980cc2f605907cd"
       },
       {
-        "n": 2,
+        "n": 3,
         "id": "arXiv:2212.10560",
         "title": "Self-Instruct: Aligning Language Models with Self-Generated Instructions",
         "year": 2022,
         "url": "https://www.semanticscholar.org/paper/e65b346d442e9962a4276dc1c1af2956d9d5f1eb"
       },
       {
-        "n": 3,
-        "id": "arXiv:2305.14705",
-        "title": "Mixture-of-Experts Meets Instruction Tuning: A Winning Combination for Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/dbfd154190667087ed1cd6c7f75a81858c2f397e"
-      },
-      {
         "n": 4,
-        "id": "arXiv:2402.11532",
-        "title": "Chain-of-Instructions: Compositional Instruction Tuning on Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/b9447b25b309884be037ee25af758275b419bd95"
+        "id": "arXiv:2304.08485",
+        "title": "Visual Instruction Tuning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a5036f31f0e629dc661f120b8c3b1f374d479ab8"
       },
       {
         "n": 5,
-        "id": "arXiv:2502.07340",
-        "title": "Aligning Large Language Models to Follow Instructions and Hallucinate Less via Effective Data Filtering",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/a88861f271629f36a2d8602446a9971080105f3d"
+        "id": "arXiv:2305.06500",
+        "title": "InstructBLIP: Towards General-purpose Vision-Language Models with Instruction Tuning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/8bd6a2a89503be083176f2cc26fabedb79238cbd"
       },
       {
         "n": 6,
-        "id": "arXiv:2309.07875",
-        "title": "Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions",
+        "id": "arXiv:2305.11206",
+        "title": "LIMA: Less Is More for Alignment",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/a4c921bdef167ae54cc3a40643e6e3ed13d49a61"
+        "url": "https://www.semanticscholar.org/paper/546d0624adfc6e18fb87d8cc77e7705bb9ea7445"
       },
       {
         "n": 7,
-        "id": "arXiv:2402.14778",
-        "title": "Zero-shot cross-lingual transfer in instruction tuning of large language models",
+        "id": "arXiv:2412.15115",
+        "title": "Qwen2.5 Technical Report",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/ad9330c7cb31adb2197dae8f7f9998142e071857"
+        "url": "https://www.semanticscholar.org/paper/88aa6b1f37d1fd8e0a40499ce9bb87873f03aaa8"
       },
       {
         "n": 8,
-        "id": "DOI:10.18653/v1/2025.emnlp-tutorials.2",
-        "title": "Advancing Language Models through Instruction Tuning: Recent Progress and Challenges",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/c41bbcb7358b931d186cb3d069a0bcbe63d4ee07"
+        "id": "arXiv:2310.13023",
+        "title": "GraphGPT: Graph Instruction Tuning for Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/45872b94798c3125abfb185b7926689c5e767763"
       }
     ],
-    "words": 524,
+    "words": 513,
     "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
@@ -76,5 +76,6 @@
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

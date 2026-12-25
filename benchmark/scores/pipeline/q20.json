@@ -1,21 +1,28 @@
 {
   "system": "pipeline",
   "question": "q20",
-  "words": 411,
-  "papers_cited": 12,
-  "seconds": 72.0,
-  "cost_usd": 0.042691,
+  "words": 511,
+  "papers_cited": 13,
+  "seconds": 69.6,
+  "cost_usd": 0.026189,
   "citation_validity": 1.0,
   "coverage": 0.6666666666666666,
   "missed_must_cite": [
     "arXiv:2206.07682"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 12,
+  "citation_accuracy": 0.9230769230769231,
+  "faithfulness": 0.9230769230769231,
+  "pairs_judged": 13,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 13,
+      "id": "DOI:10.1101/2024.12.13.628448",
+      "claim": "In single‑cell biology, experiments with up to 22 M cells indicated that performance plateaus well before reaching corpus sizes used in mainstream LLMs, and that no clear data‑scaling law emerges, suggesting a need to balance capacity, data, and compute rather than indiscriminately enlarging datasets ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.007259
+  "judge_cost_usd": 0.008554
 }

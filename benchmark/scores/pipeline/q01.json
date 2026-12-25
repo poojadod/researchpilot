@@ -1,23 +1,29 @@
 {
   "system": "pipeline",
   "question": "q01",
-  "words": 539,
-  "papers_cited": 15,
-  "seconds": 33.9,
-  "cost_usd": 0.020214,
+  "words": 561,
+  "papers_cited": 17,
+  "seconds": 33.1,
+  "cost_usd": 0.01491,
   "citation_validity": 1.0,
-  "coverage": 0.25,
+  "coverage": 0.5,
   "missed_must_cite": [
     "arXiv:2002.08909",
-    "arXiv:2007.01282",
     "arXiv:2112.04426"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 15,
+  "citation_accuracy": 0.9411764705882353,
+  "faithfulness": 0.9411764705882353,
+  "pairs_judged": 17,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 14,
+      "id": "arXiv:2508.03860",
+      "claim": "A recent review highlighted that RAG methods substantially enhance factual consistency compared with pure generation, but underscore the need for robust fact‑checking frameworks and reliable external evidence ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.009949
+  "judge_cost_usd": 0.011428
 }

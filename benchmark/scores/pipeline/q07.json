@@ -1,28 +1,28 @@
 {
   "system": "pipeline",
   "question": "q07",
-  "words": 579,
-  "papers_cited": 19,
-  "seconds": 39.4,
-  "cost_usd": 0.023746,
+  "words": 551,
+  "papers_cited": 20,
+  "seconds": 50.0,
+  "cost_usd": 0.029188,
   "citation_validity": 1.0,
-  "coverage": 0.3333333333333333,
+  "coverage": 0.6666666666666666,
   "missed_must_cite": [
-    "arXiv:2108.07732",
-    "arXiv:2310.06770"
+    "arXiv:2108.07732"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.9473684210526315,
-  "faithfulness": 0.9473684210526315,
-  "pairs_judged": 19,
+  "citation_accuracy": 0.95,
+  "faithfulness": 1.0,
+  "pairs_judged": 20,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 17,
-      "id": "DOI:10.1145/3468264.3468588",
-      "claim": "Studies on code summarization highlighted that conventional BLEU, METEOR, and ROUGE scores often diverge from human judgments, with modest metric improvements failing to guarantee better summaries; METEOR and chrF become reliable only beyond 5‑point gaps ."
+      "n": 8,
+      "id": "arXiv:2508.10751",
+      "claim": "Pass@k, the probability that at least one of k samples passes a verifier, has been adopted both as an evaluation measure and a reinforcement‑learning reward"
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.010856
+  "judge_cost_usd": 0.012101
 }

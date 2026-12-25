@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q04",
-  "words": 577,
-  "papers_cited": 10,
-  "seconds": 17.9,
-  "cost_usd": 0.00177,
+  "words": 552,
+  "papers_cited": 8,
+  "seconds": 13.8,
+  "cost_usd": 0.003071,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -13,11 +13,23 @@
     "arXiv:2210.03350"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.8,
+  "faithfulness": 0.8,
   "pairs_judged": 10,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2406.14891",
+      "claim": "By retrieving relevant passages before generation, the model can ground its reasoning in evidence rather than relying solely on parametric knowledge, which mitigates hallucinations and compensates for outdated or incomplete training data ."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2408.11875",
+      "claim": "A pre‑retrieval planner provides semantic guidance for each iteration, keeping the query trajectory aligned with the reasoning path and preventing drift toward irrelevant information ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.006112
+  "judge_cost_usd": 0.00547
 }

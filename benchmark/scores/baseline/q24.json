@@ -1,28 +1,48 @@
 {
   "system": "baseline",
   "question": "q24",
-  "words": 474,
+  "words": 638,
   "papers_cited": 10,
-  "seconds": 7.8,
-  "cost_usd": 0.00317,
+  "seconds": 15.0,
+  "cost_usd": 0.003375,
   "citation_validity": 1.0,
-  "coverage": 0.5,
+  "coverage": 0.75,
   "missed_must_cite": [
-    "arXiv:2006.16668",
     "arXiv:2401.04088"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.9,
-  "faithfulness": 0.9,
-  "pairs_judged": 10,
+  "citation_accuracy": 0.5454545454545454,
+  "faithfulness": 0.5454545454545454,
+  "pairs_judged": 11,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 3,
+      "n": 12,
+      "id": "arXiv:1701.06538",
+      "claim": "MoE layers instead activate only a small subset of “experts” per token, typically the top‑\\(K\\) experts selected by a learned router, so the compute cost stays roughly constant while the parameter budget can grow to the trillions ."
+    },
+    {
+      "n": 16,
+      "id": "arXiv:2006.16668",
+      "claim": "The follow‑up *GShard* system provided the engineering stack to shard thousands of experts across TPU pods, enabling multilingual translation models with over 600 B parameters while keeping the training FLOPs comparable to dense baselines ."
+    },
+    {
+      "n": 13,
+      "id": "arXiv:2101.03961",
+      "claim": "Building on these ideas, the *Switch Transformer* simplified the routing to a single top‑\\(K\\) expert per token and introduced techniques (e.g., balanced loss, expert capacity factors) that reduced communication overhead and eliminated training instability, thereby allowing trillion‑parameter sparse models to be trained with up to a 7× speed‑up in pre‑training time ."
+    },
+    {
+      "n": 9,
       "id": "arXiv:2112.06905",
-      "claim": "The Switch Transformer simplified the routing to a single top‑1 expert per token and added training tricks that reduced communication overhead and instability, enabling trillion‑parameter models with the same hardware budget as dense baselines ."
+      "claim": "The *GLaM* family demonstrated that a 1.2 T‑parameter MoE can achieve better zero‑shot performance than GPT‑3 while using only one‑third of the training energy and half the inference FLOPs, because each expert learns a distinct sub‑space of the data distribution ."
+    },
+    {
+      "n": 2,
+      "id": "arXiv:2501.12370",
+      "claim": "*Parameters vs FLOPs* derived empirical laws indicating an optimal sparsity regime that maximizes performance for a given compute budget, revealing that excessive sparsity can hurt downstream few‑shot accuracy while modest sparsity yields the best efficiency‑performance balance ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.00636
+  "judge_cost_usd": 0.007633
 }

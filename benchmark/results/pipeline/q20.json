@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q20",
-  "seconds": 72.0,
-  "tokens_in": 230128,
-  "tokens_out": 13620,
-  "cost_usd": 0.042691,
+  "seconds": 69.6,
+  "tokens_in": 126714,
+  "tokens_out": 11970,
+  "cost_usd": 0.026189,
   "answer": {
-    "review": "Understanding how language model performance varies with model size, data, and compute is central to guiding future scaling efforts.  \n\nFoundational work established that cross‑entropy loss follows power‑law relationships with model parameters, training tokens, and compute, and that these trends span many orders of magnitude, allowing optimal allocation of a fixed compute budget [1].  A later study showed that, for compute‑optimal training, model size and token count should be scaled together—doubling one requires doubling the other—and demonstrated this with a 70B‑parameter model that outperformed larger contemporaries while using the same compute [2].  \n\nResearch on model‑size scaling confirms that increasing parameters together with data improves multimodal capabilities, as shown by a series of vision‑language models ranging from 2 B to 72 B parameters that achieve competitive results on benchmark suites [3].  When inference demand is taken into account, optimal training shifts toward smaller models trained longer, and quality continues to rise even when tokens per parameter reach extreme values [4].  An observational approach that aggregates ≈100 public models further reveals that performance can be predicted from a low‑dimensional capability space, with emergent behaviors following smooth sigmoidal curves that are forecastable from modest‑sized systems [5].  \n\nControlled datasets enable systematic study of data scaling.  A suite of 16 models trained on the same public data from 70 M to 12 B parameters provides checkpoints and tools that expose how memorization, term‑frequency effects, and bias evolve as training progresses [8].  A parallel‑scaling paradigm demonstrates that reusing existing parameters across multiple forward‑pass streams yields performance comparable to logarithmic parameter growth while reducing memory and latency, offering an alternative scaling route that is efficient for inference [9].  For fine‑tuning, a rectified scaling law introduces a “pre‑learned data size” term that captures a newly observed pre‑power phase, enabling accurate prediction of fine‑tuning outcomes and near‑optimal model selection with far fewer resources [10].  \n\nCompute‑oriented analyses extend scaling concepts to inference and joint effects.  Repeated sampling during inference shows that coverage scales log‑linearly with the number of samples, suggesting an inference‑time scaling law that can dramatically raise solved‑problem fractions on tasks with automatic verification [13].  Discrepancies between earlier compute‑optimal laws are traced to last‑layer cost, warmup duration, and scale‑dependent optimizer tuning; correcting these factors aligns predictions and yields optimal learning‑rate and batch‑size scalings [14].  A neural‑scaling model identifies four primary phases plus three sub‑phases in the data‑complexity/target‑complexity plane, providing analytic exponents for compute‑optimal parameter counts [15].  An information‑theoretic framework unifies compute‑optimal scaling, emergent capabilities, and performance plateaus by mapping language‑model learning to LDPC decoding dynamics, predicting multiple plateau regions as size increases [16].",
+    "review": "Language model performance exhibits systematic regularities that can be described by empirical scaling laws linking model size, data, and compute.  \n\nFoundational work established that cross‑entropy loss scales as a power‑law with model parameters, token count, and training FLOPs, and that architectural details such as width or depth have limited impact within a broad range [1].  A later analysis of compute‑optimal training showed that model size and the number of training tokens should be increased together, because doubling one parameter while holding the other constant leads to under‑training; the Chinchilla experiment confirmed that a 70 B‑parameter model trained on four times more data outperforms larger, less‑trained systems [2].  Extensions of these laws incorporated inference cost, arguing that when a model must serve many requests the optimal configuration shifts toward smaller models trained on more tokens, and that extreme token‑per‑parameter ratios continue to improve quality [3].  A recent reconciliation of earlier discrepancies identified last‑layer cost, warm‑up duration, and scale‑dependent optimizer tuning as the sources of divergent predictions, and demonstrated agreement with the Chinchilla scaling after correcting these factors; the study also derived optimal learning‑rate and batch‑size scaling rules, highlighting the importance of β₂ tuning at low batch sizes [4].  \n\nAn observational approach built a unified scaling law from ~100 public models, showing that performance can be predicted from a low‑dimensional capability space and that emergent phenomena follow smooth sigmoidal trends that are extrapolatable from small models [5].  In the motion‑generation domain, a prefix‑autoregressive transformer obeyed a logarithmic loss‑versus‑compute relation and exhibited power‑law links among non‑vocabulary parameters, vocabulary size, and token count, enabling accurate prediction of the optimal configuration for a 10¹⁸‑compute budget [6].  Studies of LLaMA‑2 revealed an in‑context neural scaling law: prediction accuracy on dynamical‑system time series improves with longer context windows, even without fine‑tuning [7].  For fine‑tuning, a rectified scaling law introduced a “pre‑learned data size” term that captures a newly observed pre‑power phase, allowing near‑optimal model selection with far fewer resources than exhaustive fine‑tuning [8].  Hyper‑parameter scaling (“Step Law”) further showed that, at fixed model and data size, optimal learning rate follows a power‑law in both quantities while batch size is primarily driven by dataset size, yielding performance within 0.1 % of exhaustive search across diverse architectures [9].  \n\nTraining a dual‑encoder on an unfiltered billion‑image alt‑text dataset demonstrated that sheer scale can offset noise, producing visual‑language representations that match or surpass those learned from curated data on classification and retrieval benchmarks [10].  Investigations into AdamW weight decay revealed that an exponential‑moving‑average timescale remains roughly constant across model and dataset sizes, implying that optimal decay should decrease with more data yet increase with larger models—a rule validated on vision models and NanoGPT pre‑training [11].  A separate study derived explicit power‑law formulas for optimal weight decay, batch size, and critical batch size as functions of token‑per‑parameter ratio and dataset size, showing that batch‑size scaling is largely independent of model size [12].  In single‑cell biology, experiments with up to 22 M cells indicated that performance plateaus well before reaching corpus sizes used in mainstream LLMs, and that no clear data‑scaling law emerges, suggesting a need to balance capacity, data, and compute rather than indiscriminately enlarging datasets [13].",
     "sources": [
       {
         "n": 1,
@@ -24,17 +24,17 @@
       },
       {
         "n": 3,
-        "id": "arXiv:2409.12191",
-        "title": "Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a22b23b65cdbc0335b872ed7c7a7206c710f8997"
-      },
-      {
-        "n": 4,
         "id": "arXiv:2401.00448",
         "title": "Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/82f75d838e92196864131bad25b1abc3b5d40a6f"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2406.19146",
+        "title": "Resolving Discrepancies in Compute-Optimal Scaling of Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5585191b1b479346ecf173be3b35c8313b77d457"
       },
       {
         "n": 5,
@@ -44,57 +44,64 @@
         "url": "https://www.semanticscholar.org/paper/6348701231f57165cb9100c8b04fb270660e568c"
       },
       {
+        "n": 6,
+        "id": "arXiv:2412.14559",
+        "title": "ScaMo: Exploring the Scaling Law in Autoregressive Motion Generation Model",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/fe1cf34f0f2dfcac81ab9d9f4c47ae8495cbb115"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2402.00795",
+        "title": "LLMs learn governing principles of dynamical systems, revealing an in-context neural scaling law",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/93b058243165c2b2e06c6802ab12538713e167c3"
+      },
+      {
         "n": 8,
-        "id": "arXiv:2304.01373",
-        "title": "Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/be55e8ec4213868db08f2c3168ae666001bea4b8"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2505.10475",
-        "title": "Parallel Scaling Law for Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/024acf921ca8dfe23089f6ffd65d4e893b7fa015"
-      },
-      {
-        "n": 10,
         "id": "arXiv:2402.02314",
         "title": "Selecting Large Language Model to Fine-tune via Rectified Scaling Law",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/2b5e40c9c6c76569714b902a53838cb80ce89a26"
       },
       {
+        "n": 9,
+        "id": "arXiv:2503.04715",
+        "title": "Predictable Scale: Part I, Step Law -- Optimal Hyperparameter Scaling Law in Large Language Model Pretraining",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/18fecf7fbc9a0d45b6dce55a0e130c0913d69cd0"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2102.05918",
+        "title": "Scaling Up Visual and Vision-Language Representation Learning With Noisy Text Supervision",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/141a5033d9994242b18bb3b217e79582f1ee9306"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2405.13698",
+        "title": "How to set AdamW's weight decay as you scale model and dataset size",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/d83c4b17616926b8bef389aa9a2fa47873688427"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2505.13738",
+        "title": "Power Lines: Scaling Laws for Weight Decay and Batch Size in LLM Pre-training",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/98975797c979110549f3bd7e7fad5f1a0d5fe1a3"
+      },
+      {
         "n": 13,
-        "id": "arXiv:2407.21787",
-        "title": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f66b6049946a10080d1f2a7ee6a40e5cca3ee6a0"
-      },
-      {
-        "n": 14,
-        "id": "arXiv:2406.19146",
-        "title": "Resolving Discrepancies in Compute-Optimal Scaling of Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/5585191b1b479346ecf173be3b35c8313b77d457"
-      },
-      {
-        "n": 15,
-        "id": "arXiv:2405.15074",
-        "title": "4+3 Phases of Compute-Optimal Neural Scaling Laws",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/2286f32d98211caac715ee9087a9192d9c3241a0"
-      },
-      {
-        "n": 16,
-        "id": "arXiv:2410.01243",
-        "title": "An Information Theory of Compute-Optimal Size Scaling, Emergence, and Plateaus in Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/3a6bd31dbbc1fa843ddf691044a313796717ce9a"
+        "id": "DOI:10.1101/2024.12.13.628448",
+        "title": "Evaluating the role of pre-training dataset size and diversity on single-cell foundation model performance",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/def7e6e5f4214315563aea3a913cc3580431af90"
       }
     ],
-    "words": 411,
-    "papers_cited": 12,
+    "words": 511,
+    "papers_cited": 13,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -103,7 +110,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Understanding how language model performance varies with model size, data, and compute is central to guiding future scaling efforts.  \n\nFoundational work established that cross‑entropy loss follows power‑law relationships with model parameters, training tokens, and compute, and that these trends span many orders of magnitude, allowing optimal allocation of a fixed compute budget [1].  A later study showed that, for compute‑optimal training, model size and token count should be scaled together—doubling one requires doubling the other—and demonstrated this with a 70B‑parameter model that outperformed larger contemporaries while using the same compute [2].  \n\nResearch on model‑size scaling confirms that increasing parameters together with data improves multimodal capabilities, as shown by a series of vision‑language models ranging from 2 B to 72 B parameters that achieve competitive results on benchmark suites [3].  When inference demand is taken into account, optimal training shifts toward smaller models trained longer, and quality continues to rise even when tokens per parameter reach extreme values [4].  An observational approach that aggregates ≈100 public models further reveals that performance can be predicted from a low‑dimensional capability space, with emergent behaviors following smooth sigmoidal curves that are forecastable from modest‑sized systems [5].  \n\nControlled datasets enable systematic study of data scaling.  A suite of 16 models trained on the same public data from 70 M to 12 B parameters provides checkpoints and tools that expose how memorization, term‑frequency effects, and bias evolve as training progresses [8].  A parallel‑scaling paradigm demonstrates that reusing existing parameters across multiple forward‑pass streams yields performance comparable to logarithmic parameter growth while reducing memory and latency, offering an alternative scaling route that is efficient for inference [9].  For fine‑tuning, a rectified scaling law introduces a “pre‑learned data size” term that captures a newly observed pre‑power phase, enabling accurate prediction of fine‑tuning outcomes and near‑optimal model selection with far fewer resources [10].  \n\nCompute‑oriented analyses extend scaling concepts to inference and joint effects.  Repeated sampling during inference shows that coverage scales log‑linearly with the number of samples, suggesting an inference‑time scaling law that can dramatically raise solved‑problem fractions on tasks with automatic verification [13].  Discrepancies between earlier compute‑optimal laws are traced to last‑layer cost, warmup duration, and scale‑dependent optimizer tuning; correcting these factors aligns predictions and yields optimal learning‑rate and batch‑size scalings [14].  A neural‑scaling model identifies four primary phases plus three sub‑phases in the data‑complexity/target‑complexity plane, providing analytic exponents for compute‑optimal parameter counts [15].  An information‑theoretic framework unifies compute‑optimal scaling, emergent capabilities, and performance plateaus by mapping language‑model learning to LDPC decoding dynamics, predicting multiple plateau regions as size increases [16].",
+    "first_draft": "Language model performance exhibits systematic regularities that can be described by empirical scaling laws linking model size, data, and compute.  \n\nFoundational work established that cross‑entropy loss scales as a power‑law with model parameters, token count, and training FLOPs, and that architectural details such as width or depth have limited impact within a broad range [1].  A later analysis of compute‑optimal training showed that model size and the number of training tokens should be increased together, because doubling one parameter while holding the other constant leads to under‑training; the Chinchilla experiment confirmed that a 70 B‑parameter model trained on four times more data outperforms larger, less‑trained systems [2].  Extensions of these laws incorporated inference cost, arguing that when a model must serve many requests the optimal configuration shifts toward smaller models trained on more tokens, and that extreme token‑per‑parameter ratios continue to improve quality [3].  A recent reconciliation of earlier discrepancies identified last‑layer cost, warm‑up duration, and scale‑dependent optimizer tuning as the sources of divergent predictions, and demonstrated agreement with the Chinchilla scaling after correcting these factors; the study also derived optimal learning‑rate and batch‑size scaling rules, highlighting the importance of β₂ tuning at low batch sizes [4].  \n\nParameter‑centric investigations confirmed that scaling behavior extends beyond traditional language tasks.  An observational approach built a unified scaling law from ~100 public models, showing that performance can be predicted from a low‑dimensional capability space and that emergent phenomena follow smooth sigmoidal trends that are extrapolatable from small models [5].  In the motion‑generation domain, a prefix‑autoregressive transformer obeyed a logarithmic loss‑versus‑compute relation and exhibited power‑law links among non‑vocabulary parameters, vocabulary size, and token count, enabling accurate prediction of the optimal configuration for a 10¹⁸‑compute budget [6].  Studies of LLaMA‑2 revealed an in‑context neural scaling law: prediction accuracy on dynamical‑system time series improves with longer context windows, even without fine‑tuning [7].  For fine‑tuning, a rectified scaling law introduced a “pre‑learned data size” term that captures a newly observed pre‑power phase, allowing near‑optimal model selection with far fewer resources than exhaustive fine‑tuning [8].  Hyper‑parameter scaling (“Step Law”) further showed that, at fixed model and data size, optimal learning rate follows a power‑law in both quantities while batch size is primarily driven by dataset size, yielding performance within 0.1 % of exhaustive search across diverse architectures [9].  \n\nData‑scaling analyses highlighted both benefits and limits of larger corpora.  Training a dual‑encoder on an unfiltered billion‑image alt‑text dataset demonstrated that sheer scale can offset noise, producing visual‑language representations that match or surpass those learned from curated data on classification and retrieval benchmarks [10].  Investigations into AdamW weight decay revealed that an exponential‑moving‑average timescale remains roughly constant across model and dataset sizes, implying that optimal decay should decrease with more data yet increase with larger models—a rule validated on vision models and NanoGPT pre‑training [11].  A separate study derived explicit power‑law formulas for optimal weight decay, batch size, and critical batch size as functions of token‑per‑parameter ratio and dataset size, showing that batch‑size scaling is largely independent of model size [12].  In single‑cell biology, experiments with up to 22 M cells indicated that performance plateaus well before reaching corpus sizes used in mainstream LLMs, and that no clear data‑scaling law emerges, suggesting a need to balance capacity, data, and compute rather than indiscriminately enlarging datasets [13].  \n\nCompute‑centric work broadened scaling concepts to inference and optimizer design.  Repeated sampling at inference time produced a log‑linear increase in problem‑coverage across four orders of magnitude, a pattern modelled by an exponentiated power law and translating into higher solved rates for coding and proof tasks when many samples are generated [15].  The Muon optimizer, when equipped with weight decay and per‑parameter scaling, achieved roughly twice the computational efficiency of AdamW under compute‑optimal regimes and enabled the 3 B/16 B‑parameter MoE model Moonlight to improve the Pareto frontier with fewer FLOPs [16].  A theoretical framework identified four compute‑optimal phases (plus three subphases) in the data‑complexity versus target‑complexity plane, deriving exact scaling‑law exponents and an optimal parameter count as a function of floating‑point‑operation budget [17].  Investigations of sparsity in Mixture‑of‑Experts models uncovered optimal sparsity levels that jointly minimize training FLOPs and enhance downstream performance, clarifying the interplay between parameter count and per‑example compute [18].  Finally, a provable test‑time compute scaling law formalized how inference FLOPs relate to performance, complementing empirical observations across the previous studies [19].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -112,5 +119,5 @@
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
   },
-  "attempts": 2
+  "attempts": 1
 }

@@ -1,156 +1,163 @@
 {
   "system": "pipeline",
   "question": "q06",
-  "seconds": 53.9,
-  "tokens_in": 121340,
-  "tokens_out": 12349,
-  "cost_usd": 0.02561,
+  "seconds": 49.1,
+  "tokens_in": 76888,
+  "tokens_out": 8115,
+  "cost_usd": 0.016402,
   "answer": {
-    "review": "Retrieval mechanisms are increasingly employed to augment code generation and completion systems, enabling models to leverage external code contexts.  \n\nEarly retrieval‑augmented frameworks demonstrated that code completion can benefit from pulling relevant snippets beyond the current file. RepoCoder introduces an iterative retrieval‑generation pipeline that uses a similarity‑based retriever to incorporate repository‑wide information at line, API, and function granularity [1]. REDCODER extends this idea to code generation and summarization by employing dense retrieval over unimodal or bimodal databases of code and natural‑language descriptions [2]. ReACC further emphasizes external semantic neighbors and lexical copying through a stage‑wise combination of a code retriever and an autoregressive language model, reporting improvements on CodeXGLUE [3]. GraphCoder refines the retrieval signal with a code‑context graph that captures control‑flow and data‑dependence between code statements, applying a coarse‑to‑fine search to locate structurally similar snippets [4]. Finally, k NN‑TRANX addresses syntax noise by restricting token‑level retrieval to syntax‑aware, smaller datastores, showing effectiveness on two public datasets [5].  \n\nResearch on code‑specific retrieval has explored richer query signals and diverse sources. Annotated code search augments snippet retrieval with natural‑language intent descriptions, achieving up to 20.6 % absolute gains in mean reciprocal rank over methods that rely solely on raw code [6]. Que2Code leverages query expansion via paraphrasing and a pairwise ranking scheme to recommend Stack Overflow snippets, reporting promising performance in both automatic and human evaluations [7]. ProCC employs prompt‑engineered multi‑retrievers and a contextual multi‑armed bandit selector to draw from multiple semantic perspectives, surpassing RepoCoder on several benchmarks [8]. Jointcom introduces a joint training loop where the retriever receives gradient feedback from the generator, improving comment generation by 7.3 %–30.0 % across multiple metrics [9]. SPENCER combines a dual‑encoder with a cross‑encoder and uses self‑adaptive distillation to retain over 98 % of performance while cutting inference time by 70 % [10].  \n\nIntegrating retrieval with code models has produced methods that mimic fine‑tuning without altering weights. FT2Ra derives a retrieval‑based update rule inspired by delta logits, using multi‑epoch retrievals and a learning‑rate‑like scheme to improve token‑ and line‑level completion accuracy [11]. CodeRAG addresses query construction, multi‑path retrieval, and retriever‑LM misalignment by guiding queries with log‑probabilities and reranking with a BestFit strategy, improving results on ReccEval and CCEval [12]. For local projects, simple token‑Jaccard similarity outperforms the RETRO architecture, boosting completion by over 26 % for small LLMs [13]. DroidCoder adapts retrieval to Android lifecycle and UI contexts and adds a custom loss to better exploit enriched RAG for line and multi‑line completion [14]. HyRACC introduces hybrid block‑ and token‑level databases with a two‑step retrieval, enhancing accuracy while reducing latency and storage, and works independently of model parameters [15].  \n\nSystematic benchmarks have begun to quantify the impact of retrieval on code synthesis. CodeRAG‑Bench assembles repository‑level, open‑domain, and basic programming tasks with contexts drawn from competitions, tutorials, documentation, Stack Overflow, and GitHub, revealing that current retrievers still struggle with low lexical overlap and limited context lengths [16]. Repoformer introduces a self‑supervised selector that disables retrieval when it would be unhelpful, achieving state‑of‑the‑art results and up to 70 % inference speedup [17]. XCodeEval provides an execution‑based multilingual multitask suite covering generation, translation, and retrieval, emphasizing the need for functional rather than lexical evaluation [18]. ARKS explores active retrieval within a knowledge‑rich setting for code generation, while an empirical study with Qwen2.5‑Coder shows that RAG can raise pass@1 by up to 10.11 % on MBPP+ and that self‑evaluation further mitigates errors [19][20].",
+    "review": "Retrieval-augmented generation has become a central strategy for narrowing the gap between developers’ intent and the code produced by large language models.  \n\nFoundational studies introduced the basic RAG pipeline for code tasks and identified both its promise and its challenges.  REDCODER augments generation by retrieving relevant code or summaries from a dense retrieval database that may contain unimodal or bimodal instances [1].  A systematic benchmark, CodeRAG‑Bench, shows that providing high‑quality contexts from libraries, tutorials, or repositories yields notable gains for code generation, yet current retrievers still struggle when lexical overlap is limited [2].  Empirical analysis reveals that retrieved in‑context code and API information help LLMs, whereas similar code snippets can introduce noise and degrade results [3].  EvoR further demonstrates that synchronously evolving queries and diverse knowledge bases improves execution accuracy by two‑to‑four times over static pipelines [4].  Security‑focused work, CodeGuarder, expands the retrieval set with vulnerability knowledge and uses re‑ranking to raise code security rates without harming functional correctness [5].  \n\nArchitectural advances integrate retrieval more tightly with generators.  Experiments with CodeGen, UniXcoder and CodeT5 indicate that BM25 retrieval combined with sequential integration fusion offers a convenient yet effective way to fuse retrieved snippets, while sketch‑filling fusion can provide additional gains [6].  Structure‑aware chunking via ASTs (cAST) creates semantically coherent retrieval units, improving Recall@5 by 4.3 points and Pass@1 by 2.67 points on standard benchmarks [7].  RRG inserts a refactorer between retriever and generator to remove redundancy and align the preferences of both components, leading to up to 28 % improvements in exact match metrics [8].  CodeForge‑Quantum couples hierarchical generation with retrieval‑augmented prompting and execution‑feedback learning to achieve more controllable multilingual code synthesis [9].  DeepV showcases a model‑agnostic RAG framework for Verilog that lifts performance on the VerilogEval benchmark by roughly 17 % without any RTL‑specific fine‑tuning [10].  \n\nEffective retrieval depends on how code corpora are indexed and compared.  Annotated code search that pairs snippets with natural‑language intent yields absolute MRR gains up to 20.6 % over methods that rely solely on code [11].  Converting queries and snippets into graphs and applying deep graph matching with cross‑attention captures richer semantics, achieving approximately 97 % accuracy on CodeSearchNet [12].  Cascaded fast‑slow transformer models provide both efficiency and state‑of‑the‑art relevance, reaching an average MRR of 0.7795 across six languages [13, 15].  Semantic similarity search using embeddings from CodePTMs outperforms traditional plagiarism‑detection baselines on the SOCO dataset [14].  Finally, RepoNav reorganizes retrieved snippets into a file‑centered scaffold, helping agents navigate large repositories more effectively [16].  \n\nRetrieval has also been leveraged to boost code completion, especially at the repository level.  RepoCoder iteratively retrieves similar fragments and generates code, improving in‑file completion baselines by more than 10 % across line, API, and function‑body scenarios [17].  GraphCoder builds a code‑context graph and applies a coarse‑to‑fine retrieval process, raising exact‑match scores by about six points while reducing runtime and memory [18].  ProCC employs multiple retrieval perspectives driven by prompt engineering and a multi‑armed bandit selector, surpassing RepoCoder by 7.9 % on CCEval and delivering consistent gains on several other benchmarks [19].  A lightweight local setup using 160 M‑parameter models shows that token‑level Jaccard similarity retrieval improves code‑completion performance by over 26 %, outperforming the RETRO architecture’s 12 % gain [20].  CODEFILTER introduces a likelihood‑based impact metric to filter out harmful retrieved chunks, consistently enhancing accuracy and shortening prompts across diverse datasets [21].",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2303.12570",
-        "title": "RepoCoder: Repository-Level Code Completion Through Iterative Retrieval and Generation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/af5c7848417882012203ac21399977ebda695a2b"
-      },
-      {
-        "n": 2,
         "id": "arXiv:2108.11601",
         "title": "Retrieval Augmented Code Generation and Summarization",
         "year": 2021,
         "url": "https://www.semanticscholar.org/paper/c56aced0f0c5cfebefadb530cb08d736c3ac5c05"
       },
       {
-        "n": 3,
-        "id": "arXiv:2203.07722",
-        "title": "ReACC: A Retrieval-Augmented Code Completion Framework",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/2b556fcf2ac634f03c1fb0ace5e602e829418e65"
-      },
-      {
-        "n": 4,
-        "id": "arXiv:2406.07003",
-        "title": "GraphCoder: Enhancing Repository-Level Code Completion via Code Context Graph-based Retrieval and Language Model",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/793bbb3c70d4bac3908bd8f2ecc309f1bfdf5f52"
-      },
-      {
-        "n": 5,
-        "id": "DOI:10.18653/v1/2023.findings-emnlp.90",
-        "title": "Syntax-Aware Retrieval Augmented Code Generation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/2c4f456b167cb55331078b1262f470a6af5e9045"
-      },
-      {
-        "n": 6,
-        "id": "arXiv:2008.12193",
-        "title": "Neural Code Search Revisited: Enhancing Code Snippet Retrieval through Natural Language Intent",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/2dc59238ad0f010f505238fcd0dd0695681200ef"
-      },
-      {
-        "n": 7,
-        "id": "arXiv:2210.15845",
-        "title": "I Know What You Are Searching for: Code Snippet Recommendation from Stack Overflow Posts",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/a8a5b2f911e392cc99df4b6c59fc3fe4cb97208e"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:2405.07530",
-        "title": "Prompt-Based Code Completion via Multi-Retrieval Augmented Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d92a423e09804595c8a2e241f890f5a24d326bb5"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2408.03623",
-        "title": "Improving Retrieval-Augmented Code Comment Generation by Retrieving for Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/6a132fc518ea22fca04d1b22d2a3e5feb5fc4ea2"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2508.00546",
-        "title": "SPENCER: Self-Adaptive Model Distillation for Efficient Code Retrieval",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/c22bb543308abec2ac314b556ea5ff90ebfd8c3c"
-      },
-      {
-        "n": 11,
-        "id": "arXiv:2404.01554",
-        "title": "FT2Ra: A Fine-Tuning-Inspired Approach to Retrieval-Augmented Code Completion",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/16b5ccdd6e5c10e4379000162e4608bea2274a5b"
-      },
-      {
-        "n": 12,
-        "id": "arXiv:2509.16112",
-        "title": "CodeRAG: Finding Relevant and Necessary Knowledge for Retrieval-Augmented Repository-Level Code Completion",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/ba9db9ccb8e3677830da0c55b4a0b6c97f6bbd29"
-      },
-      {
-        "n": 13,
-        "id": "arXiv:2408.05026",
-        "title": "Retrieval-augmented code completion for local projects using large language models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/0c0b4f402e9b0e81073f946ff0e7cfe5f7145e44"
-      },
-      {
-        "n": 14,
-        "id": "DOI:10.1145/3691620.3695063",
-        "title": "DroidCoder: Enhanced Android Code Completion with Context-Enriched Retrieval-Augmented Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f33760570f0e8e6df8220ae60ac6cd4542dcfdc4"
-      },
-      {
-        "n": 15,
-        "id": "DOI:10.1109/forge66646.2025.00013",
-        "title": "HyRACC: A Hybrid Retrieval-Augmented Framework for More Efficient Code Completion",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/0099b4183af349e91cfeb24e14d771127e71d873"
-      },
-      {
-        "n": 16,
+        "n": 2,
         "id": "arXiv:2406.14497",
         "title": "CodeRAG-Bench: Can Retrieval Augment Code Generation?",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/453ecd6c333cbcafbd900633092c73a63feab8eb"
       },
       {
-        "n": 17,
-        "id": "arXiv:2403.10059",
-        "title": "Repoformer: Selective Retrieval for Repository-Level Code Completion",
+        "n": 3,
+        "id": "arXiv:2503.20589",
+        "title": "What to Retrieve for Effective Retrieval-Augmented Code Generation? An Empirical Study and Beyond",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/695f334494f305d2ff57f2d584c27cdcaa4012ff"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2402.12317",
+        "title": "EvoR: Evolving Retrieval for Code Generation",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a12958761a391db12b0bd80e6121fc9de3b8040a"
+        "url": "https://www.semanticscholar.org/paper/0874581dabb0af63971fa3026779d4e1e4ea5f61"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2504.16429",
+        "title": "Give LLMs a Security Course: Securing Retrieval-Augmented Code Generation via Knowledge Injection",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1b581383b39088dd9e4e3e8f3227c4bd6bffa856"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2501.13742",
+        "title": "An Empirical Study of Retrieval-Augmented Code Generation: Challenges and Opportunities",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/383bea43bbd3c606db5f3456e6c988eb41f6b92e"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2506.15655",
+        "title": "cAST: Enhancing Code Retrieval-Augmented Generation with Structural Chunking via Abstract Syntax Tree",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/4a1a13a7005beaaa506fe2f323e2ec0a7f0130b3"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2409.15895",
+        "title": "Preference-Guided Refactored Tuning for Retrieval Augmented Code Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/da2229a4819f0fbfa612c6ad93aa95c7db453587"
+      },
+      {
+        "n": 9,
+        "id": "DOI:10.1145/3778450.3778516",
+        "title": "Execution-Aware Hierarchical Code Generation with Qwen-72B and Retrieval Augmentation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/033f2d8e457b1233e0a5b7b50da767a0746d9b31"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2510.05327",
+        "title": "DeepV: A Model-Agnostic Retrieval-Augmented Framework for Verilog Code Generation with a High-Quality Knowledge Base",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b6570ae9dfe1a56d4e6df7c09a2a158547c2f364"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2008.12193",
+        "title": "Neural Code Search Revisited: Enhancing Code Snippet Retrieval through Natural Language Intent",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/2dc59238ad0f010f505238fcd0dd0695681200ef"
+      },
+      {
+        "n": 12,
+        "id": "DOI:10.1109/access.2023.3263878",
+        "title": "Enhancing Semantic Code Search With Deep Graph Matching",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/06227bc74bcee55471fb37bde0149b317f8a2014"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2110.07811",
+        "title": "Cascaded Fast and Slow Models for Efficient Semantic Code Search",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/21e8e76386aaaa00e0971af70ce84a8a544e1aa1"
+      },
+      {
+        "n": 14,
+        "id": "DOI:10.1145/3649217.3653622",
+        "title": "Semantic Similarity Search for Source Code Plagiarism Detection: An Exploratory Study",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/c617d079a766ce8175d81e0390118a4f6bb736f3"
+      },
+      {
+        "n": 15,
+        "id": "DOI:10.1145/3611643.3616369",
+        "title": "Efficient Text-to-Code Retrieval with Cascaded Fast and Slow Transformer Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ede1b6baaeb9f21fc6ef23363b48566d6806e65e"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2609.08355",
+        "title": "RepoNav: From Snippet Retrieval to File-Centered Repository Navigation for Code Agents",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/049b99ad64bf68bdb977cc8fa0c48b84f91980e1"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2303.12570",
+        "title": "RepoCoder: Repository-Level Code Completion Through Iterative Retrieval and Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/af5c7848417882012203ac21399977ebda695a2b"
       },
       {
         "n": 18,
-        "id": "arXiv:2303.03004",
-        "title": "XCodeEval: An Execution-based Large Scale Multilingual Multitask Benchmark for Code Understanding, Generation, Translation and Retrieval",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/fcda3c77c737efc84a24fa6706d262cde3355e0e"
+        "id": "DOI:10.1145/3691620.3695054",
+        "title": "GraphCoder: Enhancing Repository-Level Code Completion via Coarse-to-fine Retrieval Based on Code Context Graph",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/74f001007e6d39da4e5eb22ea7b81a90689cb9e8"
       },
       {
         "n": 19,
-        "id": "DOI:10.48550/arxiv.2402.12317",
-        "title": "ARKS: Active Retrieval in Knowledge Soup for Code Generation",
+        "id": "arXiv:2405.07530",
+        "title": "Prompt-Based Code Completion via Multi-Retrieval Augmented Generation",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/91e2eb23fd65a294467c8dba1931fe01a4ecc05b"
+        "url": "https://www.semanticscholar.org/paper/d92a423e09804595c8a2e241f890f5a24d326bb5"
       },
       {
         "n": 20,
-        "id": "DOI:10.1109/fllm67465.2025.11391177",
-        "title": "Investigating Retrieval Augmented Generation for LLM-Based Code Generation",
+        "id": "arXiv:2408.05026",
+        "title": "Retrieval-augmented code completion for local projects using large language models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/0c0b4f402e9b0e81073f946ff0e7cfe5f7145e44"
+      },
+      {
+        "n": 21,
+        "id": "arXiv:2508.05970",
+        "title": "Impact-driven Context Filtering For Cross-file Code Completion",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2663e682636f3c19113c291abbe99f150a402b3a"
+        "url": "https://www.semanticscholar.org/paper/82f1fea8eef3d73a2cc538e1e9936939e383e684"
       }
     ],
-    "words": 539,
-    "papers_cited": 20,
+    "words": 525,
+    "papers_cited": 21,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -159,7 +166,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Retrieval mechanisms are increasingly employed to augment code generation and completion systems, enabling models to leverage external code contexts.  \n\nEarly retrieval‑augmented frameworks demonstrated that code completion can benefit from pulling relevant snippets beyond the current file. RepoCoder introduces an iterative retrieval‑generation pipeline that uses a similarity‑based retriever to incorporate repository‑wide information at line, API, and function granularity [1]. REDCODER extends this idea to code generation and summarization by employing dense retrieval over unimodal or bimodal databases of code and natural‑language descriptions [2]. ReACC further emphasizes external semantic neighbors and lexical copying through a stage‑wise combination of a code retriever and an autoregressive language model, reporting improvements on CodeXGLUE [3]. GraphCoder refines the retrieval signal with a code‑context graph that captures control‑flow and data‑dependence between code statements, applying a coarse‑to‑fine search to locate structurally similar snippets [4]. Finally, k NN‑TRANX addresses syntax noise by restricting token‑level retrieval to syntax‑aware, smaller datastores, showing effectiveness on two public datasets [5].  \n\nResearch on code‑specific retrieval has explored richer query signals and diverse sources. Annotated code search augments snippet retrieval with natural‑language intent descriptions, achieving up to 20.6 % absolute gains in mean reciprocal rank over methods that rely solely on raw code [6]. Que2Code leverages query expansion via paraphrasing and a pairwise ranking scheme to recommend Stack Overflow snippets, reporting promising performance in both automatic and human evaluations [7]. ProCC employs prompt‑engineered multi‑retrievers and a contextual multi‑armed bandit selector to draw from multiple semantic perspectives, surpassing RepoCoder on several benchmarks [8]. Jointcom introduces a joint training loop where the retriever receives gradient feedback from the generator, improving comment generation by 7.3 %–30.0 % across multiple metrics [9]. SPENCER combines a dual‑encoder with a cross‑encoder and uses self‑adaptive distillation to retain over 98 % of performance while cutting inference time by 70 % [10].  \n\nIntegrating retrieval with code models has produced methods that mimic fine‑tuning without altering weights. FT2Ra derives a retrieval‑based update rule inspired by delta logits, using multi‑epoch retrievals and a learning‑rate‑like scheme to improve token‑ and line‑level completion accuracy [11]. CodeRAG addresses query construction, multi‑path retrieval, and retriever‑LM misalignment by guiding queries with log‑probabilities and reranking with a BestFit strategy, improving results on ReccEval and CCEval [12]. For local projects, simple token‑Jaccard similarity outperforms the RETRO architecture, boosting completion by over 26 % for small LLMs [13]. DroidCoder adapts retrieval to Android lifecycle and UI contexts and adds a custom loss to better exploit enriched RAG for line and multi‑line completion [14]. HyRACC introduces hybrid block‑ and token‑level databases with a two‑step retrieval, enhancing accuracy while reducing latency and storage, and works independently of model parameters [15].  \n\nSystematic benchmarks have begun to quantify the impact of retrieval on code synthesis. CodeRAG‑Bench assembles repository‑level, open‑domain, and basic programming tasks with contexts drawn from competitions, tutorials, documentation, Stack Overflow, and GitHub, revealing that current retrievers still struggle with low lexical overlap and limited context lengths [16]. Repoformer introduces a self‑supervised selector that disables retrieval when it would be unhelpful, achieving state‑of‑the‑art results and up to 70 % inference speedup [17]. XCodeEval provides an execution‑based multilingual multitask suite covering generation, translation, and retrieval, emphasizing the need for functional rather than lexical evaluation [18]. ARKS explores active retrieval within a knowledge‑rich setting for code generation, while an empirical study with Qwen2.5‑Coder shows that RAG can raise pass@1 by up to 10.11 % on MBPP+ and that self‑evaluation further mitigates errors [19][20].",
+    "first_draft": "Retrieval-augmented generation has become a central strategy for narrowing the gap between developers’ intent and the code produced by large language models.  \n\nFoundational studies introduced the basic RAG pipeline for code tasks and identified both its promise and its challenges.  REDCODER augments generation by retrieving relevant code or summaries from a dense retrieval database that may contain unimodal or bimodal instances [1].  A systematic benchmark, CodeRAG‑Bench, shows that providing high‑quality contexts from libraries, tutorials, or repositories yields notable gains for code generation, yet current retrievers still struggle when lexical overlap is limited [2].  Empirical analysis reveals that retrieved in‑context code and API information help LLMs, whereas similar code snippets can introduce noise and degrade results [3].  EvoR further demonstrates that synchronously evolving queries and diverse knowledge bases improves execution accuracy by two‑to‑four times over static pipelines [4].  Security‑focused work, CodeGuarder, expands the retrieval set with vulnerability knowledge and uses re‑ranking to raise code security rates without harming functional correctness [5].  \n\nArchitectural advances integrate retrieval more tightly with generators.  Experiments with CodeGen, UniXcoder and CodeT5 indicate that BM25 retrieval combined with sequential integration fusion offers a convenient yet effective way to fuse retrieved snippets, while sketch‑filling fusion can provide additional gains [6].  Structure‑aware chunking via ASTs (cAST) creates semantically coherent retrieval units, improving Recall@5 by 4.3 points and Pass@1 by 2.67 points on standard benchmarks [7].  RRG inserts a refactorer between retriever and generator to remove redundancy and align the preferences of both components, leading to up to 28 % improvements in exact match metrics [8].  CodeForge‑Quantum couples hierarchical generation with retrieval‑augmented prompting and execution‑feedback learning to achieve more controllable multilingual code synthesis [9].  DeepV showcases a model‑agnostic RAG framework for Verilog that lifts performance on the VerilogEval benchmark by roughly 17 % without any RTL‑specific fine‑tuning [10].  \n\nEffective retrieval depends on how code corpora are indexed and compared.  Annotated code search that pairs snippets with natural‑language intent yields absolute MRR gains up to 20.6 % over methods that rely solely on code [11].  Converting queries and snippets into graphs and applying deep graph matching with cross‑attention captures richer semantics, achieving approximately 97 % accuracy on CodeSearchNet [12].  Cascaded fast‑slow transformer models provide both efficiency and state‑of‑the‑art relevance, reaching an average MRR of 0.7795 across six languages [13, 15].  Semantic similarity search using embeddings from CodePTMs outperforms traditional plagiarism‑detection baselines on the SOCO dataset [14].  Finally, RepoNav reorganizes retrieved snippets into a file‑centered scaffold, helping agents navigate large repositories more effectively [16].  \n\nRetrieval has also been leveraged to boost code completion, especially at the repository level.  RepoCoder iteratively retrieves similar fragments and generates code, improving in‑file completion baselines by more than 10 % across line, API, and function‑body scenarios [17].  GraphCoder builds a code‑context graph and applies a coarse‑to‑fine retrieval process, raising exact‑match scores by about six points while reducing runtime and memory [18].  ProCC employs multiple retrieval perspectives driven by prompt engineering and a multi‑armed bandit selector, surpassing RepoCoder by 7.9 % on CCEval and delivering consistent gains on several other benchmarks [19].  A lightweight local setup using 160 M‑parameter models shows that token‑level Jaccard similarity retrieval improves code‑completion performance by over 26 %, outperforming the RETRO architecture’s 12 % gain [20].  CODEFILTER introduces a likelihood‑based impact metric to filter out harmful retrieved chunks, consistently enhancing accuracy and shortening prompts across diverse datasets [21].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

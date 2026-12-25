@@ -1,80 +1,88 @@
 {
   "system": "baseline",
   "question": "q21",
-  "seconds": 15.9,
-  "tokens_in": 6504,
-  "tokens_out": 2253,
-  "cost_usd": 0.002327,
+  "seconds": 26.8,
+  "tokens_in": 14092,
+  "tokens_out": 1701,
+  "cost_usd": 0.003134,
   "answer": {
-    "review": "Large Language Models (LLMs) are increasingly employed as judges that score or rank the outputs of other models, raising questions about the reliability of such automated evaluations. Recent work has begun to quantify both statistical consistency and systematic biases that arise when LLMs serve this role.\n\nA core concern is internal reliability: whether repeated judgments from the same LLM under identical conditions produce consistent scores. Schroeder and Wood‑Doughty introduced a framework that uses McDonald’s ω to estimate reliability across single‑turn and multi‑turn benchmarks, finding that deterministic sampling improves consistency but does not eliminate variability, especially at higher temperatures [1]. Their analysis highlights that multiple sampled judgments are needed to obtain stable estimates, suggesting that single‑shot evaluations can be misleading.\n\nBeyond raw consistency, the composition of the judging set influences outcomes. Zhao et al. proposed the Language Model Council (LMC), a democratic ensemble of many LLMs that jointly creates test items, answers them, and evaluates each other’s responses. In a case study on emotional‑intelligence prompts, the council’s rankings were more separable and aligned more closely with human judgments than any single LLM judge [2]. However, the authors note that full‑council evaluation is costly, prompting the investigation of sub‑councils to balance expense and robustness.\n\nSystematic bias toward a model’s own outputs—self‑bias—has also been documented. Spiliopoulou et al. formalized a statistical framework that isolates the difference between a judge’s scoring distribution for its own completions versus those of others, controlling for true quality as measured by independent human annotators. Their empirical study over 5,000 prompt‑completion pairs revealed that models such as GPT‑4o and Claude 3.5 Sonnet tend to give higher scores to their own outputs and to outputs from the same family [3]. This bias can inflate perceived performance if not accounted for.\n\nA related “leniency confound” arises when judges differ in overall strictness. Solca and Bălan conducted an all‑open‑weight round‑robin audit of eight models on cybersecurity tasks, applying a many‑facet Rasch decomposition to separate self‑preference from judge leniency. After adjusting for severity, self‑preference effects shrank, and the ranking of judges changed materially, underscoring that raw preference statistics may misrepresent true bias [4].\n\nThe emerging “agent‑as‑a‑judge” paradigm expands the notion of a judge from a static LLM to an autonomous reasoning agent. Yu’s review traces this evolution, describing multi‑agent debate frameworks where judges actively interrogate each other’s outputs. While these approaches promise richer, context‑aware assessments, the survey emphasizes that bias, robustness, and the need for meta‑evaluation remain open challenges [5].\n\nAlternative rating schemes aim to enhance interpretability. Stranges and Yang introduced the What‑Is‑Missing (WIM) system, where judges generate natural‑language feedback describing missing information, which is then embedded and compared via cosine similarity. Their experiments show that WIM produces fewer tied scores and larger rating deltas than discrete numeric scales, offering a richer learning signal for preference‑based training [6].\n\nOptimizing judge design for cost‑effectiveness is another active area. Salinas et al. applied multi‑objective, multi‑fidelity optimization to tune hyper‑parameters of LLM judges, achieving strong accuracy while reducing evaluation cost by orders of magnitude. Their method leverages open‑weight models, improving reproducibility and accessibility [7].\n\nFinally, decision‑only models—compact classifiers that output structured probabilities—have been evaluated as low‑cost judges in medical AI contexts. Omar et al. demonstrated that such a model achieved agreement with expert labels comparable to frontier LLM judges while costing a fraction of the resources, though it struggled with omission detection [8]. This suggests that task‑specific, lightweight judges can be viable alternatives when scalability is paramount.\n\nCollectively, these studies reveal a nuanced picture: LLM judges can provide reliable, scalable evaluations when their consistency, bias, and cost are explicitly measured and mitigated. Nevertheless, no single approach guarantees perfect reliability; careful calibration, ensemble techniques, and human oversight remain essential for trustworthy model assessment.",
+    "review": "Large Language Models (LLMs) are increasingly used to score, rank, or select the outputs of other models, a paradigm commonly referred to as “LLM‑as‑a‑judge.”  The appeal of this approach is its scalability and low cost relative to human annotation, yet a growing body of work highlights both its promise and its limits.\n\nEarly empirical evidence shows that strong LLM judges can approximate human preferences.  By introducing two open‑ended benchmarks—MT‑Bench and Chatbot Arena—the authors demonstrate that GPT‑4‑level judges achieve more than 80 % agreement with both controlled and crowdsourced human judgments, matching the level of inter‑human agreement [1].  This suggests that, for many tasks, LLM judges can serve as a reproducible proxy for expensive human evaluations.\n\nSubsequent surveys synthesize a broader view of the field, noting that reliability hinges on consistency, bias mitigation, and task‑specific adaptation [2].  They outline a taxonomy of failure modes (e.g., position bias, verbosity bias, self‑enhancement) and propose standardized protocols and benchmark suites for measuring judge quality.  The survey underscores that merely scaling a judge does not guarantee improved reliability; design choices and calibration remain critical.\n\nTheoretical work on the limits of the paradigm shows a fundamental barrier when the judge is no more accurate than the model being evaluated.  Under this condition, debiasing techniques cannot reduce the required amount of ground‑truth labels by more than half, and empirical results confirm that practical sample‑size savings are even smaller [3].  This limitation becomes acute at the evaluation frontier, where newly released models may surpass the capabilities of existing judges.\n\nEmpirical audits further reveal that upgrading judges does not uniformly improve judgments.  In a study across four judgment datasets, scaling a dense Qwen 3 model from 1.7 B to 32 B parameters yields inconsistent gains, while moving across MiniMax API releases produces no systematic improvement.  Stronger judges reduce but do not eliminate position and verbosity biases, and repeated‑sample juries add little when errors are correlated [4].\n\nDomain‑specific investigations illustrate both successes and challenges.  In software‑engineering contexts, a multi‑judge ensemble (SE‑Jury) attains higher correlation with human assessments than traditional automatic metrics, narrowing the gap to inter‑annotator agreement for code generation and program repair [5].  Conversely, in high‑risk mental‑health dialogues, an LLM‑as‑judge pipeline (PsyCrisis‑Bench) achieves the highest agreement with expert annotators among existing approaches, yet the study emphasizes the need for expert‑defined reasoning chains to maintain safety alignment [6].\n\nIndustrial efforts to align judge biases with human preferences introduce training‑time adjustments (InstaJudge) that explicitly correct systematic discrepancies observed in production settings [7].  These methods demonstrate that bias can be mitigated, but they also highlight the necessity of continuous monitoring as models evolve.\n\nTwo recent proposals extend the judge’s role beyond static scoring.  Generative verifiers trained via next‑token prediction (GenRM) combine verification with solution generation, enabling chain‑of‑thought reasoning and test‑time voting; experiments show large performance lifts on algorithmic and mathematical benchmarks when paired with a Best‑of‑N selection strategy [8].  A self‑rewarding framework further lets a model generate its own reward signals during iterative DPO training, yielding improvements in instruction following and competitive leaderboard performance [9].\n\nOverall, the literature paints a nuanced picture: LLM judges can reliably mirror human preferences in many settings, especially when strong models and careful prompting are used.  However, reliability is constrained by judge competence, systematic biases, and the intrinsic difficulty of the evaluated tasks.  Robust evaluation pipelines therefore combine LLM judges with bias‑probes, ensemble strategies, and periodic human validation to balance scalability with trustworthiness.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2412.12509",
-        "title": "Can You Trust LLM Judgments? Reliability of LLM-as-a-Judge",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/5e317746c0f38d1149f33a19807af47d513bdd27"
+        "id": "arXiv:2306.05685",
+        "title": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a0a79dad89857a96f8f71b14238e5237cbfc4787"
       },
       {
         "n": 2,
-        "id": "arXiv:2406.08598",
-        "title": "Language Model Council: Democratically Benchmarking Foundation Models on Highly Subjective Tasks",
+        "id": "arXiv:2411.15594",
+        "title": "A Survey on LLM-as-a-Judge",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/198163d891c28a143e6f2d1c83b06cd0a12a63fb"
+        "url": "https://www.semanticscholar.org/paper/e24424283c02fbe7f641e5b3490d7bb059f8355a"
       },
       {
         "n": 3,
-        "id": "arXiv:2508.06709",
-        "title": "Play Favorites: A Statistical Method to Measure Self-Bias in LLM-as-a-Judge",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/54c4d714704be8c6bafb28af551cf88641a391e1"
+        "id": "arXiv:2410.13341",
+        "title": "Limits to scalable evaluation at the frontier: LLM as Judge won't beat twice the data",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/aa6f16e928a074632871b49ea375751a902c241a"
       },
       {
         "n": 4,
-        "id": "DOI:10.1109/access.2026.3739942",
-        "title": "Who Judges the Judges? The Leniency Confound in LLM-as-Judge Evaluation of Cybersecurity Tasks",
+        "id": "arXiv:2607.08535",
+        "title": "When the Judge Changes, So Does the Measurement: Auditing LLM-as-Judge Reliability",
         "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/ec9bbcfdea1461bf7f5c7e84e7fd92c4be47c682"
+        "url": "https://www.semanticscholar.org/paper/f86fea61ec8c4fcf233024a7d9795471781e458d"
       },
       {
         "n": 5,
-        "id": "arXiv:2508.02994",
-        "title": "When AIs Judge AIs: The Rise of Agent-as-a-Judge Evaluation for LLMs",
+        "id": "arXiv:2505.20854",
+        "title": "An LLM-as-Judge Metric for Bridging the Gap with Human Evaluation in SE Tasks",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/10734df8302641767f638c4a02fbf9e1cf08a666"
+        "url": "https://www.semanticscholar.org/paper/c33a862291c50d44da6747dfbc6addc411c9d9db"
       },
       {
         "n": 6,
-        "id": "arXiv:2603.04429",
-        "title": "What Is Missing: Interpretable Ratings for Large Language Model Outputs",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/7b21b2f27c3c404179796174018fc911d4572888"
+        "id": "arXiv:2508.08236",
+        "title": "Exploring Safety Alignment Evaluation of LLMs in Chinese Mental Health Dialogues via LLM-as-Judge",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a1a4afb64d40730e23cc41dc04b7537c1f3ee8b0"
       },
       {
         "n": 7,
-        "id": "arXiv:2501.17178",
-        "title": "Tuning LLM Judge Design Decisions for 1/1000 of the Cost",
+        "id": "DOI:10.18653/v1/2025.emnlp-industry.82",
+        "title": "InstaJudge: Aligning Judgment Bias of LLM-as-Judge with Humans in Industry Applications",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/187b28a88d4613b2772d5a47a819bd186405bd05"
+        "url": "https://www.semanticscholar.org/paper/1a6ac5b590d8e29f4c46c21a81fe4615b38e2ce8"
       },
       {
         "n": 8,
-        "id": "DOI:10.64898/2026.10.30.26366939",
-        "title": "A decision-only model as a low-cost judge of medical AI answers",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/da755386475fc69401a760f4939450f5f884e270"
+        "id": "arXiv:2408.15240",
+        "title": "Generative Verifiers: Reward Modeling as Next-Token Prediction",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/3707939a856655fcabf0acd5cba1a1009987b439"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2401.10020",
+        "title": "Self-Rewarding Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/04d64be16fb402f28348faffef484bd419c8bd8f"
       }
     ],
-    "words": 608,
-    "papers_cited": 8,
+    "words": 556,
+    "papers_cited": 9,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 1,
+    "searches": 2,
     "checks": {
-      "400-600 words": false,
+      "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

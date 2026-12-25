@@ -1,28 +1,22 @@
 {
   "system": "pipeline",
   "question": "q29",
-  "words": 579,
-  "papers_cited": 19,
-  "seconds": 46.6,
-  "cost_usd": 0.019894,
+  "words": 479,
+  "papers_cited": 18,
+  "seconds": 21.5,
+  "cost_usd": 0.01432,
   "citation_validity": 1.0,
-  "coverage": 0.3333333333333333,
+  "coverage": 0.6666666666666666,
   "missed_must_cite": [
-    "arXiv:2307.15043",
-    "arXiv:2307.02483"
+    "arXiv:2307.15043"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.95,
-  "faithfulness": 0.95,
-  "pairs_judged": 20,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 18,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 20,
-      "id": "DOI:10.1109/tcset64720.2024.10755823",
-      "claim": "Another system‑level design adds a Prompt Analyzer and Attack Validator that wrap inputs and post‑process responses, empirically reducing attack success across GPT‑3, GPT‑4 and fuzzy‑search baselines ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.011853
+  "judge_cost_usd": 0.011284
 }

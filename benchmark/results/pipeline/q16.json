@@ -1,92 +1,99 @@
 {
   "system": "pipeline",
   "question": "q16",
-  "seconds": 37.9,
-  "tokens_in": 64919,
-  "tokens_out": 7293,
-  "cost_usd": 0.014114,
+  "seconds": 38.0,
+  "tokens_in": 73447,
+  "tokens_out": 8446,
+  "cost_usd": 0.016085,
   "answer": {
-    "review": "Understanding how multiple LLM agents collaborate or debate to solve tasks requires examining frameworks that enable communication, coordination, and role management.  \n\nFoundational work demonstrates that multi‑agent pipelines can overcome the limits of single‑model processing by dividing work and aggregating results: **Chain‑of‑Agents (CoA)** assigns short‑context segments to sequential worker agents and uses a manager to synthesize a final answer, improving long‑context QA, summarisation and code completion [1]. **TradingAgents** models a firm‑like hierarchy with analysts, risk managers and traders that exchange insights before executing trades, reporting gains in cumulative returns and risk metrics [2]. **AutoDefense** employs a three‑agent filter that screens LLM outputs, cutting the jailbreak success rate on GPT‑3.5 from 55.74 % to 7.95 % [3]. **Prompt Infection** reveals that malicious prompts can propagate between agents like a virus, and proposes LLM tagging as a mitigation [4]. **AutoML‑Agent** orchestrates specialised agents for each stage of the AutoML pipeline, using retrieval‑augmented planning and parallel sub‑task execution to raise success rates across seven downstream tasks [5].  \n\nCoordination mechanisms focus on the protocols that bind agents. A survey outlines four emerging standards—MCP, ACP, A2A and ANP—each defining interfaces for tool access, structured messaging, peer‑to‑peer delegation and decentralized discovery, respectively, and proposes a phased adoption roadmap [6]. **AgentNet** removes a central orchestrator by letting agents form a dynamic DAG, adapt connectivity based on local expertise and retain privacy‑preserving memories, reporting higher task accuracy than centralized baselines [7]. **AutoHMA‑LLM** couples a cloud LLM planner with device‑specific LLMs, achieving a 5.7 % rise in task‑completion accuracy and cutting communication steps by 46 % in logistics and rescue scenarios [8]. A multi‑agent RAG system for entity resolution distributes matching, linkage, clustering and movement detection across four agents, attaining 94.3 % name‑variation accuracy while reducing API calls by 61 % [9]. **Loop‑Back Authority** compares flat versus hierarchical revision loops, finding that flat teams yield higher utility and clarity scores, whereas hierarchical revisions introduce more hedging and lower writing clarity [10].  \n\nDebate‑oriented frameworks treat reasoning as a competitive dialogue among agents. **Improving Factuality and Reasoning through Multi‑agent Debate** shows that multiple instances proposing and contesting answers across rounds enhance mathematical, strategic and factual performance [11]. The **MultiAgent Collaboration Attack** studies how an adversary can sway debate outcomes, introducing metrics for accuracy and agreement and evaluating prompt‑based mitigations [12]. **Adaptive Heterogeneous Multi‑Agent Debate (A‑HMAD)** enriches the debate ensemble with specialised roles, dynamic routing and a learned consensus optimizer, reporting 4–6 % absolute accuracy gains and over 30 % fewer factual errors on benchmarks such as GSM8K and MMLU [14]. **Debate, Train, Evolve (DTE)** leverages debate traces to fine‑tune a single model without external labels, using a Reflect‑Critique‑Refine prompting scheme and achieving an average 8.92 % accuracy increase on GSM‑PLUS [15].  \n\nTask decomposition and role assignment research formalises how agents break down and allocate work. A survey categorises LLM‑agent planning into task decomposition, plan selection, external modules, reflection and memory, providing a taxonomy for future designs [16]. **TDAG** dynamically splits complex tasks into subtasks, generates dedicated sub‑agents, and evaluates performance on the ItineraryBench travel‑planning suite, reporting superior adaptability and context awareness [17]. A trust‑aware coordinator computes multi‑dimensional reliability scores and reassigns roles during execution, delivering an 87.4 % success rate and 36.3 % faster completion across eight varied scenarios [18]. **DRAGON** decomposes large combinatorial optimisation problems into localized subproblems solved by LLM prompts, then reconstructs a near‑optimal global solution with a 0.16 % gap on knapsack benchmarks [19]. **Dynamic Role Assignment for Multi‑Agent Debate** runs a meta‑debate to match agents to debate positions based on capability, improving benchmark performance by up to 74.8 % over uniform assignments [20].",
+    "review": "Understanding how multiple LLM agents collaborate or debate to solve tasks requires examining their frameworks, communication mechanisms, argumentative strategies, and role‑allocation designs.  \n\nFoundational work introduces several architectures for orchestrating autonomous LLMs. MetaGPT proposes a meta‑programming framework that treats agents as programmable modules to enable coordinated multi‑agent problem solving [1]. ChatDev implements a chat‑powered software development pipeline where specialized agents exchange natural‑language design discussions and programming‑language debugging dialogues, illustrating language as a unifying bridge for autonomous task completion [2]. AgentVerse presents a dynamic composition system that assembles groups of agents, observes emergent social behaviors, and reports that such groups can outperform single agents [3]. A broader Multi‑Agent Collaboration framework adds distinct intelligent components with roles ranging from planning to external‑API integration, demonstrating applications in AGI‑style scenarios [4]. Chain‑of‑Agents (CoA) further refines coordination by assigning short‑context worker agents to sequential text segments and a manager agent to synthesize their outputs, reporting improvements on long‑context QA, summarization and code tasks [5].  \n\nCommunication protocols shape how agents exchange information and guard against vulnerabilities. A 2024 survey categorises domains, profiling methods and skill‑development techniques for LLM‑based multi‑agent systems, establishing a reference point for subsequent design choices [6]. Red‑Teaming work introduces the Agent‑in‑the‑Middle (AiTM) attack that intercepts and manipulates inter‑agent messages, showing that message‑based coordination can be a security liability [7]. Exchange‑of‑Thought (EoT) defines four paradigms—Memory, Report, Relay and Debate—and adds a confidence‑evaluation step to mitigate erroneous reasoning chains [8]. TalkHier proposes a structured protocol for context‑rich exchanges combined with hierarchical refinement to address falsehoods and bias in collaborative outputs [9]. State Delta Encoding (SDE) augments natural‑language messages with token‑wise state‑transition trajectories, reporting state‑change sequences better capture hidden inference information and yield state‑of‑the‑art performance on complex reasoning tasks [10].  \n\nDebate strategies exploit multiple reasoning perspectives to increase accuracy and factuality. Self‑Consistency replaces greedy decoding with sampling of diverse reasoning paths and selects the most consistent answer by marginalising over them, reporting notable gains on arithmetic and commonsense benchmarks [11]. A multi‑agent debate framework lets several model instances propose and contest answers over multiple rounds, which the authors claim significantly improves mathematical, strategic and factual reasoning [12]. The Multi‑Agent Collaboration Attack examines how an adversarial debater can sway group outcomes, introducing metrics for system accuracy and model agreement and highlighting the role of persuasive ability [13]. A subsequent study on persuasion‑driven adversarial influence demonstrates that a single confident, misleading agent can reduce overall accuracy by 10–40 % and increase consensus on incorrect answers, even when retrieval‑augmented generation is employed [14]. DebateCV adopts opposing debaters and a moderator, and uses synthetic fine‑tuning (Debate‑SFT) to improve claim‑verification performance and justification quality [15].  \n\nRole assignment mechanisms determine how tasks are split and resources allocated among agents. HM‑RAG defines a three‑tier hierarchy—Decomposition, Multi‑source Retrieval, and Decision agents—to synthesize heterogeneous data modalities, reporting measurable accuracy gains on ScienceQA and CrisisMMD [17]. KG4Diagnosis mirrors clinical workflows with a general‑practitioner agent that triages to specialist agents, integrating automated knowledge‑graph construction for medical diagnosis [18]. PC‑Agent structures decision‑making into Instruction‑Subtask‑Action levels and introduces Manager, Progress, Decision and Reflection agents to handle complex PC‑environment instructions, achieving a 32 % absolute improvement in task success [19]. Self‑Resource Allocation investigates planner versus orchestrator roles for concurrent action handling and finds that planners, when supplied with explicit worker capability information, allocate tasks more efficiently and improve overall system performance [20].",
     "sources": [
       {
         "n": 1,
+        "id": "DOI:10.48550/arxiv.2308.00352",
+        "title": "MetaGPT: Meta Programming for Multi-Agent Collaborative Framework",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/703035b483c181953de1b55b5fd59cd4cd4cf211"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2307.07924",
+        "title": "ChatDev: Communicative Agents for Software Development",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/9474b463654fd92a62c103b21f95aed94b087907"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2308.10848",
+        "title": "AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent Behaviors in Agents",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ad97671a924a9b3a060fee857e561f140ec79dd7"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2306.03314",
+        "title": "Multi-Agent Collaboration: Harnessing the Power of Intelligent LLM Agents",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ead6121fbc787d508dc6a6d7106f72bf0d647d03"
+      },
+      {
+        "n": 5,
         "id": "arXiv:2406.02818",
         "title": "Chain of Agents: Large Language Models Collaborating on Long-Context Tasks",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/1b0fa09f097591d697162300cc6ecb3ee425fd8d"
       },
       {
-        "n": 2,
-        "id": "arXiv:2412.20138",
-        "title": "TradingAgents: Multi-Agents LLM Financial Trading Framework",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/e3dd4964c07c914a0ccca2e2f3ed6410f8a86a6a"
-      },
-      {
-        "n": 3,
-        "id": "arXiv:2403.04783",
-        "title": "AutoDefense: Multi-Agent LLM Defense against Jailbreak Attacks",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/8ba57771dd6345821a0cbe83c4c7eb50f66b7b65"
-      },
-      {
-        "n": 4,
-        "id": "arXiv:2410.07283",
-        "title": "Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/165921d2aa4f1d110d25d488ea8b205d134b16e6"
-      },
-      {
-        "n": 5,
-        "id": "arXiv:2410.02958",
-        "title": "AutoML-Agent: A Multi-Agent LLM Framework for Full-Pipeline AutoML",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/efde8940a0b924e93d35184c4a1e8f9670b94fe7"
-      },
-      {
         "n": 6,
-        "id": "arXiv:2505.02279",
-        "title": "A survey of agent interoperability protocols: Model Context Protocol (MCP), Agent Communication Protocol (ACP), Agent-to-Agent Protocol (A2A), and Agent Network Protocol (ANP)",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/18f349f0452eea2e9cce6b7d3424e0f9f7d9c5bc"
+        "id": "arXiv:2402.01680",
+        "title": "Large Language Model based Multi-Agents: A Survey of Progress and Challenges",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/8f070e301979732e0dd73f6aa6170309cf73aa7d"
       },
       {
         "n": 7,
-        "id": "arXiv:2504.00587",
-        "title": "AgentNet: Decentralized Evolutionary Coordination for LLM-based Multi-Agent Systems",
+        "id": "arXiv:2502.14847",
+        "title": "Red-Teaming LLM Multi-Agent Systems via Communication Attacks",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/8de70eaa909fef2adb6d8e15bd7178b7d0fd9749"
+        "url": "https://www.semanticscholar.org/paper/4669474df8ee4985a95c43c0ee54d621c0a639e1"
       },
       {
         "n": 8,
-        "id": "DOI:10.1109/tccn.2025.3528892",
-        "title": "AutoHMA-LLM: Efficient Task Coordination and Execution in Heterogeneous Multi-Agent Systems Using Hybrid Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/1487ff63c991f8a76029471ab902dc5931d71eb8"
+        "id": "arXiv:2312.01823",
+        "title": "Exchange-of-Thought: Enhancing Large Language Model Capabilities through Cross-Model Communication",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a9e78765a4d49a50d67d0dacb033fb47f8d9f8c9"
       },
       {
         "n": 9,
-        "id": "DOI:10.3390/computers14120525",
-        "title": "Multi-Agent RAG Framework for Entity Resolution: Advancing Beyond Single-LLM Approaches with Specialized Agent Coordination",
+        "id": "arXiv:2502.11098",
+        "title": "Talk Structurally, Act Hierarchically: A Collaborative Framework for LLM Multi-Agent Systems",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/551818c270a7a910ee8a6e011b848a648689dcc2"
+        "url": "https://www.semanticscholar.org/paper/4abe77318558b94a5e9624ae5389cd3d5f775b10"
       },
       {
         "n": 10,
-        "id": "arXiv:2609.14767",
-        "title": "Loop-Back Authority in LLM Agent Teams: A Paired Experiment on Flat and Hierarchical Coordination",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/d1e7b3f0c58fede1fcfcd7892ebc97b7c26e15c6"
+        "id": "arXiv:2506.19209",
+        "title": "Augmenting Multi-Agent Communication with State Delta Trajectory",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/ebc6f4a176eaf61a3ead9fa8963d9c805f01341c"
       },
       {
         "n": 11,
+        "id": "arXiv:2203.11171",
+        "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5f19ae1135a9500940978104ec15a5b8751bc7d2"
+      },
+      {
+        "n": 12,
         "id": "arXiv:2305.14325",
         "title": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/4780d0a027c5c5a8e01d7cf697f6296880ffc945"
       },
       {
-        "n": 12,
+        "n": 13,
         "id": "arXiv:2406.14711",
         "title": "MultiAgent Collaboration Attack: Investigating Adversarial Attacks in Large Language Model Collaborations via Debate",
         "year": 2024,
@@ -94,55 +101,48 @@
       },
       {
         "n": 14,
-        "id": "DOI:10.1007/s44443-025-00353-3",
-        "title": "Adaptive heterogeneous multi-agent debate for enhanced educational and factual reasoning in large language models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/36bce639142a178614057d2b990643ee9439cbdb"
+        "id": "DOI:10.1038/s41598-026-42705-7",
+        "title": "When collaboration fails: persuasion driven adversarial influence in multi agent large language model debate",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d8892690ea9bb82f000106fbf38018b384a80e0d"
       },
       {
         "n": 15,
-        "id": "arXiv:2505.15734",
-        "title": "DEBATE, TRAIN, EVOLVE: Self Evolution of Language Model Reasoning",
+        "id": "arXiv:2507.19090",
+        "title": "Debating Truth: Debate-driven Claim Verification with Multiple Large Language Model Agents",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/adefd193d5ffc687554f0debde8ec1057a015af5"
-      },
-      {
-        "n": 16,
-        "id": "arXiv:2402.02716",
-        "title": "Understanding the planning of LLM agents: A survey",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/7e281e8ab380affd3c5724feae038274df378511"
+        "url": "https://www.semanticscholar.org/paper/77bed54f6769eeaa153a617c4ca73941558f7c51"
       },
       {
         "n": 17,
-        "id": "arXiv:2402.10178",
-        "title": "TDAG: A Multi-Agent Framework based on Dynamic Task Decomposition and Agent Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a7875733fe7638b513ad6f0e42f75fd10f287d9c"
+        "id": "arXiv:2504.12330",
+        "title": "HM-RAG: Hierarchical Multi-Agent Multimodal Retrieval Augmented Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/49fb7d86884ff42d1b6fbf6c2eb704399f8a4f65"
       },
       {
         "n": 18,
-        "id": "DOI:10.1109/eiecc67963.2025.11409558",
-        "title": "Contextual Trust Evaluation for Robust Coordination in Large Language Model Multi-Agent Systems",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/8eace5462af68d9576fbd3df03acccdb8f4a8bac"
+        "id": "arXiv:2412.16833",
+        "title": "KG4Diagnosis: A Hierarchical Multi-Agent LLM Framework with Knowledge Graph Enhancement for Medical Diagnosis",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/d0aab1a022d8ebe3afc83f3c21a52e50e5759494"
       },
       {
         "n": 19,
-        "id": "arXiv:2601.06502",
-        "title": "DRAGON: LLM-Driven Decomposition and Reconstruction Agents for Large-Scale Combinatorial Optimization",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/de5abb47be49f5050fbbf9790f5ac103dc28336b"
+        "id": "arXiv:2502.14282",
+        "title": "PC-Agent: A Hierarchical Multi-Agent Collaboration Framework for Complex Task Automation on PC",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3d10ad5856546118177d7551979c50fb9a57cbbf"
       },
       {
         "n": 20,
-        "id": "arXiv:2601.17152",
-        "title": "Dynamic Role Assignment for Multi-Agent Debate",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/5167b69613c1eb3b87271f308f9f6aebb3c98df1"
+        "id": "arXiv:2504.02051",
+        "title": "Self-Resource Allocation in Multi-Agent LLM Systems",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f7a636f9fba4e3e2107569a68580ed1acbb5f639"
       }
     ],
-    "words": 564,
+    "words": 530,
     "papers_cited": 19,
     "unknown_citations": [],
     "checks": {
@@ -152,7 +152,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Understanding how multiple LLM agents collaborate or debate to solve tasks requires examining frameworks that enable communication, coordination, and role management.  \n\nFoundational work demonstrates that multi‑agent pipelines can overcome the limits of single‑model processing by dividing work and aggregating results: **Chain‑of‑Agents (CoA)** assigns short‑context segments to sequential worker agents and uses a manager to synthesize a final answer, improving long‑context QA, summarisation and code completion [1]. **TradingAgents** models a firm‑like hierarchy with analysts, risk managers and traders that exchange insights before executing trades, reporting gains in cumulative returns and risk metrics [2]. **AutoDefense** employs a three‑agent filter that screens LLM outputs, cutting the jailbreak success rate on GPT‑3.5 from 55.74 % to 7.95 % [3]. **Prompt Infection** reveals that malicious prompts can propagate between agents like a virus, and proposes LLM tagging as a mitigation [4]. **AutoML‑Agent** orchestrates specialised agents for each stage of the AutoML pipeline, using retrieval‑augmented planning and parallel sub‑task execution to raise success rates across seven downstream tasks [5].  \n\nCoordination mechanisms focus on the protocols that bind agents. A survey outlines four emerging standards—MCP, ACP, A2A and ANP—each defining interfaces for tool access, structured messaging, peer‑to‑peer delegation and decentralized discovery, respectively, and proposes a phased adoption roadmap [6]. **AgentNet** removes a central orchestrator by letting agents form a dynamic DAG, adapt connectivity based on local expertise and retain privacy‑preserving memories, reporting higher task accuracy than centralized baselines [7]. **AutoHMA‑LLM** couples a cloud LLM planner with device‑specific LLMs, achieving a 5.7 % rise in task‑completion accuracy and cutting communication steps by 46 % in logistics and rescue scenarios [8]. A multi‑agent RAG system for entity resolution distributes matching, linkage, clustering and movement detection across four agents, attaining 94.3 % name‑variation accuracy while reducing API calls by 61 % [9]. **Loop‑Back Authority** compares flat versus hierarchical revision loops, finding that flat teams yield higher utility and clarity scores, whereas hierarchical revisions introduce more hedging and lower writing clarity [10].  \n\nDebate‑oriented frameworks treat reasoning as a competitive dialogue among agents. **Improving Factuality and Reasoning through Multi‑agent Debate** shows that multiple instances proposing and contesting answers across rounds enhance mathematical, strategic and factual performance [11]. The **MultiAgent Collaboration Attack** studies how an adversary can sway debate outcomes, introducing metrics for accuracy and agreement and evaluating prompt‑based mitigations [12]. **Adaptive Heterogeneous Multi‑Agent Debate (A‑HMAD)** enriches the debate ensemble with specialised roles, dynamic routing and a learned consensus optimizer, reporting 4–6 % absolute accuracy gains and over 30 % fewer factual errors on benchmarks such as GSM8K and MMLU [14]. **Debate, Train, Evolve (DTE)** leverages debate traces to fine‑tune a single model without external labels, using a Reflect‑Critique‑Refine prompting scheme and achieving an average 8.92 % accuracy increase on GSM‑PLUS [15].  \n\nTask decomposition and role assignment research formalises how agents break down and allocate work. A survey categorises LLM‑agent planning into task decomposition, plan selection, external modules, reflection and memory, providing a taxonomy for future designs [16]. **TDAG** dynamically splits complex tasks into subtasks, generates dedicated sub‑agents, and evaluates performance on the ItineraryBench travel‑planning suite, reporting superior adaptability and context awareness [17]. A trust‑aware coordinator computes multi‑dimensional reliability scores and reassigns roles during execution, delivering an 87.4 % success rate and 36.3 % faster completion across eight varied scenarios [18]. **DRAGON** decomposes large combinatorial optimisation problems into localized subproblems solved by LLM prompts, then reconstructs a near‑optimal global solution with a 0.16 % gap on knapsack benchmarks [19]. **Dynamic Role Assignment for Multi‑Agent Debate** runs a meta‑debate to match agents to debate positions based on capability, improving benchmark performance by up to 74.8 % over uniform assignments [20].",
+    "first_draft": "Understanding how multiple LLM agents collaborate or debate to solve tasks requires examining their frameworks, communication mechanisms, argumentative strategies, and role‑allocation designs.  \n\nFoundational work introduces several architectures for orchestrating autonomous LLMs. MetaGPT proposes a meta‑programming framework that treats agents as programmable modules to enable coordinated multi‑agent problem solving [1]. ChatDev implements a chat‑powered software development pipeline where specialized agents exchange natural‑language design discussions and programming‑language debugging dialogues, illustrating language as a unifying bridge for autonomous task completion [2]. AgentVerse presents a dynamic composition system that assembles groups of agents, observes emergent social behaviors, and reports that such groups can outperform single agents [3]. A broader Multi‑Agent Collaboration framework adds distinct intelligent components with roles ranging from planning to external‑API integration, demonstrating applications in AGI‑style scenarios [4]. Chain‑of‑Agents (CoA) further refines coordination by assigning short‑context worker agents to sequential text segments and a manager agent to synthesize their outputs, reporting improvements on long‑context QA, summarization and code tasks [5].  \n\nCommunication protocols shape how agents exchange information and guard against vulnerabilities. A 2024 survey categorises domains, profiling methods and skill‑development techniques for LLM‑based multi‑agent systems, establishing a reference point for subsequent design choices [6]. Red‑Teaming work introduces the Agent‑in‑the‑Middle (AiTM) attack that intercepts and manipulates inter‑agent messages, showing that message‑based coordination can be a security liability [7]. Exchange‑of‑Thought (EoT) defines four paradigms—Memory, Report, Relay and Debate—and adds a confidence‑evaluation step to mitigate erroneous reasoning chains [8]. TalkHier proposes a structured protocol for context‑rich exchanges combined with hierarchical refinement to address falsehoods and bias in collaborative outputs [9]. State Delta Encoding (SDE) augments natural‑language messages with token‑wise state‑transition trajectories, reporting state‑change sequences better capture hidden inference information and yield state‑of‑the‑art performance on complex reasoning tasks [10].  \n\nDebate strategies exploit multiple reasoning perspectives to increase accuracy and factuality. Self‑Consistency replaces greedy decoding with sampling of diverse reasoning paths and selects the most consistent answer by marginalising over them, reporting notable gains on arithmetic and commonsense benchmarks [11]. A multi‑agent debate framework lets several model instances propose and contest answers over multiple rounds, which the authors claim significantly improves mathematical, strategic and factual reasoning [12]. The Multi‑Agent Collaboration Attack examines how an adversarial debater can sway group outcomes, introducing metrics for system accuracy and model agreement and highlighting the role of persuasive ability [13]. A subsequent study on persuasion‑driven adversarial influence demonstrates that a single confident, misleading agent can reduce overall accuracy by 10–40 % and increase consensus on incorrect answers, even when retrieval‑augmented generation is employed [14]. DebateCV adopts opposing debaters and a moderator, and uses synthetic fine‑tuning (Debate‑SFT) to improve claim‑verification performance and justification quality [15].  \n\nRole assignment mechanisms determine how tasks are split and resources allocated among agents. HM‑RAG defines a three‑tier hierarchy—Decomposition, Multi‑source Retrieval, and Decision agents—to synthesize heterogeneous data modalities, reporting measurable accuracy gains on ScienceQA and CrisisMMD [17]. KG4Diagnosis mirrors clinical workflows with a general‑practitioner agent that triages to specialist agents, integrating automated knowledge‑graph construction for medical diagnosis [18]. PC‑Agent structures decision‑making into Instruction‑Subtask‑Action levels and introduces Manager, Progress, Decision and Reflection agents to handle complex PC‑environment instructions, achieving a 32 % absolute improvement in task success [19]. Self‑Resource Allocation investigates planner versus orchestrator roles for concurrent action handling and finds that planners, when supplied with explicit worker capability information, allocate tasks more efficiently and improve overall system performance [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

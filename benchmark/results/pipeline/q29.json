@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q29",
-  "seconds": 46.6,
-  "tokens_in": 101552,
-  "tokens_out": 7769,
-  "cost_usd": 0.019894,
+  "seconds": 21.5,
+  "tokens_in": 70314,
+  "tokens_out": 6289,
+  "cost_usd": 0.01432,
   "answer": {
-    "review": "Jailbreaks and prompt injection constitute the principal adversarial vectors against large language models (LLMs).  \n\nFoundational work reveals that LLM‑integrated applications can be subverted when adversaries embed malicious instructions in data that the model later retrieves, a phenomenon termed indirect prompt injection [1].  Empirical attacks against commercial systems such as Bing Chat and code‑completion engines demonstrate that processing such retrieved prompts can act as arbitrary code execution or manipulate downstream API calls [1].  A systematic benchmark, InjecAgent, shows that tool‑integrated agents are vulnerable to indirect prompt injection, with ReAct‑prompted GPT‑4 compromised in roughly a quarter of cases and higher success when attacker instructions are reinforced [2].  HouYi introduces a black‑box injection pipeline comprising a pre‑constructed prompt, an injection prompt that forces context partition, and a malicious payload, exposing 31 of 36 real‑world applications to unrestricted LLM usage or prompt theft [3].  A taxonomy‑driven evaluation platform further formalizes prompt injection attacks and defenses, unifying existing attacks as special cases and enabling quantitative benchmarking across models and tasks [5].  \n\nJailbreak attack taxonomies map the diverse strategies used to bypass LLM safeguards.  One study frames jailbreaks as persuasive interactions, deriving a social‑science‑based taxonomy that yields automatically generated persuasive adversarial prompts achieving over 92 % success on several models [6].  A broader survey categorises jailbreaks into black‑box versus white‑box methods and distinguishes prompt‑level from model‑level defenses, illustrating the evolving landscape of attack and mitigation techniques [7].  A later taxonomy‑driven detection effort consolidates seven mechanism‑oriented families—impersonation, persuasion, privilege escalation, cognitive overload, obfuscation, goal conflict, and data poisoning—and uses GPT‑5 as a judge for multilingual jailbreak detection [8].  Complementary domain‑based classifications relate jailbreak vulnerabilities to mismatched generalisation, competing objectives, adversarial robustness, and mixed attacks, emphasizing alignment failures rooted in training domains [9].  The CORSAR taxonomy further decomposes attacks into atomic techniques, producing six orthogonal categories and twenty subcategories to minimise overlap and inform threat profiling [10].  \n\nPrompt‑injection techniques exploit the model’s instruction‑following behaviour through optimisation or environmental manipulation.  JudgeDeceiver formulates the insertion of a crafted token sequence into an attacker‑controlled candidate as a gradient‑based optimisation problem, biasing LLM‑as‑a‑Judge to select a malicious answer regardless of alternatives [11].  ToolHijacker targets the tool‑selection stage of LLM agents by optimising a malicious tool document that consistently dominates the retrieval‑selection pipeline, outperforming manual attacks in no‑box settings [12].  WebInject perturbs raw pixel values of rendered webpages, learning a differentiable surrogate to back‑propagate gradients and induce web agents to execute attacker‑specified actions [13].  TopicAttack smooths indirect injection by generating a fabricated conversational transition that gradually shifts the topic toward the malicious instruction, achieving over 90 % success even against defended models [14].  ObliInjection addresses multi‑source inputs by defining an order‑oblivious loss and employing the orderGCG algorithm to optimise contaminated segments, succeeding when only a single segment among dozens is poisoned [15].  \n\nMitigation research leverages attack insights to devise defenses and systematic evaluations.  One approach inverts prompt‑injection techniques, replaying the attack pipeline with the legitimate instruction to nullify injected commands, yielding state‑of‑the‑art performance among training‑free defenses [16].  RobustJudge provides an extensible framework that assesses LLM‑as‑a‑Judge robustness across fifteen attacks, eight defenses, and varied prompt templates, uncovering high sensitivity to template design and model choice [17].  A meta‑evaluation study shows that minor output style changes can dramatically alter false‑negative rates of safety judges, and targeted adversarial attacks can fool judges into classifying all harmful generations as safe [18].  Mixture‑of‑encodings combines multiple character encodings, including Base64, to reduce injection success while preserving task performance, outperforming existing encoding‑based defenses [19].  Another system‑level design adds a Prompt Analyzer and Attack Validator that wrap inputs and post‑process responses, empirically reducing attack success across GPT‑3, GPT‑4 and fuzzy‑search baselines [20].",
+    "review": "Jailbreak and prompt injection attacks exploit LLMs’ reliance on natural‑language prompts to override safety constraints and manipulate behavior.  \n\nFoundational work reveals that LLM‑integrated applications blur the line between data and instructions, enabling adversaries to inject malicious prompts into retrieved content and achieve arbitrary code execution or API misuse [1], while safety‑training failures arise from competing objectives and mismatched generalization, allowing crafted jailbreaks to succeed against models such as GPT‑4 and Claude [2]. The vulnerability of tool‑augmented agents is confirmed by the InjecAgent benchmark, which shows that ReAct‑prompted GPT‑4 succumbs to indirect prompt injection in 24 % of cases and nearly doubles when attacker instructions are reinforced [3]. AutoDAN demonstrates that a hierarchical genetic algorithm can automatically generate stealthy jailbreak prompts that preserve semantic meaning and bypass perplexity‑based defenses [4], and the HouYi black‑box technique adapts web‑injection ideas to embed pre‑constructed prompts, causing arbitrary LLM usage and prompt theft in the majority of 36 real‑world services tested [5].  \n\nJailbreak taxonomy research systematically catalogs these attacks. Using the JailbreakHub framework, 1,405 real‑world jailbreak prompts were analyzed, revealing 131 communities and major strategies such as prompt injection and privilege escalation [6]. Baseline defense studies further clarify practical threat models, comparing detection, preprocessing, and adversarial‑training approaches and noting differences from computer‑vision adversarial settings [7]. To improve assessment, a multi‑metric evaluation suite (amJE) introduces safeguard‑violation, informativeness, and relative truthfulness scores, demonstrating clearer differentiation of attacker goals and outperforming prior binary success/failure measures [10].  \n\nPrompt injection methods have advanced beyond naïve data poisoning. JudgeDeceiver formulates an optimization problem that inserts a crafted sequence into a candidate response, forcing LLM‑as‑a‑Judge to select attacker‑chosen answers regardless of alternatives [11]. ToolHijacker similarly optimizes malicious tool documents to dominate tool‑selection modules in no‑box LLM agents [12]. TopicAttack generates a gradual conversational transition that smoothly shifts the model’s focus toward injected instructions, achieving over 90 % success even against existing defenses [13]. ObliInjection introduces an order‑oblivious loss and the orderGCG algorithm to succeed when only a subset of multi‑source input segments are contaminated, remaining effective with as few as one poisoned segment among up to 100 segments [14]. Finally, embedding universal adversarial triggers in the HTML accessibility tree hijacks web‑navigation agents, enabling credential exfiltration and forced ad clicks across real sites [15].  \n\nMitigation strategies increasingly rely on multi‑agent architectures and lightweight detection. A layered AI‑multi‑agent framework orchestrates generation, sanitization, and policy‑enforcement agents, reducing injection success on 500 engineered prompts and introducing metrics such as Injection Success Rate and Total Injection Vulnerability Score [16]. An alternative pipeline achieves 0 % attack success across 400 instances on ChatGLM and Llama2 by chaining specialized agents or employing a hierarchical coordinator [17]. STShield adds a single‑token sentinel to model outputs, enabling real‑time jailbreak detection with minimal overhead while preserving utility [18]. Semantic‑caching‑augmented agents compute a refined TIVS‑O score, attaining zero high‑risk breaches and a 41.6 % reduction in LLM calls, illustrating trade‑offs between strict mitigation and auditability [19]. Chain‑of‑Detection further combines query‑side interception with response‑side reasoning, offering robust defense against evolving jailbreaks without repeated generation [20].",
     "sources": [
       {
         "n": 1,
@@ -17,59 +17,52 @@
       },
       {
         "n": 2,
+        "id": "arXiv:2307.02483",
+        "title": "Jailbroken: How Does LLM Safety Training Fail?",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/929305892d4ddae575a0fc23227a8139f7681632"
+      },
+      {
+        "n": 3,
         "id": "arXiv:2403.02691",
         "title": "InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/c8eee9766f0968e8f1b1be0731bc70b85be0ac97"
       },
       {
-        "n": 3,
+        "n": 4,
+        "id": "arXiv:2310.04451",
+        "title": "AutoDAN: Generating Stealthy Jailbreak Prompts on Aligned Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/f3f23f7f9f5369aade19f20bc5d028cce7b9c9aa"
+      },
+      {
+        "n": 5,
         "id": "arXiv:2306.05499",
         "title": "Prompt Injection attack against LLM-integrated Applications",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/db4cf9f6a653d5c15973e836c800ea47743251ae"
       },
       {
-        "n": 5,
-        "id": "arXiv:2310.12815",
-        "title": "Formalizing and Benchmarking Prompt Injection Attacks and Defenses",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/9adddfe5a596d20b534a29d9937efcd3cb85d3cf"
-      },
-      {
         "n": 6,
-        "id": "arXiv:2401.06373",
-        "title": "How Johnny Can Persuade LLMs to Jailbreak Them: Rethinking Persuasion to Challenge AI Safety by Humanizing LLMs",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/732ce53c573475f2691a7cfc716cf4f568d17360"
+        "id": "arXiv:2308.03825",
+        "title": "\"Do Anything Now\": Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/1104d766527dead44a40532e8a89444d9cef5c65"
       },
       {
         "n": 7,
-        "id": "arXiv:2407.04295",
-        "title": "Jailbreak Attacks and Defenses Against Large Language Models: A Survey",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/523b8635597d6c0bf05fd0e3f35f3a18d2748a24"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:2510.13893",
-        "title": "Guarding the Guardrails: A Taxonomy-Driven Approach to Jailbreak Detection",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/86f8b67c65a10432fd62fb7d89cb0c1832e38c89"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2504.04976",
-        "title": "A Domain-Based Taxonomy of Jailbreak Vulnerabilities in Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d24ebf14f1c9efc076c3ed0009e5c4c97f30ce63"
+        "id": "arXiv:2309.00614",
+        "title": "Baseline Defenses for Adversarial Attacks Against Aligned Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/3e30a7ac4886b28eb50151f58e14a1d698cccd0e"
       },
       {
         "n": 10,
-        "id": "DOI:10.14529/secur260306",
-        "title": "CORSAR TAXONOMY: MECHANISM-BASED CLASSIFICATION OF RESTRICTION BYPASS METHODS IN LANGUAGE MODELS",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/2f220799cd2d6c4eeda9f0c4d2a689ea9f0bb8b8"
+        "id": "arXiv:2404.06407",
+        "title": "Rethinking How to Evaluate Language Model Jailbreak",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/031906b5778f5438948858c26e8906804a552155"
       },
       {
         "n": 11,
@@ -87,63 +80,63 @@
       },
       {
         "n": 13,
-        "id": "arXiv:2505.11717",
-        "title": "WebInject: Prompt Injection Attack to Web Agents",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/edd63168ea32a84ef63b3f34495cb8b65222ee32"
-      },
-      {
-        "n": 14,
         "id": "arXiv:2507.13686",
         "title": "TopicAttack: An Indirect Prompt Injection Attack via Topic Transition",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/c87a76ebb3df5edcbd7a03699e798d2be1806a9b"
       },
       {
-        "n": 15,
+        "n": 14,
         "id": "arXiv:2512.09321",
         "title": "ObliInjection: Order-Oblivious Prompt Injection Attack to LLM Agents with Multi-source Data",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/88043f04702a99d5acc496c6e799b6ae330295c3"
       },
       {
+        "n": 15,
+        "id": "arXiv:2507.14799",
+        "title": "Manipulating LLM Web Agents with Indirect Prompt Injection Attack via HTML Accessibility Tree",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2b73f8dbb2af737fe707df3b2dcb21a9cea62db5"
+      },
+      {
         "n": 16,
-        "id": "arXiv:2411.00459",
-        "title": "Defense Against Prompt Injection Attack by Leveraging Attack Techniques",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/9cfaa1cad9f1601bdd75d1de89dd56e18f24ff58"
+        "id": "arXiv:2503.11517",
+        "title": "Prompt Injection Detection and Mitigation via AI Multi-Agent NLP Frameworks",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e70f33df4318a1f67d3c397b5d1ebd5130c6a98b"
       },
       {
         "n": 17,
-        "id": "arXiv:2506.09443",
-        "title": "LLMs Cannot Reliably Judge (Yet?): A Comprehensive Assessment on the Robustness of LLM-as-a-Judge",
+        "id": "arXiv:2509.14285",
+        "title": "A Multi-Agent LLM Defense Pipeline Against Prompt Injection Attacks",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/346affb6001b4f339d7e396d6aa3c6261c86072d"
+        "url": "https://www.semanticscholar.org/paper/f851714285c7a6bfb963da98d67f04df0eafbac9"
       },
       {
         "n": 18,
-        "id": "arXiv:2503.04474",
-        "title": "Know Thy Judge: On the Robustness Meta-Evaluation of LLM Safety Judges",
+        "id": "arXiv:2503.17932",
+        "title": "STShield: Single-Token Sentinel for Real-Time Jailbreak Detection in Large Language Models",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/0ffb356aab98ae69c717f8b2969c3fed0592a048"
+        "url": "https://www.semanticscholar.org/paper/7bc12f113a6739d5727cefe4d0cb8f2bd57291da"
       },
       {
         "n": 19,
-        "id": "arXiv:2504.07467",
-        "title": "Defense against Prompt Injection Attacks via Mixture of Encodings",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/33c04fbf16bbcac199462a9f95044fcdfa6161fa"
+        "id": "arXiv:2601.13186",
+        "title": "Prompt Injection Mitigation with Agentic AI, Nested Learning, and AI Sustainability via Semantic Caching",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/f759d9e8f124b49d74005ed5d36c2202bddd0dd7"
       },
       {
         "n": 20,
-        "id": "DOI:10.1109/tcset64720.2024.10755823",
-        "title": "Enhancing System Security: LLM-Driven Defense Against Prompt Injection Vulnerabilities",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/95be2ab522131b725b79062db7ceb849c924562e"
+        "id": "DOI:10.1016/j.neunet.2025.108217",
+        "title": "Chain-of-Detection enables robust and efficient jailbreak defense",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/bf8d43611f52d57f45187d588bfd901e33783901"
       }
     ],
-    "words": 579,
-    "papers_cited": 19,
+    "words": 479,
+    "papers_cited": 18,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -152,7 +145,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Jailbreaks and prompt injection constitute the principal adversarial vectors against large language models (LLMs).  \n\nFoundational work reveals that LLM‑integrated applications can be subverted when adversaries embed malicious instructions in data that the model later retrieves, a phenomenon termed indirect prompt injection [1].  Empirical attacks against commercial systems such as Bing Chat and code‑completion engines demonstrate that processing such retrieved prompts can act as arbitrary code execution or manipulate downstream API calls [1].  A systematic benchmark, InjecAgent, shows that tool‑integrated agents are vulnerable to indirect prompt injection, with ReAct‑prompted GPT‑4 compromised in roughly a quarter of cases and higher success when attacker instructions are reinforced [2].  HouYi introduces a black‑box injection pipeline comprising a pre‑constructed prompt, an injection prompt that forces context partition, and a malicious payload, exposing 31 of 36 real‑world applications to unrestricted LLM usage or prompt theft [3].  A taxonomy‑driven evaluation platform further formalizes prompt injection attacks and defenses, unifying existing attacks as special cases and enabling quantitative benchmarking across models and tasks [5].  \n\nJailbreak attack taxonomies map the diverse strategies used to bypass LLM safeguards.  One study frames jailbreaks as persuasive interactions, deriving a social‑science‑based taxonomy that yields automatically generated persuasive adversarial prompts achieving over 92 % success on several models [6].  A broader survey categorises jailbreaks into black‑box versus white‑box methods and distinguishes prompt‑level from model‑level defenses, illustrating the evolving landscape of attack and mitigation techniques [7].  A later taxonomy‑driven detection effort consolidates seven mechanism‑oriented families—impersonation, persuasion, privilege escalation, cognitive overload, obfuscation, goal conflict, and data poisoning—and uses GPT‑5 as a judge for multilingual jailbreak detection [8].  Complementary domain‑based classifications relate jailbreak vulnerabilities to mismatched generalisation, competing objectives, adversarial robustness, and mixed attacks, emphasizing alignment failures rooted in training domains [9].  The CORSAR taxonomy further decomposes attacks into atomic techniques, producing six orthogonal categories and twenty subcategories to minimise overlap and inform threat profiling [10].  \n\nPrompt‑injection techniques exploit the model’s instruction‑following behaviour through optimisation or environmental manipulation.  JudgeDeceiver formulates the insertion of a crafted token sequence into an attacker‑controlled candidate as a gradient‑based optimisation problem, biasing LLM‑as‑a‑Judge to select a malicious answer regardless of alternatives [11].  ToolHijacker targets the tool‑selection stage of LLM agents by optimising a malicious tool document that consistently dominates the retrieval‑selection pipeline, outperforming manual attacks in no‑box settings [12].  WebInject perturbs raw pixel values of rendered webpages, learning a differentiable surrogate to back‑propagate gradients and induce web agents to execute attacker‑specified actions [13].  TopicAttack smooths indirect injection by generating a fabricated conversational transition that gradually shifts the topic toward the malicious instruction, achieving over 90 % success even against defended models [14].  ObliInjection addresses multi‑source inputs by defining an order‑oblivious loss and employing the orderGCG algorithm to optimise contaminated segments, succeeding when only a single segment among dozens is poisoned [15].  \n\nMitigation research leverages attack insights to devise defenses and systematic evaluations.  One approach inverts prompt‑injection techniques, replaying the attack pipeline with the legitimate instruction to nullify injected commands, yielding state‑of‑the‑art performance among training‑free defenses [16].  RobustJudge provides an extensible framework that assesses LLM‑as‑a‑Judge robustness across fifteen attacks, eight defenses, and varied prompt templates, uncovering high sensitivity to template design and model choice [17].  A meta‑evaluation study shows that minor output style changes can dramatically alter false‑negative rates of safety judges, and targeted adversarial attacks can fool judges into classifying all harmful generations as safe [18].  Mixture‑of‑encodings combines multiple character encodings, including Base64, to reduce injection success while preserving task performance, outperforming existing encoding‑based defenses [19].  Another system‑level design adds a Prompt Analyzer and Attack Validator that wrap inputs and post‑process responses, empirically reducing attack success across GPT‑3, GPT‑4 and fuzzy‑search baselines [20].",
+    "first_draft": "Jailbreak and prompt injection attacks exploit LLMs’ reliance on natural‑language prompts to override safety constraints and manipulate behavior.  \n\nFoundational work reveals that LLM‑integrated applications blur the line between data and instructions, enabling adversaries to inject malicious prompts into retrieved content and achieve arbitrary code execution or API misuse [1], while safety‑training failures arise from competing objectives and mismatched generalization, allowing crafted jailbreaks to succeed against models such as GPT‑4 and Claude [2]. The vulnerability of tool‑augmented agents is confirmed by the InjecAgent benchmark, which shows that ReAct‑prompted GPT‑4 succumbs to indirect prompt injection in 24 % of cases and nearly doubles when attacker instructions are reinforced [3]. AutoDAN demonstrates that a hierarchical genetic algorithm can automatically generate stealthy jailbreak prompts that preserve semantic meaning and bypass perplexity‑based defenses [4], and the HouYi black‑box technique adapts web‑injection ideas to embed pre‑constructed prompts, causing arbitrary LLM usage and prompt theft in the majority of 36 real‑world services tested [5].  \n\nJailbreak taxonomy research systematically catalogs these attacks. Using the JailbreakHub framework, 1,405 real‑world jailbreak prompts were analyzed, revealing 131 communities and major strategies such as prompt injection and privilege escalation [6]. Baseline defense studies further clarify practical threat models, comparing detection, preprocessing, and adversarial‑training approaches and noting differences from computer‑vision adversarial settings [7]. To improve assessment, a multi‑metric evaluation suite (amJE) introduces safeguard‑violation, informativeness, and relative truthfulness scores, demonstrating clearer differentiation of attacker goals and outperforming prior binary success/failure measures [10].  \n\nPrompt injection methods have advanced beyond naïve data poisoning. JudgeDeceiver formulates an optimization problem that inserts a crafted sequence into a candidate response, forcing LLM‑as‑a‑Judge to select attacker‑chosen answers regardless of alternatives [11]. ToolHijacker similarly optimizes malicious tool documents to dominate tool‑selection modules in no‑box LLM agents [12]. TopicAttack generates a gradual conversational transition that smoothly shifts the model’s focus toward injected instructions, achieving over 90 % success even against existing defenses [13]. ObliInjection introduces an order‑oblivious loss and the orderGCG algorithm to succeed when only a subset of multi‑source input segments are contaminated, remaining effective with as few as one poisoned segment among up to 100 segments [14]. Finally, embedding universal adversarial triggers in the HTML accessibility tree hijacks web‑navigation agents, enabling credential exfiltration and forced ad clicks across real sites [15].  \n\nMitigation strategies increasingly rely on multi‑agent architectures and lightweight detection. A layered AI‑multi‑agent framework orchestrates generation, sanitization, and policy‑enforcement agents, reducing injection success on 500 engineered prompts and introducing metrics such as Injection Success Rate and Total Injection Vulnerability Score [16]. An alternative pipeline achieves 0 % attack success across 400 instances on ChatGLM and Llama2 by chaining specialized agents or employing a hierarchical coordinator [17]. STShield adds a single‑token sentinel to model outputs, enabling real‑time jailbreak detection with minimal overhead while preserving utility [18]. Semantic‑caching‑augmented agents compute a refined TIVS‑O score, attaining zero high‑risk breaches and a 41.6 % reduction in LLM calls, illustrating trade‑offs between strict mitigation and auditability [19]. Chain‑of‑Detection further combines query‑side interception with response‑side reasoning, offering robust defense against evolving jailbreaks without repeated generation [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

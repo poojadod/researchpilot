@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q24",
-  "seconds": 41.2,
-  "tokens_in": 72088,
-  "tokens_out": 9445,
-  "cost_usd": 0.01648,
+  "seconds": 56.1,
+  "tokens_in": 120404,
+  "tokens_out": 9824,
+  "cost_usd": 0.023955,
   "answer": {
-    "review": "Mixture‑of‑Experts (MoE) models scale efficiently by separating total parameter count from per‑token computation.  \n\nEarly sparsely‑gated MoE layers showed that a trainable gating network could activate a few feed‑forward experts per token, increasing capacity by orders of magnitude with modest FLOPs and improving language modeling and translation[1]. Subsequent work simplified routing, lowered communication costs, and added training tricks that enabled trillion‑parameter sparse models to train faster than dense baselines, exemplified by the Switch Transformer's 7× pre‑training speedup and multilingual gains[2]. Hierarchical mixtures introduced a tree‑structured EM framework for joint learning of mixture coefficients and components, providing a probabilistic basis for expert selection[3]. Automatic sharding APIs and compiler extensions further reduced engineering effort, allowing 600‑billion‑parameter multilingual Transformers on thousands of TPUs with limited extra cost[4]. Open‑source Mixtral 8×7B demonstrates that routing two of 47 B parameters per token can match or surpass larger dense models while using far fewer active parameters at inference[5].\n\nRouting quality directly affects sparse model efficiency. A plug‑and‑play inference‑time router (LASER) adapts to gate score distributions, steering tokens to under‑utilized experts and improving latency and throughput without retraining[6]. Analyses reveal that experts specialize in overlapping fine‑grained features—a phenomenon termed Superposed Specialisation—quantified by RouterInterp linking activations to sparse auto‑encoder features[7]. Geometric studies show selected experts share a subspace yet contribute distinct information, indicating overlap does not imply redundancy[10].\n\nTraining scalability benefits from algorithms that cut synchronization and exploit modularity. Branch‑Train‑Merge (BTM) trains independent expert language models on disjoint data shards and merges them, achieving perplexities comparable to dense Transformers with less compute[11]. Fine‑grained scaling‑law analyses introduce “granularity” as a hyperparameter controlling expert size and demonstrate consistent MoE advantages across token, size, and compute budgets, with the gap widening for larger models[12]. The Efficiency Leverage metric quantifies MoE computational advantage, revealing power‑law relationships driven by expert activation ratio and total compute; a 0.85 B active‑parameter MoE matches a 6.1 B dense baseline at a fraction of the cost[14]. Joint scaling laws further show MoEs can be more memory‑efficient, offering a framework for selecting expert counts under fixed resources[15].\n\nInference systems exploit sparsity to lower latency and memory. KTransformers combines CPU‑large‑memory with GPU‑high‑bandwidth kernels and an asynchronous scheduler, achieving up to 19.74× prefilling speedups for large MoEs and near‑full CPU utilization via expert deferral[16]. A dense‑training‑sparse‑inference paradigm (DS‑MoE) trains all experts densely but activates only a subset during generation, delivering 1.86× faster inference than dense models while matching performance with far fewer active parameters[17]. Fine‑grained expert offloading (FineMoE) extracts selection patterns to prefetch and cache experts, cutting latency by 47 % without sacrificing accuracy[18]. Speculative decoding yields larger speedups for sparsely activated MoEs as sparsity rises, and a “target efficiency” metric helps locate bottlenecks[19]. Expert‑selection‑aware compression (EAC‑MoE) mitigates quantization bias and prunes rarely used experts, markedly reducing memory footprints and boosting throughput with minimal degradation[20].\n\nThese advances show that MoE models scale language models efficiently by (1) expanding capacity via conditional computation, (2) refining routing to balance load and retain expert diversity, (3) using parallel‑friendly training and scaling‑law‑guided design, and (4) deploying inference pipelines that exploit sparsity while managing latency and memory.",
+    "review": "The first sparsely‑gated MoE used a trainable gating network that activates only a few feed‑forward sub‑networks per example, reporting “greater than 1000× improvements in model capacity with only minor losses in computational efficiency” [1]. Switch Transformers simplified routing, reduced communication overhead, and added training tricks that enabled trillion‑parameter models with a 4× speedup over dense baselines [2]. Earlier hierarchical mixtures framed MoE as tree‑structured GLM components optimized by EM [3], and GShard provided APIs and compiler support that allowed training multilingual Transformers with over 600 billion sparsely‑gated parameters on 2048 TPUs in four days [4]. More recent work such as Mixtral shows that a layer with eight experts, each selected for two‑expert activation, lets a token access 47 billion parameters while using only 13 billion active ones, matching or exceeding dense models on diverse benchmarks [5]. Skywork‑MoE reported that gating‑logit normalization and adaptive auxiliary‑loss coefficients improve expert diversity and layer‑specific loss balancing [6]. A statistical analysis of top‑K sparse softmax gating clarified how the gating partitions input space and derived convergence rates for density and parameter estimation under known and over‑specified expert counts [7]. A comprehensive review highlighted the benefits of sparse configurations for capacity and calibrated inference aggregation [8]. In the compression domain, EAC‑MoE introduced quantization with expert‑selection calibration and pruning based on selection frequency, reducing memory use and latency with minimal performance loss [9]. For high‑concurrency serving, ECHO reframed speculative decoding as a budgeted scheduling problem and employed sparse confidence gating to dynamically allocate verification effort, achieving up to a 5.35× wall‑time speedup on industrial‑grade models [10]. MoEUT combined MoE feed‑forward and attention experts with novel layer‑normalization and grouping to build a universal transformer that slightly outperformed standard Transformers on language‑modeling probes while using substantially less compute and memory [11]. Efficient Deweather MoE replaced parallel expert FFNs with a single shared block modulated by learnable feature‑wise linear scales, adding an uncertainty‑aware router to allocate task‑specific features and saving over 74 % of parameters with comparable restoration quality [12]. Parameter‑efficient MoE leveraged a matrix‑product‑operator decomposition to share a central tensor across experts, cutting total parameters by 27.2× relative to dense counterparts while preserving performance through a gradient‑mask strategy [13]. Alternating Gradient Descent combined with MoE in Integrated Multimodal Perception showed that sparsifying a modality‑agnostic encoder can outperform dense multimodal baselines and achieve strong zero‑shot video classification results with only 15 % of the training compute [14]. RCMoE applied stochastic quantization and probabilistic thresholding to compress all‑to‑all and all‑reduce communications, delivering 5.9–8.1× compression ratios and up to 10.1× training speedup without degrading MoE accuracy [15]. DeepSeekMoE introduced finer expert segmentation and shared expert groups to achieve results comparable to larger dense or GShard models while using roughly 40 % of the computation, and preliminary 145 B‑parameter experiments showed similar advantages [16]. GLaM demonstrated that a 1.2 trillion‑parameter sparsely activated model consumes only one‑third of the energy required to train a dense GPT‑3‑scale model and half the inference FLOPs, yet attains better zero‑shot and one‑shot performance across 29 tasks [17]. For inference, MegaScale‑Infer disaggregated attention and feed‑forward modules, applying ping‑pong pipeline parallelism and a specialized M2N communication library to raise per‑GPU throughput by up to 1.90× compared with prior systems [18]. An analysis of scaling laws for MoE identified an optimal sparsity level that improves both training efficiency and downstream few‑shot performance under fixed parameter or compute budgets [19].",
     "sources": [
       {
         "n": 1,
@@ -45,91 +45,105 @@
       },
       {
         "n": 6,
-        "id": "arXiv:2510.03293",
-        "title": "From Score Distributions to Balance: Plug-and-Play Mixture-of-Experts Routing",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/ad46c815860cc5e93a0f991ae86970307a5aa6a8"
+        "id": "arXiv:2406.06563",
+        "title": "Skywork-MoE: A Deep Dive into Training Techniques for Mixture-of-Experts Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/2b3fdda4f5ace23ded018ce9fddd03c8fa5ef731"
       },
       {
         "n": 7,
-        "id": "arXiv:2610.11775",
-        "title": "RouterInterp: Understanding Superposed Specialisation in Mixture of Experts Routing",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/e527acab7def427e3e1129c1b744715d88037f6d"
+        "id": "arXiv:2309.13850",
+        "title": "Statistical Perspective of Top-K Sparse Softmax Gating Mixture of Experts",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/6c99a26808851f418d8fcbebf60e8f6d1e0925bd"
       },
       {
-        "n": 10,
-        "id": "arXiv:2607.28308",
-        "title": "Beyond Geometric Complementarity: Coherent Overlap in Sparse Mixture-of-Experts Routing",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/ca2662560aba740a883dbbb2c707bdf30d2c5b86"
-      },
-      {
-        "n": 11,
-        "id": "arXiv:2208.03306",
-        "title": "Branch-Train-Merge: Embarrassingly Parallel Training of Expert Language Models",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/8b3a67c7e5289eed160d2acfd04d71cfb552c67d"
-      },
-      {
-        "n": 12,
-        "id": "arXiv:2402.07871",
-        "title": "Scaling Laws for Fine-Grained Mixture of Experts",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/9548bacc4c7714151b674748dc86e2cc185a4955"
-      },
-      {
-        "n": 14,
-        "id": "arXiv:2507.17702",
-        "title": "Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models",
+        "n": 8,
+        "id": "arXiv:2507.11181",
+        "title": "Mixture of Experts in Large Language Models",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/fe100060a35c19a6c538e0453cdf3662ec015199"
+        "url": "https://www.semanticscholar.org/paper/f36899e1d358b63243f4a830faac0d05c83fed94"
       },
       {
-        "n": 15,
-        "id": "arXiv:2502.05172",
-        "title": "Joint MoE Scaling Laws: Mixture of Experts Can Be Memory Efficient",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/b1531bbddcf6205c749a09b330b4e5342f5ff88c"
-      },
-      {
-        "n": 16,
-        "id": "DOI:10.1145/3731569.3764843",
-        "title": "KTransformers: Unleashing the Full Potential of CPU/GPU Hybrid Inference for MoE Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/33e30ef1dd6c1a08f3563c052b686756192702a8"
-      },
-      {
-        "n": 17,
-        "id": "arXiv:2404.05567",
-        "title": "Dense Training, Sparse Inference: Rethinking Training of Mixture-of-Experts Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/c67c4c81beed122d7f94580d8816a6dc68867ec4"
-      },
-      {
-        "n": 18,
-        "id": "arXiv:2502.05370",
-        "title": "Taming Latency-Memory Trade-Off in MoE-Based LLM Serving via Fine-Grained Expert Offloading",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/ef62dea7eefbfc1a6518812bfdf08cdc505cf2b0"
-      },
-      {
-        "n": 19,
-        "id": "arXiv:2505.19645",
-        "title": "MoESD: Unveil Speculative Decoding's Potential for Accelerating Sparse MoE",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/31fb133be737c27e5e42a1133cbbcf94ed64737e"
-      },
-      {
-        "n": 20,
+        "n": 9,
         "id": "arXiv:2508.01625",
         "title": "EAC-MoE: Expert-Selection Aware Compressor for Mixture-of-Experts Large Language Models",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/bca6d3b61336718f0a89d3ba65ff794e79631917"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2604.09603",
+        "title": "ECHO: Elastic Speculative Decoding with Sparse Gating for High-Concurrency Scenarios",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/fca86e0e1c5a95295e7c8253c5de4ad2cad63ab7"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2405.16039",
+        "title": "MoEUT: Mixture-of-Experts Universal Transformers",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/75c0b5d451e5f50b0d57b032f47d006eda07628b"
+      },
+      {
+        "n": 12,
+        "id": "DOI:10.1609/aaai.v38i15.29622",
+        "title": "Efficient Deweahter Mixture-of-Experts with Uncertainty-Aware Feature-Wise Linear Modulation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ccd7a751d0735357f75ed89dc92df279bc02a572"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2203.01104",
+        "title": "Parameter-Efficient Mixture-of-Experts Architecture for Pre-trained Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/f677ef460670e63a0e9a0bd048cd881b4b55d92f"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2305.06324",
+        "title": "Alternating Gradient Descent and Mixture-of-Experts for Integrated Multimodal Perception",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/8d3cc62fbe79b280a9084a43b295a4c77f7092ad"
+      },
+      {
+        "n": 15,
+        "id": "DOI:10.1609/aaai.v40i32.39899",
+        "title": "RCMoE: A Communication-Efficient Random Compression Framework for Resource-Constrained Mixture-of-Experts Training",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/398541d2bd97c02a230d93c877c50ba9c4cabcb9"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2401.06066",
+        "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/16d6e1ed1cf72212f6154644f3aa59d18bc95fda"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2112.06905",
+        "title": "GLaM: Efficient Scaling of Language Models with Mixture-of-Experts",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/80d0116d77beeded0c23cf48946d9d10d4faee14"
+      },
+      {
+        "n": 18,
+        "id": "DOI:10.1145/3718958.3750506",
+        "title": "MegaScale-Infer: Efficient Mixture-of-Experts Model Serving with Disaggregated Expert Parallelism",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/d5375b189f44a6abbdd75f9236636eb4420bd2d6"
+      },
+      {
+        "n": 19,
+        "id": "arXiv:2501.12370",
+        "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2559ddde36d4a861ab54b881bbd15eb40918b159"
       }
     ],
-    "words": 510,
-    "papers_cited": 17,
+    "words": 536,
+    "papers_cited": 19,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -138,7 +152,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Mixture‑of‑Experts (MoE) models achieve efficient scaling by decoupling total parameter count from the amount of computation performed for each token.  \n\nThe first generation of sparsely‑gated MoE layers demonstrated that conditional computation could increase model capacity by orders of magnitude while keeping per‑example FLOPs modest, with a trainable gating network selecting a few feed‑forward experts for each token and yielding large gains on language modeling and translation tasks[1].  Later work simplified the routing mechanism, reduced communication overhead, and introduced training tricks that allowed trillion‑parameter sparse models to be trained faster than dense baselines, as shown by the Switch Transformer’s 7× pre‑training speedup and multilingual improvements[2].  Hierarchical mixtures introduced a tree‑structured EM‑based learning framework that treats both mixture coefficients and components as generalized linear models, providing an early probabilistic foundation for expert selection[3].  Automatic sharding APIs and compiler extensions further lowered engineering barriers, enabling the training of 600‑billion‑parameter multilingual Transformers on thousands of TPUs with modest additional cost[4].  Recent open‑source releases such as Mixtral 8×7B confirm that routing two of 47 B parameters per token can match or exceed much larger dense models while using only a fraction of active parameters during inference[5].  \n\nRouting quality directly impacts the efficiency of sparse models.  A plug‑and‑play inference‑time router (LASER) adapts to the shape of gate score distributions, directing tokens to under‑utilized experts to improve latency and throughput without retraining[6].  Analyses of routing behavior reveal that experts do not specialize in single domains but in overlapping sets of fine‑grained features, a phenomenon termed Superposed Specialisation; the RouterInterp method quantifies this by linking expert activations to sparse auto‑encoder features[7].  Geometric studies show that selected experts occupy a shared subspace yet still contribute distinct information, indicating that overlap does not imply redundancy and that multi‑expert computation remains beneficial[10].  \n\nTraining scalability is enhanced by algorithms that reduce synchronization and exploit MoE’s modularity.  Branch‑Train‑Merge (BTM) trains independent expert language models on disjoint data shards, then merges them, achieving comparable perplexities to densely trained Transformers while using substantially less compute[11].  Fine‑grained scaling‑law analyses introduce “granularity” as a hyperparameter controlling expert size and demonstrate that MoE models consistently outperform dense Transformers across token, size, and compute budgets, with the efficiency gap widening as models grow[12].  The Efficiency Leverage metric quantifies the computational advantage of MoE configurations, revealing power‑law relationships driven chiefly by expert activation ratio and total compute, and validating predictions with a 0.85 B active‑parameter model matching a 6.1 B dense baseline at a fraction of the cost[14].  Joint scaling laws further show that MoE can be more memory‑efficient than dense models, providing a principled framework for selecting expert counts under fixed resource constraints[15].  \n\nInference systems exploit sparsity to lower latency and memory use.  KTransformers combines CPU‑large‑memory with GPU‑high‑bandwidth kernels and an asynchronous scheduler, achieving up to 19.74× prefilling speedups for very large MoEs and raising CPU utilization near 100 % via expert deferral[16].  A dense‑training‑sparse‑inference paradigm (DS‑MoE) trains all experts densely but activates only a subset during generation, delivering 1.86× faster inference than dense counterparts while matching performance with far fewer active parameters[17].  Fine‑grained expert offloading (FineMoE) extracts selection patterns to prefetch and cache experts, cutting latency by 47 % and improving hit rates without sacrificing accuracy[18].  Speculative decoding, traditionally applied to dense models, actually yields larger speedups for sparsely activated MoEs as sparsity increases, and a “target efficiency” metric helps identify bottlenecks in this regime[19].  Finally, expert‑selection‑aware compression (EAC‑MoE) mitigates quantization bias and prunes rarely used experts, substantially reducing memory footprints and boosting throughput with minimal degradation[20].  \n\nTogether, these advances demonstrate that MoE models scale language models efficiently by (1) expanding parameter capacity via conditional computation, (2) refining routing to balance load and preserve expert diversity, (3) leveraging parallel‑friendly training and scaling‑law‑guided design, and (4) deploying specialized inference pipelines that exploit sparsity while controlling latency and memory.",
+    "first_draft": "Mixture‑of‑Experts (MoE) architectures enable language models to increase parameter capacity while keeping per‑token computation roughly constant.  \n\nThe first generation of sparsely‑gated MoE introduced conditional computation through a trainable gating network that activates only a few feed‑forward sub‑networks per example, achieving “greater than 1000× improvements in model capacity with only minor losses in computational efficiency” [1].  Building on this, Switch Transformers simplified the routing algorithm, reduced communication overhead, and added training tricks that allowed trillion‑parameter models to be trained with the same resources and a 4× speedup over a dense baseline [2].  Earlier hierarchical mixtures framed MoE as tree‑structured GLM components optimized by EM [3], while GShard supplied annotation APIs and compiler support that made it possible to train multilingual Transformers with over 600 billion sparsely‑gated parameters on 2048 TPUs in four days [4].  Recent work such as Mixtral demonstrates that a layer comprising eight experts, each selected by a router for two‑expert activation, lets a token access 47 billion parameters while using only 13 billion active ones, matching or exceeding large dense models on diverse benchmarks [5].  \n\nAdvances in routing and architectural design have focused on expert diversification and efficient selection.  Skywork‑MoE reported that gating‑logit normalization and adaptive auxiliary‑loss coefficients improve expert diversity and layer‑specific loss balancing [6].  A statistical analysis of top‑K sparse softmax gating clarified how the gating partitions input space and derived convergence rates for density and parameter estimation under known and over‑specified expert counts [7].  A comprehensive review of MoE in large language models highlighted the benefits of sparse configurations for capacity and calibrated inference aggregation [8].  In the compression domain, EAC‑MoE introduced quantization with expert‑selection calibration to mitigate bias in low‑bit routers and pruning based on selection frequency to remove rarely used experts, thereby cutting memory use and latency with minimal performance loss [9].  For high‑concurrency serving, ECHO reframed speculative decoding as a budgeted scheduling problem and employed sparse confidence gating to dynamically allocate verification effort, achieving up to a 5.35× wall‑time speedup on industrial‑grade models [10].  \n\nTraining efficiency has been improved by integrating MoE with shared‑layer designs and communication‑aware techniques.  MoEUT combined MoE feed‑forward and attention experts with novel layer‑normalization and grouping to build a universal‑transformer that slightly outperformed standard Transformers on language‑modeling probes while using substantially less compute and memory [11].  Efficient Deweather MoE replaced parallel expert FFNs with a single shared block modulated by learnable feature‑wise linear scales, adding an uncertainty‑aware router to allocate task‑specific features and saving over 74 % of parameters with comparable restoration quality [12].  Parameter‑efficient MoE leveraged a matrix‑product‑operator decomposition to share a central tensor across experts, reducing total parameters by 27.2× relative to dense counterparts while preserving performance through a gradient‑mask strategy [13].  Alternating Gradient Descent combined with MoE in Integrated Multimodal Perception showed that sparsifying a modality‑agnostic encoder can outperform dense multimodal baselines and achieve strong zero‑shot video classification results with only 15 % of the training compute [14].  Finally, RCMoE applied stochastic quantization and probabilistic thresholding to compress all‑to‑all and all‑reduce communications, delivering 5.9–8.1× compression ratios and up to 10.1× training speedup without degrading MoE accuracy [15].  \n\nScaling performance studies confirm that sparsely activated experts can match or beat dense models with far lower FLOPs.  DeepSeekMoE introduced finer expert segmentation and shared expert groups to achieve comparable results to larger dense or GShard models while using roughly 40 % of the computation, and preliminary 145 B‑parameter experiments showed similar advantages [16].  GLaM demonstrated that a 1.2 trillion‑parameter sparsely activated model consumes only one‑third of the energy required to train a dense GPT‑3‑scale model and half the inference FLOPs, yet attains better zero‑shot and one‑shot performance across 29 tasks [17].  For inference, MegaScale‑Infer disaggregated attention and feed‑forward modules, applying ping‑pong pipeline parallelism and a specialized M2N communication library to raise per‑GPU throughput by up to 1.90× compared with prior systems [18].  An analysis of scaling laws for MoE identified an optimal sparsity level that improves both training efficiency and downstream few‑shot performance under fixed parameter or compute budgets [19].  Together, these works illustrate how conditional computation, sophisticated routing, and system‑level optimizations enable language models to scale parameter count dramatically while keeping computational costs tractable.",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -146,5 +160,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

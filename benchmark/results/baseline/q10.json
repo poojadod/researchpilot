@@ -1,101 +1,81 @@
 {
   "system": "baseline",
   "question": "q10",
-  "seconds": 22.4,
-  "tokens_in": 15607,
-  "tokens_out": 1659,
-  "cost_usd": 0.003336,
+  "seconds": 8.4,
+  "tokens_in": 5738,
+  "tokens_out": 1590,
+  "cost_usd": 0.001815,
   "answer": {
-    "review": "Large‑language‑model (LLM) quantization has progressed from naïve rounding to sophisticated post‑training pipelines that preserve most of the original predictive power. Early work showed that a simple per‑channel rounding to nearest (RTN) could reduce model size with modest accuracy loss for convolutional networks, but LLMs exhibit extreme weight and activation outliers that render RTN insufficient [3]. Consequently, most modern methods focus on three intertwined ideas: (1) smoothing or relocating outliers, (2) leveraging second‑order information to choose quantization assignments, and (3) jointly optimizing scales and optional low‑rank compensations.\n\nOutlier smoothing was pioneered by SmoothQuant, which redistributes the quantization difficulty from activations to weights via a mathematically equivalent transformation, enabling uniform INT8 weight‑and‑activation quantization across many LLM families [2]. The same intuition underlies rotation‑based techniques such as OptRot, which learns data‑free orthogonal rotations that minimize the fourth‑power of rotated weights, thereby shrinking extreme values before applying GPTQ [7]. SpinQuant extends this idea by learning rotation matrices jointly with the quantizer, reporting up to a 13‑point gain in zero‑shot reasoning performance over random rotations and reducing the INT4‑INT4 gap to under three points on LLaMA‑2 [6].\n\nSecond‑order methods provide a principled way to allocate limited bit‑budget across parameters. GPTQ introduced an approximate Hessian‑based greedy rounding that quantizes 175‑billion‑parameter models to 3–4 bits per weight in a few GPU‑hours while keeping accuracy “negligible” relative to the full‑precision baseline [1]. ADMM‑Q refines this approach by formulating the layer‑wise quantization problem as a combinatorial ADMM optimisation, adding penalty scheduling and a local‑search post‑process that achieves lower perplexity in sub‑4‑bit regimes (e.g., W4A8 → 8.68 vs. 9.29) [4]. PiSO tackles the complementary scale‑selection problem: it observes that RTN reconstruction error is piecewise quadratic in the scale and derives closed‑form optimal channel‑wise scales using a small calibration set, which can be combined with GPTQ or Qronos to further tighten the error bound [8].\n\nMixed‑precision and low‑rank compensation complement the above techniques. ZeroQuant introduced a hardware‑friendly INT8 pipeline and a layer‑by‑layer knowledge‑distillation step that reduces memory by up to 4× with minimal loss, while ZeroQuant‑V2 added a systematic study of activation‑only quantization and proposed Low‑Rank Compensation (LoRC) to recover quality when INT4‑INT8 quantization would otherwise degrade performance [5,9]. OmniQuant generalises this direction by making both weight clipping thresholds and equivalent transformations learnable within a differentiable block‑wise error minimisation framework; it demonstrates consistent gains across W4A4, W3A16 and even W2A16 settings on models up to 70 B parameters [10].\n\nFinally, recent work on microscaling formats shows that PTQ methods can be extended beyond standard fixed‑point integers. By combining SmoothQuant, AWQ and GPTQ and targeting MXINT formats, models can be quantized to 4‑bit weights and 8‑bit activations with “negligible” accuracy loss, widening the hardware landscape for low‑bit inference [0].\n\nTogether, these contributions outline a recipe for low‑loss LLM quantization: first, mitigate outliers via rotations or learned transformations; second, allocate bits using second‑order or ADMM‑based rounding; third, refine scales with piecewise‑optimal methods; and fourth, optionally augment with low‑rank or clipping‑learned compensations. The convergence of these ideas enables deployment of multi‑billion‑parameter LLMs on a single GPU or edge device while preserving the capabilities that made them valuable.",
+    "review": "Large language model (LLM) quantization has progressed from naïve post‑training quantization (PTQ) to sophisticated schemes that explicitly shape weight and activation distributions before discretization. A central observation is that heavy‑tailed, uneven data distributions expand the quantization range, thereby starving most values of precision. OstQuant addresses this by learning an equivalent orthogonal transformation followed by a scaling transformation that maximizes the utilization of the quantization space, measured with the proposed Quantization Space Utilization Rate (QSUR) and guided by a KL‑Top loss that preserves semantic information despite limited calibration data [1].  \n\nBeyond distribution reshaping, recent work incorporates task‑level signals into the quantization objective. GuidedQuant injects gradients of the end loss into the quantization formulation, enabling the optimizer to prioritize features that most affect final performance while preserving cross‑weight dependencies across output channels [2]. This end‑loss‑aware approach is compatible with scalar, vector, and weight‑and‑activation quantization, and it introduces a monotonic non‑uniform scalar quantizer that consistently lowers the quantization objective.  \n\nActivation outliers are another dominant source of accuracy loss. IntactKV identifies “pivot tokens”—the initial tokens that attract the majority of attention scores—and retains their key‑value (KV) cache exactly as in the full‑precision model, while the remaining tokens are quantized normally. The method requires no extra inference overhead and can be further calibrated with a few additional parameters, yielding a provable reduction of the upper bound on quantization error [3].  \n\nA complementary line of research provides theoretical grounding for per‑layer error metrics. HIGGS derives a “linearity theorem” linking layer‑wise ℓ₂ reconstruction error to the increase in perplexity after quantization. This relationship motivates a data‑free quantizer that applies Hadamard rotations and selects MSE‑optimal grids, outperforming earlier data‑free formats such as NF4 [4].  \n\nPractical scalability remains a challenge for accurate PTQ on very large models. LeanQuant replaces the traditional min‑max affine grid with a learned loss‑error‑aware grid that accounts for outliers in the inverse Hessian diagonals. The approach supports both affine and non‑uniform quantization, and it scales to a 405 B‑parameter Llama‑3.1 model using two RTX 8000 GPUs within a day [5].  \n\nActivation‑centric remedies also include prompt engineering. CushionCache searches for a prefix token sequence that suppresses the maximum activation values in subsequent tokens, then fine‑tunes the KV cache to regularize activations, enabling per‑tensor W8A8 quantization to surpass established baselines without additional precision mixing [6].  \n\nASER tackles low‑bit quantization by decomposing the error into a low‑rank compensation term (constructed via whitening SVD) and an activation‑smoothing term that extracts outliers to produce smoother activation statistics. The combined scheme preserves accuracy even under a W4A8 per‑channel setting, demonstrating competitive performance with only minor overhead [7].  \n\nFinally, the LLMC toolkit furnishes a systematic benchmark that integrates dozens of quantization algorithms, models, and hardware back‑ends. By varying calibration data, algorithmic strategy, and data format, LLMC offers detailed analyses that help disentangle the contributions of each component to the final accuracy‑compression trade‑off [8].  \n\nCollectively, these advances suggest a multi‑pronged recipe for quantizing LLMs with minimal accuracy loss: (1) reshape weight/activation distributions via learnable orthogonal‑scaling transforms, (2) embed end‑loss gradients to prioritize critical features, (3) protect pivot‑token KV caches, (4) exploit theoretical error‑perplexity relationships to select optimal grids, (5) adopt loss‑error‑aware quantization grids for scalability, (6) mitigate activation outliers through prompt‑based cache prefixing, and (7) apply low‑rank error reconstruction together with activation smoothing. When combined within a rigorous benchmarking framework, these techniques enable sub‑4‑bit quantization of large models while retaining most of the original performance.",
     "sources": [
       {
-        "n": 0,
-        "id": "arXiv:2405.07135",
-        "title": "Post Training Quantization of Large Language Models with Microscaling Formats",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d8339ccfcc9aaebfc6d2d17819bb8dad53bd379e"
-      },
-      {
         "n": 1,
-        "id": "arXiv:2210.17323",
-        "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/7da0f2501034522e3d50af7e9b8fa7ec9d7b65b6"
+        "id": "arXiv:2501.13987",
+        "title": "OstQuant: Refining Large Language Model Quantization with Orthogonal and Scaling Transformations for Better Distribution Fitting",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/fbfa1d0ec0074478311196fc667cb7bae276c8f1"
       },
       {
         "n": 2,
-        "id": "arXiv:2211.10438",
-        "title": "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/2c994fadbb84fb960d8306ee138dbeef41a5b323"
+        "id": "arXiv:2505.07004",
+        "title": "GuidedQuant: Large Language Model Quantization via Exploiting End Loss Guidance",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/5815514dfaf76df5075d726dc4e6655912e66ea2"
       },
       {
         "n": 3,
-        "id": "arXiv:1806.08342",
-        "title": "Quantizing deep convolutional networks for efficient inference: A whitepaper",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/3d8b62c060f8444907e7c975c6ae590373b51ed4"
+        "id": "arXiv:2403.01241",
+        "title": "IntactKV: Improving Large Language Model Quantization by Keeping Pivot Tokens Intact",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/a2339a7e417df89c617ee41eef6e70868da6baac"
       },
       {
         "n": 4,
-        "id": "arXiv:2605.11222",
-        "title": "ADMM-Q: An Improved Hessian-based Weight Quantizer for Post-Training Quantization of Large Language Models",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/c05d94a1fec3f5e43d033f3a406cf3a1aed37827"
+        "id": "DOI:10.18653/v1/2025.naacl-long.543",
+        "title": "HIGGS: Pushing the Limits of Large Language Model Quantization via the Linearity Theorem",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/542de2ce920b9ac5336894c8b3755464bee094e7"
       },
       {
         "n": 5,
-        "id": "arXiv:2206.01861",
-        "title": "ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/e03609f2587f690867e7ea0bedaf0db25282c548"
+        "id": "arXiv:2407.10032",
+        "title": "LeanQuant: Accurate and Scalable Large Language Model Quantization with Loss-error-aware Grid",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/fe9e92fa7806117de6995105aa38f92d052ffe99"
       },
       {
         "n": 6,
-        "id": "arXiv:2405.16406",
-        "title": "SpinQuant: LLM quantization with learned rotations",
+        "id": "arXiv:2406.12016",
+        "title": "Prefixing Attention Sinks can Mitigate Activation Outliers for Large Language Model Quantization",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a7ed153f848cd8a299c866f50d74b55f16d606ce"
+        "url": "https://www.semanticscholar.org/paper/1601ad7616681ed9d7e1b9a04b64c1ad9c7196c7"
       },
       {
         "n": 7,
-        "id": "arXiv:2512.24124",
-        "title": "OptRot: Mitigating Weight Outliers via Data-Free Rotations for Post-Training Quantization",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/c2b30c4a2378ed3c6d33e142dcf567eaf8bfe057"
+        "id": "arXiv:2411.07762",
+        "title": "ASER: Activation Smoothing and Error Reconstruction for Large Language Model Quantization",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/7c93d7edb0323966b13a030e38b927ac84f56de3"
       },
       {
         "n": 8,
-        "id": "arXiv:2606.10890",
-        "title": "Optimal Post-Training Quantization Scales and Where to Find Them",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/b88c087118a5fd10fffb4e764ec3736cf3bd5b81"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2303.08302",
-        "title": "ZeroQuant-V2: Exploring Post-training Quantization in LLMs from Comprehensive Study to Low Rank Compensation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/8f48c75e1354c88a84a67abb60789083c12e5037"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2308.13137",
-        "title": "OmniQuant: Omnidirectionally Calibrated Quantization for Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/eb2c2330177f765038a2b17e2ee3498965865797"
+        "id": "arXiv:2405.06001",
+        "title": "LLMC: Benchmarking Large Language Model Quantization with a Versatile Compression Toolkit",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ebbf09b46073d82054de49a9ee9adb76c83daeb8"
       }
     ],
-    "words": 502,
-    "papers_cited": 11,
+    "words": 554,
+    "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 2,
+    "searches": 1,
     "checks": {
       "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

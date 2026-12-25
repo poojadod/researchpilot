@@ -1,22 +1,40 @@
 {
   "system": "pipeline",
   "question": "q04",
-  "words": 564,
-  "papers_cited": 19,
-  "seconds": 53.1,
-  "cost_usd": 0.022592,
+  "words": 506,
+  "papers_cited": 18,
+  "seconds": 47.5,
+  "cost_usd": 0.020443,
   "citation_validity": 1.0,
-  "coverage": 0.3333333333333333,
+  "coverage": 0.0,
   "missed_must_cite": [
+    "arXiv:2212.10509",
     "arXiv:2212.10496",
     "arXiv:2210.03350"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 19,
+  "citation_accuracy": 0.8333333333333334,
+  "faithfulness": 0.8333333333333334,
+  "pairs_judged": 18,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 9,
+      "id": "arXiv:2508.16438",
+      "claim": "OPERA introduces a planner‑executor architecture trained via reinforcement learning to generate multi‑step plans and reasoning‑driven query reformulations, addressing weak coupling between retrieval and reasoning ."
+    },
+    {
+      "n": 13,
+      "id": "arXiv:2410.15277",
+      "claim": "BRIEF compresses multiple retrieved documents into dense textual summaries using synthetic atomic propositions, enabling query‑aware multi‑hop reasoning with lower latency and higher HotpotQA scores than prior baselines ."
+    },
+    {
+      "n": 18,
+      "id": "arXiv:2602.23286",
+      "claim": "SPARTA automatically generates large‑scale table‑text QA instances with deep hop counts and aggregations, revealing that state‑of‑the‑art models lose substantial accuracy on such complex multi‑hop tasks, thus serving as a stress test for retrieval‑augmented approaches ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.017111
+  "judge_cost_usd": 0.012857
 }

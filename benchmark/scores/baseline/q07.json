@@ -1,27 +1,39 @@
 {
   "system": "baseline",
   "question": "q07",
-  "words": 529,
-  "papers_cited": 10,
-  "seconds": 21.8,
-  "cost_usd": 0.003746,
+  "words": 524,
+  "papers_cited": 8,
+  "seconds": 15.4,
+  "cost_usd": 0.00207,
   "citation_validity": 1.0,
-  "coverage": 0.6666666666666666,
+  "coverage": 0.3333333333333333,
   "missed_must_cite": [
-    "arXiv:2108.07732"
+    "arXiv:2108.07732",
+    "arXiv:2310.06770"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.9,
-  "faithfulness": 0.9,
-  "pairs_judged": 10,
+  "citation_accuracy": 0.7692307692307693,
+  "faithfulness": 0.7692307692307693,
+  "pairs_judged": 13,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 1,
+      "n": 2,
       "id": "arXiv:2107.03374",
-      "claim": "Early work introduced the **HumanEval** benchmark, measuring functional correctness by executing generated Python functions against hidden unit tests and reporting the *pass@k* metric, which estimates the probability that at least one of *k* sampled programs is correct ."
+      "claim": "The HumanEval suite evaluates each model by running generated Python functions against hidden test cases and reporting the pass‑rate at different sampling budgets, a metric the authors call “pass@k” ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2503.01245",
+      "claim": "Commonly reported measures include execution‑based pass rates, token‑level similarity scores (BLEU, CodeBLEU), functional similarity, and human‑in‑the‑loop assessments such as expert rating or code review ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2503.01245",
+      "claim": "By mapping these metrics to concrete benchmarks, surveys help standardize reporting and facilitate cross‑model comparisons ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005322
+  "judge_cost_usd": 0.007089
 }

@@ -1,80 +1,81 @@
 {
   "system": "baseline",
   "question": "q13",
-  "seconds": 13.4,
-  "tokens_in": 15687,
-  "tokens_out": 2118,
-  "cost_usd": 0.003624,
+  "seconds": 14.4,
+  "tokens_in": 6197,
+  "tokens_out": 1900,
+  "cost_usd": 0.00207,
   "answer": {
-    "review": "Language models can turn programs or executable code into reasoning primitives, allowing them to go beyond pure token‑level inference. Early work demonstrated that large language models (LLMs) can directly synthesize short Python snippets from natural‑language specifications, achieving modest success on entry‑level benchmarks and scaling performance with model size [1]. This “program synthesis” view treats code as a concise, executable representation of a reasoning chain, enabling the model to offload heavy logical or arithmetic work to a runtime environment.\n\nA complementary line of research replaces natural‑language intermediate steps with code fragments. “Code prompting” explicitly asks the model to emit Python (or other language) snippets that implement each sub‑task, then executes them to obtain concrete results [2]. Empirical studies on symbolic and arithmetic benchmarks show that code prompting often yields higher accuracy than traditional chain‑of‑thought (CoT) prompting, and that the placement of code annotations influences performance. By turning reasoning into a neural‑symbolic loop, the model benefits from the precision of the interpreter while retaining the flexibility of language generation.\n\nTool‑augmented approaches extend this idea to external APIs. Gorilla fine‑tunes a LLaMA‑based model to generate correct API calls, linking a document retriever to updated specifications and substantially reducing hallucinated arguments [3]. The system demonstrates that LLMs can treat API invocations as programmable actions, allowing dynamic access to up‑to‑date services during inference. Similar “tool‑integrated reasoning” (TIR) pipelines have been built for mathematics, where the model emits Python code that is executed to verify intermediate results, leading to marked gains in problem‑solving accuracy [4]. The two‑stage training—first on natural‑language CoT, then on synthetic examples that combine reasoning with code execution—shows that LLMs can learn to invoke external computation on demand.\n\nSelf‑correction via tools further amplifies reliability. The CRITIC framework lets an LLM produce an initial answer, then interacts with validators such as search engines or code interpreters to assess specific claims, and finally revises the answer based on the feedback [5]. Across question answering, mathematical synthesis, and toxicity reduction, this iterative tool‑feedback loop consistently improves outcomes, highlighting the value of external verification as a reasoning aid.\n\nDomain‑specific embodiments illustrate the breadth of this paradigm. TIGeR equips vision‑language models with geometric reasoning tools, enabling the generation and execution of precise pose‑estimation code rather than relying on vague visual cues [6]. By recognizing when a task requires exact computation and delegating it to a geometry library, the model achieves centimeter‑level accuracy in robotic manipulation.\n\nMultimodal CoT research also benefits from programmatic reasoning. By integrating visual inputs with textual rationales, multimodal‑CoT separates rationale generation from answer inference, allowing downstream modules to consume program‑like representations derived from images [7]. Although the primary focus is on vision‑language fusion, the architecture underscores that structured, possibly executable, intermediates can streamline complex reasoning.\n\nFinally, generative models trained for code infilling, such as InCoder, demonstrate that bidirectional context improves both synthesis and editing tasks [8]. By masking and moving code fragments during pretraining, the model learns to fill gaps with syntactically correct code, a capability that can be repurposed for “patch‑and‑solve” reasoning where missing logical steps are reconstructed on the fly.\n\nCollectively, these works outline a converging trajectory: LLMs generate, invoke, and refine code or tool calls as part of their reasoning pipelines, leveraging the exactness of execution environments to overcome inherent limitations of pure language‑only inference.",
+    "review": "Program‑aided reasoning (PAR) frames a language model (LM) as a translator that converts a natural‑language problem into executable code, then hands the code to a deterministic interpreter for the final answer.  The PAL paper introduced this pipeline, showing that a large LM can generate Python snippets that capture the intended reasoning steps while a runtime solves the arithmetic or symbolic sub‑tasks, producing higher accuracy on a suite of mathematical and algorithmic benchmarks [1].  By delegating the “solve” phase to a symbolic engine, PAL decouples the learning problem (producing correct programs) from the execution problem (performing precise computation).\n\nSubsequent work has refined the interaction between the LM and external tools.  One line of research replaces the single‑shot interpreter with a full symbolic solver.  An LLM incrementally formalizes a word problem into variables and equations, then passes the system to a solver that handles declarative reasoning; this approach improves performance on algebraic tasks that require reasoning beyond simple procedural code [2].  Another direction treats the choice of reasoning modality as a decision problem.  A meta‑model reads the problem, predicts whether a chain‑of‑thought (CoT) narrative or a program will be more reliable, and selects the appropriate path; empirical results show gains across eight reasoning datasets when this dynamic selection is combined with self‑consistency [3].\n\nCross‑lingual extensions demonstrate that the same “generate‑code‑and‑run” paradigm can be applied when the problem statement appears in languages other than English.  CrossPAL introduces a double‑step prompting strategy that first produces a program in a source language, then translates the intermediate steps into a target language, allowing multilingual reasoning without retraining the LM [4].  This shows that the program itself can serve as a language‑agnostic interface between the LM and the interpreter.\n\nBeyond accuracy, recent analyses have examined how program‑aided methods affect model calibration.  When the LM’s confidence is compared to actual correctness, PAL often yields better‑calibrated predictions than pure CoT, especially when generation diversity is reduced through temperature scaling [5].  Calibration matters for downstream applications that rely on reliable uncertainty estimates.\n\nRobustness to irrelevant information has also been investigated.  Adding distractor facts (“IR noise”) to math word problems dramatically degrades standard prompting methods, including CoT and PAL; a dedicated Noise‑Reduction Prompt (NRP) mitigates this drop, suggesting that careful prompt design is needed when code generation is combined with noisy inputs [6].\n\nFinally, a recent robustness study examined whether code execution improves resilience to minor perturbations of problem statements.  Across original and modified versions of GSM‑Symbolic items, PAL’s accuracy drop was modestly larger than that of pure CoT, indicating that code generation does not automatically confer robustness to surface variations [7].  In parallel, temporal question answering has been shown to benefit less from PAL‑style intermediate code, prompting the design of a dedicated framework (TempLogic) that couples retrieval‑guided context distillation with bespoke temporal reasoning modules rather than generic program generation [8].\n\nTogether, these works outline a growing ecosystem in which language models act as program generators, selectors, or translators, while deterministic runtimes or specialized solvers execute the reasoning.  The division of labor leverages the LM’s linguistic flexibility and the interpreter’s exactness, enabling more reliable solutions to a range of logical, mathematical, and multilingual problems.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2108.07732",
-        "title": "Program Synthesis with Large Language Models",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/a38e0f993e4805ba8a9beae4c275c91ffcec01df"
+        "id": "arXiv:2211.10435",
+        "title": "PAL: Program-aided Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/6c1e1cc1e0e1f8fd026fe517607b2d4535565fa7"
       },
       {
         "n": 2,
-        "id": "arXiv:2305.18507",
-        "title": "Code Prompting: a Neural Symbolic Method for Complex Reasoning in Large Language Models",
+        "id": "arXiv:2304.09102",
+        "title": "Solving Math Word Problems by Combining Language Models With Symbolic Solvers",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/0875651b68e6602d45ae08bee67cf63c02faa512"
+        "url": "https://www.semanticscholar.org/paper/57100e39d0413ee585b381ba9ab366e8a6cf2866"
       },
       {
         "n": 3,
-        "id": "arXiv:2305.15334",
-        "title": "Gorilla: Large Language Model Connected with Massive APIs",
+        "id": "arXiv:2305.14333",
+        "title": "Automatic Model Selection with Large Language Models for Reasoning",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/7d8905a1fd288068f12c8347caeabefd36d0dd6c"
+        "url": "https://www.semanticscholar.org/paper/6e0def929c2ca3109f87bc0d09c4ab5dbf8e7ba3"
       },
       {
         "n": 4,
-        "id": "DOI:10.1109/icbase63199.2024.10762312",
-        "title": "Enhancing Mathematical Problem Solving in Large Language Models through Tool-Integrated Reasoning and Python Code Execution",
+        "id": "DOI:10.18653/v1/2024.emnlp-main.678",
+        "title": "Empowering Multi-step Reasoning across Languages via Program-Aided Language Models",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/4208253d921358f660f1a334d936a348f4aaabd8"
+        "url": "https://www.semanticscholar.org/paper/8f0001168c59061ce240c9300da75bef070be715"
       },
       {
         "n": 5,
-        "id": "arXiv:2305.11738",
-        "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
+        "id": "arXiv:2311.09553",
+        "title": "Program-Aided Reasoners (better) Know What They Know",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/bcdaf6c98ddbd6809cf6241aa77200d7394db163"
+        "url": "https://www.semanticscholar.org/paper/76f6142d2b62972de89cb8651ea036d0dd6be68b"
       },
       {
         "n": 6,
-        "id": "arXiv:2510.07181",
-        "title": "TIGeR: Tool-Integrated Geometric Reasoning in Vision-Language Models for Robotics",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d7fab55747f876aaddf6a832b9f6ca9fab338eb7"
+        "id": "DOI:10.1145/3627673.3679840",
+        "title": "How Much Do Prompting Methods Help LLMs on Quantitative Reasoning with Irrelevant Information?",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/399df617e6003a20923c7979bcf0c8758e37adda"
       },
       {
         "n": 7,
-        "id": "arXiv:2302.00923",
-        "title": "Multimodal Chain-of-Thought Reasoning in Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/780a7f5e8ba9b4b451e3dfee1bcfb0f68aba5050"
+        "id": "arXiv:2605.26414",
+        "title": "Reasoning, Code, or Both? How Large Language Models Handle Variations in Math Questions",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/d47f15497419b87e87d37111509ce377ae0cc505"
       },
       {
         "n": 8,
-        "id": "arXiv:2204.05999",
-        "title": "InCoder: A Generative Model for Code Infilling and Synthesis",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/5288b9f3a9f575543f44c39e1d3b78b3ca4c99da"
+        "id": "arXiv:2305.15014",
+        "title": "Unlocking Temporal Question Answering for Large Language Models with Tailor-Made Reasoning Logic",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/c41795301c7d8d303a2ef490f65b65da1e9c444d"
       }
     ],
-    "words": 535,
+    "words": 515,
     "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 2,
+    "searches": 1,
     "checks": {
       "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

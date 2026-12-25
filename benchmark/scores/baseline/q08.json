@@ -1,45 +1,43 @@
 {
   "system": "baseline",
   "question": "q08",
-  "words": 564,
+  "words": 526,
   "papers_cited": 8,
-  "seconds": 12.1,
-  "cost_usd": 0.001746,
+  "seconds": 25.7,
+  "cost_usd": 0.003763,
   "citation_validity": 1.0,
-  "coverage": 0.0,
+  "coverage": 0.75,
   "missed_must_cite": [
-    "arXiv:2211.17192",
-    "arXiv:2302.01318",
-    "arXiv:2401.10774",
     "arXiv:2401.15077"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.5555555555555556,
-  "faithfulness": 0.5555555555555556,
-  "pairs_judged": 9,
+  "citation_accuracy": 0.6666666666666666,
+  "faithfulness": 0.8,
+  "pairs_judged": 12,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 1,
-      "id": "arXiv:2502.05609",
-      "claim": "If the draft tokens match the LLM’s own distribution, they are accepted and the next drafting round can begin immediately, allowing the system to generate several tokens with only one expensive evaluation of the large model ."
+      "n": 3,
+      "id": "arXiv:2203.16487",
+      "claim": "Because the verification pass can evaluate many tokens at once, the number of expensive forward calls drops dramatically, yielding a net speedup while preserving the exact distribution of the target model ."
     },
     {
       "n": 3,
-      "id": "arXiv:2405.07542",
-      "claim": "Instead of padding all samples to a uniform length—a step that adds memory and compute overhead—EMS‑SD dynamically aligns accepted tokens without padding, preserving the parallelism of verification and improving the overall speedup ratio ."
+      "id": "arXiv:2203.16487",
+      "claim": "This accept‑reject mechanism ensures that the output distribution matches that of the unmodified model ."
+    },
+    {
+      "n": 1,
+      "id": "arXiv:2211.17192",
+      "claim": "Earlier work demonstrated 2–3× speedup on T5‑XXL by drafting several tokens per step and verifying them in parallel, confirming that the approach works across architectures and scales ."
     },
     {
       "n": 4,
-      "id": "arXiv:2407.01955",
-      "claim": "In multi‑target deployments, where a single draft model must serve several distinct LLMs, Sorted Speculative Decoding (S2D) introduces a sorting mechanism that selects the most appropriate draft model for each target and orders draft tokens to maximize verification efficiency, leading to gains even when multiple target models are active simultaneously ."
-    },
-    {
-      "n": 8,
-      "id": "arXiv:2406.03853",
-      "claim": "Early‑exiting Speculative Decoding (EESD) combines an early‑exit draft segment with Thompson Sampling to decide how many draft tokens to produce in each round, automatically adapting to task difficulty and model size; experiments on 13B and 70B models show a marked acceleration over earlier methods ."
+      "id": "arXiv:2401.07851",
+      "claim": "Subsequent surveys synthesize these findings, emphasizing that the primary source of latency reduction is the reduced count of sequential target‑model invocations, rather than any change to the model itself ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005546
+  "judge_cost_usd": 0.006313
 }

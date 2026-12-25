@@ -1,94 +1,24 @@
 {
   "system": "baseline",
   "question": "q29",
-  "seconds": 24.3,
-  "tokens_in": 14681,
-  "tokens_out": 2200,
-  "cost_usd": 0.003522,
+  "seconds": 13.3,
+  "tokens_in": 14087,
+  "tokens_out": 1824,
+  "cost_usd": 0.003207,
   "answer": {
-    "review": "Jailbreak attacks and prompt‑injection attacks exploit the same underlying weakness of large language models (LLMs): the models obey textual instructions without intrinsic verification of intent.  In a jailbreak, an adversary crafts a prompt that deliberately subverts the model’s safety guardrails, causing it to generate prohibited or harmful content.  Prompt‑injection attacks embed malicious instructions in the user‑supplied context (often indirect, such as tool‑generated text) so that the model treats the injected command as trustworthy and follows it.  Both attack families can be single‑turn or multi‑turn, and they differ mainly in how the malicious instruction is introduced.\n\n**Jailbreak techniques.**  Early work demonstrated that simple “jailbreak templates’’ can fool a wide range of chatbots, prompting the development of automated systems that search for effective jailbreaks across multiple models [3].  More recent benchmarks treat jailbreak generation as an optimization problem.  The TROJail framework formulates multi‑turn jailbreaks as a reinforcement‑learning task that rewards the final harmful response while penalising early refusals, yielding higher attack success rates on several commercial LLMs [9].  GuardVal further refines jailbreak prompts dynamically during evaluation, using a state‑aware optimizer that prevents stagnation and produces increasingly potent prompts [10].  These methods reveal that LLMs can be steered through iterative reasoning [9] or through systematic prompt refinement [10] to bypass safety filters.\n\n**Evaluation of jailbreaks.**  Traditional assessments rely on binary success/failure judgments, which obscure nuanced attacker goals.  Rethinking How to Evaluate Language Model Jailbreak proposes three complementary metrics—safeguard violation, informativeness, and relative truthfulness—and provides an automated multi‑metric framework (amJE) that improves detection of nuanced jailbreak outcomes [2].  The InjecAgent benchmark expands evaluation to indirect prompt‑injection scenarios in tool‑integrated agents, presenting 1 054 test cases across 17 user tools and 62 attacker tools.  Results show that even state‑of‑the‑art agents such as ReAct‑prompted GPT‑4 succumb to indirect attacks in roughly one‑quarter of cases, and that reinforcement of attacker prompts nearly doubles the success rate [1].\n\n**Prompt‑injection tactics.**  Direct prompt injection occurs when a user explicitly supplies a malicious instruction, while indirect injection hides the instruction inside retrieved documents, tool outputs, or memory‑augmented contexts.  The security‑perspective paper introduces a structured evaluation pipeline (generators, probes, detectors) to surface such vulnerabilities in open‑source LLMs [4].  MalPID contributes a curated dataset of malicious and benign prompts, enabling supervised detection models that achieve high precision on both direct and indirect injections [5].  PromptSentinel‑X adds a leakage‑aware, context‑aware screening layer that distinguishes injection attempts even when the prompt is embedded in multi‑turn or retrieval‑augmented dialogs, reporting near‑perfect attack recall on a benchmark of 1 581 records [6].\n\n**Defensive strategies.**  Detection‑centric approaches include embedding‑based classifiers (UniGuardian) that measure how structured perturbations shift output distributions, offering a training‑free, single‑forward detection pipeline suitable for real‑time use [8].  Knowledge‑graph unlearning proposes to erase or modify graph‑derived representations that a jailbreak might exploit, thereby reducing the model’s susceptibility to certain prompt‑based attacks [7].  Holistic safety frameworks combine these detection mechanisms with policy‑level interventions, such as dynamic prompt‑filtering and tool‑gate gates, to limit the impact of injected instructions [1, 6].\n\nTogether, the literature depicts a cat‑and‑mouse dynamic: attackers innovate multi‑turn, trajectory‑optimised jailbreaks and sophisticated indirect prompt injections, while defenders respond with richer evaluation metrics, benchmark suites, and lightweight detection or unlearning mechanisms.  Continued progress hinges on systematic benchmarking of both direct and indirect threats and on integrating defensive checks throughout the inference pipeline rather than only at the final output stage.",
-    "sources": [
-      {
-        "n": 1,
-        "id": "arXiv:2403.02691",
-        "title": "InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/c8eee9766f0968e8f1b1be0731bc70b85be0ac97"
-      },
-      {
-        "n": 2,
-        "id": "arXiv:2404.06407",
-        "title": "Rethinking How to Evaluate Language Model Jailbreak",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/031906b5778f5438948858c26e8906804a552155"
-      },
-      {
-        "n": 3,
-        "id": "DOI:10.48550/arxiv.2307.08715",
-        "title": "Jailbreaker: Automated Jailbreak Across Multiple Large Language Model Chatbots",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/259d07f47c046389d0b4f256139de64736dd9a94"
-      },
-      {
-        "n": 4,
-        "id": "DOI:10.1109/iceccc65144.2025.11064209",
-        "title": "Prompt Injection in Large Language Model Exploitation: A Security Perspective",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/c77d0401fcef4b9dcb16e8d8e0f8c688c90abd1d"
-      },
-      {
-        "n": 5,
-        "id": "DOI:10.1109/comnet64071.2024.10987374",
-        "title": "MalPID: Malicious Prompt Injection Detection Dataset for Large Language Model based Applications",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/27bb8ac3ebde93f7b983f23991032ea5b8e755b7"
-      },
-      {
-        "n": 6,
-        "id": "DOI:10.3390/fi18070376",
-        "title": "PromptSentinel-X: A Leakage-Aware and Context-Aware Framework for Prompt-Injection Detection in Large Language Model-Powered Web Agents",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/3fdd6bd75acec6e9e54a439a0f8c878c3656397f"
-      },
-      {
-        "n": 7,
-        "id": "CorpusId:271461622",
-        "title": "Knowledge Graph Unlearning to Defend Language Model Against Jailbreak Attack",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/0aeaf822a3385f08092c465af98d6c60c3d64da8"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:2502.13141",
-        "title": "UniGuardian: A Unified Defense for Detecting Prompt Injection, Backdoor Attacks and Adversarial Attacks in Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/4f8f0eaf47be5a75a9483a8cb312e163b0e3eaab"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2512.07761",
-        "title": "TROJail: Trajectory-Level Optimization for Multi-Turn Large Language Model Jailbreaks with Process Rewards",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/3797e0380a1188b7fd249c32547499b9a9909540"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2507.07735",
-        "title": "GuardVal: Dynamic Large Language Model Jailbreak Evaluation for Comprehensive Safety Testing",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/37f1c6d5482666466658f103866a65c7740f5576"
-      }
-    ],
-    "words": 540,
-    "papers_cited": 10,
+    "review": "Jailbreak attacks and prompt‑injection attacks exploit the same underlying weakness of large language models (LLMs): the models follow the literal instructions present in the prompt without robust verification of intent or policy compliance.  Early work [Jailbreaker] demonstrated an automated pipeline that generates adversarial chat prompts capable of steering multiple commercial LLM chatbots to produce prohibited content, revealing that simple prompt engineering can bypass safety guards across model families.  Subsequent analyses refined the taxonomy of jailbreaks, distinguishing single‑turn “prompt‑hacking” from multi‑turn attack sequences that iteratively reformulate a harmful request.  Multi‑turn strategies such as TROJail [TROJail] treat jailbreak generation as a reinforcement‑learning problem, rewarding the final response for undesired content while penalizing intermediate prompts that trigger refusal.  By optimizing a trajectory‑level policy, TROJail substantially raises attack success rates on benchmark LLMs, confirming that iterative reasoning can overcome static safety filters.\n\nThe emergence of tool‑integrated agents introduces a second class of threats: indirect prompt injection (IPI).  When an LLM is used to retrieve documents, browse the web, or invoke external APIs, malicious text embedded in those artifacts can be re‑interpreted as instructions for the agent.  InjecAgent [InjecAgent] formalized this risk by constructing a benchmark of over one thousand test cases spanning 17 user tools and 62 attacker tools.  Experiments showed that even state‑of‑the‑art ReAct‑prompted GPT‑4 obeyed injected commands in roughly a quarter of cases, and that reinforcing attacker prompts with “hacking” language nearly doubled the success rate.  This demonstrates that IPI attacks exploit the seamless integration of untrusted content into the model’s reasoning loop.\n\nPrompt‑injection attacks against pure conversational LLMs follow a similar pattern but rely on the model’s internal context handling.  The security‑oriented survey [Prompt Injection in LLM Exploitation] introduced a framework comprising generators, probes, detectors, and evaluation methods, and highlighted that open‑source LLMs can be coerced to ignore guardrails by inserting crafted prefixes, suffixes, or “system‑level” prompts.  The authors released the MalPID dataset [MalPID] containing thousands of labeled malicious and benign prompts, enabling systematic evaluation of detection mechanisms.  Detection work such as PromptSentinel‑X [PromptSentinel‑X] augments static classifiers with context‑aware screening that separates trusted from untrusted prompt fragments, achieving high recall on injected attacks while maintaining a low false‑positive rate.  UniGuardian [UniGuardian] adopts a training‑free approach that measures shifts in the output distribution caused by structured perturbations, jointly detecting prompt‑injection, backdoor, and adversarial triggers without prior knowledge of the attack type.\n\nEvaluating jailbreak effectiveness has also evolved.  Rethinking How to Evaluate Language Model Jailbreak [Rethinking] argued that binary success/failure metrics conflate distinct outcomes and introduced three nuanced metrics—safeguard violation, informativeness, and relative truthfulness—implemented in the automated multi‑metric jailbreak evaluation framework (amJE).  Applying amJE to a curated set of 250 malicious intents revealed that existing evaluation methods underestimate the true impact of jailbreaks, underscoring the need for fine‑grained assessment.\n\nCollectively, these studies show that attacks exploit two pathways: (1) direct manipulation of the prompt text to induce unsafe generation (jailbreaks and prompt‑injection) and (2) indirect contamination of external content that the model ingests during tool use (IPI).  Countermeasures range from dynamic detection pipelines (PromptSentinel‑X, UniGuardian) to protocol‑level defenses (e.g., metadata‑aware gating) and reinforcement‑learning‑based safe‑generation strategies, but the literature consistently reports residual vulnerability, especially in multi‑turn and tool‑augmented settings.  Ongoing benchmark efforts such as InjecAgent and MalPID provide essential data for measuring progress, while refined evaluation metrics help differentiate attacker goals and guide more robust mitigation designs.",
+    "sources": [],
+    "words": 553,
+    "papers_cited": 0,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,
     "checks": {
       "400-600 words": true,
-      "at least 8 papers cited": true,
+      "at least 8 papers cited": false,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

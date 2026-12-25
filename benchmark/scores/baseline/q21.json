@@ -1,23 +1,29 @@
 {
   "system": "baseline",
   "question": "q21",
-  "words": 608,
-  "papers_cited": 8,
-  "seconds": 15.9,
-  "cost_usd": 0.002327,
+  "words": 556,
+  "papers_cited": 9,
+  "seconds": 26.8,
+  "cost_usd": 0.003134,
   "citation_validity": 1.0,
-  "coverage": 0.0,
+  "coverage": 0.3333333333333333,
   "missed_must_cite": [
-    "arXiv:2306.05685",
     "arXiv:2303.16634",
     "arXiv:2305.17926"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 8,
+  "citation_accuracy": 0.8888888888888888,
+  "faithfulness": 0.8888888888888888,
+  "pairs_judged": 9,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "DOI:10.18653/v1/2025.emnlp-industry.82",
+      "claim": "Industrial efforts to align judge biases with human preferences introduce training‑time adjustments (InstaJudge) that explicitly correct systematic discrepancies observed in production settings ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.00475
+  "judge_cost_usd": 0.004646
 }

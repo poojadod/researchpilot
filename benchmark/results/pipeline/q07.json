@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q07",
-  "seconds": 39.4,
-  "tokens_in": 127200,
-  "tokens_out": 7777,
-  "cost_usd": 0.023746,
+  "seconds": 50.0,
+  "tokens_in": 158182,
+  "tokens_out": 9102,
+  "cost_usd": 0.029188,
   "answer": {
-    "review": "Evaluating large language models (LLMs) for code involves measuring functional correctness, broader coding abilities, and human‑perceived usefulness through a mix of automated benchmarks, metric analyses, and qualitative studies.  \n\nFoundational work introduced the first systematic probes of code‑generation ability, notably Codex evaluated on the HumanEval suite where a 28.8 % pass rate was reported and repeated sampling boosted performance to 70.2 % with 100 samples [1]. Subsequent efforts highlighted the need for contamination‑free, holistic testing; LiveCodeBench continuously gathers fresh contest problems and assesses self‑repair, execution, and test‑output prediction across dozens of models [2]. Recognizing that standard test cases may miss errors, EvalPlus augments benchmarks with massive automatically generated inputs, revealing up to 28.9 % lower pass@k scores on HumanEval+ and exposing mis‑rankings of models [3]. Parallelly, CodeXGLUE compiled ten tasks across fourteen datasets to provide a unified platform for evaluating both understanding and generation capabilities [4].  \n\nBuilding on these baselines, newer benchmarks widen language coverage and context length. CodeGeeX introduced HumanEval‑X, a multilingual extension of HumanEval covering C++, Java, JavaScript, and Go, and reported superior performance of its 13 B‑parameter model on both generation and translation tasks [5]. LongCoder addressed code‑completion with long contexts by adding bridge and memory tokens, showing gains on a longer‑context dataset and on the existing CodeXGLUE benchmark [6]. HumanEval‑XL further expands multilingual evaluation, linking 23 natural languages to 12 programming languages through 22 080 prompts and an average of 8.33 test cases per prompt [7]. In the quantum domain, Qiskit HumanEval supplies over 100 tasks with canonical solutions and difficulty ratings to test LLMs’ ability to emit executable quantum code [9]. A recent comparative study applied the classic HumanEval suite to six state‑of‑the‑art models, supplementing pass@1 with cyclomatic complexity, maintainability, and lines‑of‑code analyses [10].  \n\nAutomatic correctness metrics have evolved around the pass@k estimator. Pass@k Training treats the metric itself as a reward, demonstrating enhanced exploration in reinforcement‑learning‑based reasoning models [11]. Analyses of the same estimator argue that, because pass@k reduces to a per‑example reweighting of pass@1, it provides a vanishing learning signal for exploration‑critical regimes and is better suited as a diagnostic rather than an objective [12]. Empirical work on pass@k optimization revealed a gradient conflict with pass@1, termed prompt interference, which can degrade single‑shot performance while inflating multi‑sample success [13]. To mitigate hallucinations, selective generation employs dynamically generated unit tests, abstaining from uncertain outputs and using the same tests for evaluation under the “FuzzEval” paradigm [14]. Recognizing mis‑applications of pass@k, reliability@k redefines n as independent rollouts and proposes a security‑adjusted variant that also filters out insecure patterns [15].  \n\nHuman‑centered assessments complement automated scores by probing productivity and perceived quality. A case study of GitHub Copilot found that developers’ sense of productivity correlates with suggestion acceptance rates rather than raw usage metrics [16]. Studies on code summarization highlighted that conventional BLEU, METEOR, and ROUGE scores often diverge from human judgments, with modest metric improvements failing to guarantee better summaries; METEOR and chrF become reliable only beyond 5‑point gaps [17]. Further analysis uncovered a BLEU implementation bug and showed that preprocessing choices can swing performance by up to ±25 % [18]. In the LLM era, GPT‑4‑based evaluations were most aligned with human ratings, yet sophisticated prompting (few‑shot, chain‑of‑thought) did not reliably outshine simple zero‑shot setups, and summarization quality varied across programming paradigms [19]. Finally, employing LLMs as judges demonstrated that GPT‑4‑turbo best discriminates correct code and summaries, though even the top judge misclassifies a notable fraction of instances [20].  \n\nTogether, these strands illustrate that code‑model evaluation now blends functional testing on diversified, contamination‑free benchmarks, nuanced metric scrutiny, and direct human feedback to capture both technical correctness and real‑world usefulness.",
+    "review": "Evaluating large language models for code involves a diverse set of tasks, metrics, datasets, and human‑centred analyses.  \n\nFoundational work introduced several evaluation frameworks that move beyond simple code generation. Codex was assessed on HumanEval, a functional‑correctness benchmark derived from docstring‑driven problems, where it solved 28.8 % of the tasks and reached 70.2 % with 100 samples per problem [1]. SWE‑bench framed code evaluation as real‑world issue resolution across 2 294 GitHub pull‑request problems, revealing that even strong proprietary models solved under 2 % of the issues [2]. LiveCodeBench expanded the scope by continuously collecting 400 fresh competition problems and measuring capabilities such as self‑repair, execution, and test‑output prediction [3]. EvalPlus enriched existing benchmarks (e.g., HumanEval+) with up to 80 × more automatically generated test cases, exposing previously undetected failures and altering model rankings [4]. AlphaCode demonstrated a pipeline that generates millions of candidate programs for competitive‑programming contests and filters them to a handful of submissions, achieving a top‑54.3 % average rank on Codeforces [5].  \n\nMetric‑level research highlights the limitations of surface‑only comparisons and proposes functional‑oriented scores. CodeBLEU augments BLEU with abstract‑syntax‑tree similarity and data‑flow matching, showing higher correlation with programmer judgments on text‑to‑code, translation, and refinement tasks [6]. CodeScore trains an LLM to predict PassRatio and Executability, supporting three input formats (Ref‑only, NL‑only, Ref + NL) and achieving up to a 58.87 % correlation improvement over traditional match‑based metrics [7]. Pass@k, the probability that at least one of k samples passes a verifier, has been adopted both as an evaluation measure and a reinforcement‑learning reward [8]; however, analyses argue that using Pass@k directly as an objective can diminish learning signals for exploration, suggesting it is better suited as a diagnostic tool [9]. Further work shows that optimizing for Pass@k may conflict with Pass@1 because shared model parameters cause prompt interference, leading to degraded single‑sample performance [10].  \n\nBenchmark datasets supply the concrete problems on which these metrics are applied. APPS offers 10 000 Python problems of varying algorithmic difficulty, evaluated by executing generated code against hidden test suites [11]. The phi‑1 model, trained on curated “textbook” data, reports Pass@1 scores of 50.6 % on HumanEval and 55.5 % on MBPP, illustrating the impact of focused pre‑training [12]. OpenCodeInterpreter integrates generation, execution, and iterative refinement, achieving accuracy comparable to GPT‑4 on HumanEval/MBPP and their EvalPlus extensions [13]. OpenCodeInstruct supplies 5 M instruction‑tuning samples—including prompts, solutions, tests, and execution feedback—to improve performance across HumanEval, MBPP, LiveCodeBench, and BigCodeBench [14]. Qiskit HumanEval introduces over 100 quantum‑computing tasks with Qiskit SDK targets, enabling systematic assessment of LLMs on executable quantum code [15].  \n\nHuman‑centric and functional studies examine how generated code behaves in practice. Incorporating Test‑Driven Development (providing tests alongside problem statements) raises success rates on MBPP and HumanEval for models such as GPT‑4 and Llama 3 [16]. A large‑scale comparison of AI‑generated versus human‑written code finds that LLM outputs are simpler but contain more unused constructs and high‑risk security vulnerabilities, while human code shows greater structural complexity and maintainability concerns [17]. CodeSecEval supplies executable functional and security tests for 255 Python tasks, and the SecAwareCoder framework leverages task‑adaptive threat modeling to improve both Pass@1 and security robustness [18]. Copilot Arena collects over 11 k pairwise human preference judgments in an integrated development environment, revealing ranking discrepancies between in‑the‑wild user preferences and traditional benchmarks [19]. VeriCoder fine‑tunes on a functionally validated RTL dataset generated via iterative test synthesis, achieving sizable gains on VerilogEval and RTLLM, thereby emphasizing the value of execution‑based data for hardware‑description languages [20].",
     "sources": [
       {
         "n": 1,
@@ -17,133 +17,140 @@
       },
       {
         "n": 2,
+        "id": "arXiv:2310.06770",
+        "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/94a5f96308729e31c1ffbc0f0618db87795092fe"
+      },
+      {
+        "n": 3,
         "id": "arXiv:2403.07974",
         "title": "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/afe0998d191f3ea8490c7df100a3ffc5dcc62c5e"
       },
       {
-        "n": 3,
+        "n": 4,
         "id": "arXiv:2305.01210",
         "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/b45ec1cb2ba6b2d1ac24723fa836aee06a3db97a"
       },
       {
-        "n": 4,
-        "id": "arXiv:2102.04664",
-        "title": "CodeXGLUE: A Machine Learning Benchmark Dataset for Code Understanding and Generation",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/870ff1dde0c103c3d90be51880f984628e77a8d6"
-      },
-      {
         "n": 5,
-        "id": "arXiv:2303.17568",
-        "title": "CodeGeeX: A Pre-Trained Model for Code Generation with Multilingual Benchmarking on HumanEval-X",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/bafe023fb072045dc0cd50316382a61c8dcb9fae"
+        "id": "arXiv:2203.07814",
+        "title": "Competition-level code generation with AlphaCode",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5cbe278b65a81602a864184bbca37de91448a5f5"
       },
       {
         "n": 6,
-        "id": "arXiv:2306.14893",
-        "title": "LongCoder: A Long-Range Pre-trained Language Model for Code Completion",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/2a09ebbfcca1a6994eeb472cd4159f5f3858dbf9"
+        "id": "arXiv:2009.10297",
+        "title": "CodeBLEU: a Method for Automatic Evaluation of Code Synthesis",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/f23a0e443fe931aa2fed932421bf47c1a4fcf619"
       },
       {
         "n": 7,
-        "id": "arXiv:2402.16694",
-        "title": "HumanEval-XL: A Multilingual Code Generation Benchmark for Cross-lingual Natural Language Generalization",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d7125d55dc1a28b08d2fdf6ccff1cfb0af4d7b67"
+        "id": "arXiv:2301.09043",
+        "title": "CodeScore: Evaluating Code Generation by Learning Code Execution",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a95817df43516f5ff9cfc447209def1fcd569afc"
       },
       {
-        "n": 9,
-        "id": "arXiv:2406.14712",
-        "title": "Qiskit HumanEval: An Evaluation Benchmark for Quantum Code Generative Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/713ac3840b70cd7862f35a31e80b906f8af021bd"
-      },
-      {
-        "n": 10,
-        "id": "DOI:10.3390/app15189907",
-        "title": "Comparative Analysis of AI Models for Python Code Generation: A HumanEval Benchmark Study",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/71fdbbc73c0b16ab1bb2b90511c47690007629cd"
-      },
-      {
-        "n": 11,
+        "n": 8,
         "id": "arXiv:2508.10751",
         "title": "Pass@k Training for Adaptively Balancing Exploration and Exploitation of Large Reasoning Models",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/5bb3e1643f7c1aafaa1ad78c4c4be13838f0faa1"
       },
       {
-        "n": 12,
+        "n": 9,
         "id": "arXiv:2511.16231",
         "title": "Pass@k Metric for RLVR: A Diagnostic Tool of Exploration, But Not an Objective",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/d6cdbd046197d65ec25c4514d709e34cf19c4fa5"
       },
       {
-        "n": 13,
+        "n": 10,
         "id": "arXiv:2602.21189",
         "title": "Prompt Interference in LLM Post-Training: Why Pass@k Optimization Can Degrade Pass@1",
         "year": 2026,
         "url": "https://www.semanticscholar.org/paper/3b85e460ce57cf419d71303454e5ab85efe1ed1c"
       },
       {
+        "n": 11,
+        "id": "arXiv:2105.09938",
+        "title": "Measuring Coding Challenge Competence With APPS",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/1ccd031f28dccfb226f6c0c588c93a97a50bf95f"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2306.11644",
+        "title": "Textbooks Are All You Need",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/2922768fd451ecdb45f48c1a83eb57f54a91221b"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2402.14658",
+        "title": "OpenCodeInterpreter: Integrating Code Generation with Execution and Refinement",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5eac2a40422a7085cb6f03285ad08210b6f6744b"
+      },
+      {
         "n": 14,
-        "id": "arXiv:2505.13553",
-        "title": "Towards Functional Correctness of Code Models with Selective Generation",
+        "id": "arXiv:2504.04030",
+        "title": "OpenCodeInstruct: A Large-scale Instruction Tuning Dataset for Code LLMs",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/6ac4f81d393fb91e959fda1d91161a1948fa1529"
+        "url": "https://www.semanticscholar.org/paper/ebcc683e5494bd8fbe596dfc4b3eaf6fb641fc74"
       },
       {
         "n": 15,
-        "id": "arXiv:2608.14711",
-        "title": "Beyond Pass@k: Measuring Reliability and Security of Agentic Code Generation",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/d2c3bf08098bf73defcba88cbb6a07b4a2128a54"
+        "id": "arXiv:2406.14712",
+        "title": "Qiskit HumanEval: An Evaluation Benchmark for Quantum Code Generative Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/713ac3840b70cd7862f35a31e80b906f8af021bd"
       },
       {
         "n": 16,
-        "id": "arXiv:2205.06537",
-        "title": "Productivity assessment of neural code completion",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/3fbc8d04a1f3dba58bdaada1924ee132512e98be"
+        "id": "arXiv:2402.13521",
+        "title": "Test-Driven Development and LLM-based Code Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/43ff3632d6e14891d1591a93c0c294cf3016e1c0"
       },
       {
         "n": 17,
-        "id": "DOI:10.1145/3468264.3468588",
-        "title": "Reassessing automatic evaluation metrics for code summarization tasks",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/8e136c0944c9181b4b853df4f642d8bb7afddecb"
+        "id": "arXiv:2508.21634",
+        "title": "Human-Written vs. AI-Generated Code: A Large-Scale Study of Defects, Vulnerabilities, and Complexity",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/c912b74b15dc2ea2a6dd2298e203c1e9964198b6"
       },
       {
         "n": 18,
-        "id": "arXiv:2107.07112",
-        "title": "On the Evaluation of Neural Code Summarization",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/343594d16840c3841e70ca603f500a79c433848b"
+        "id": "arXiv:2407.02395",
+        "title": "Toward Secure Code Generation: Bridging Correctness and Security via Task-Adaptive Vulnerability Modeling and Execution-Based Benchmarking",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ad1216209896b1e357102858b212c1887ee711ce"
       },
       {
         "n": 19,
-        "id": "arXiv:2407.07959",
-        "title": "Source Code Summarization in the Era of Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d76a1b9b2f481452911b252bf49b97c845b5451e"
+        "id": "arXiv:2502.09328",
+        "title": "Copilot Arena: A Platform for Code LLM Evaluation in the Wild",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f075521b89211ff96ec67ec0c640baadca8a223e"
       },
       {
         "n": 20,
-        "id": "arXiv:2507.16587",
-        "title": "On the Effectiveness of LLM-as-a-Judge for Code Generation and Summarization",
+        "id": "arXiv:2504.15659",
+        "title": "VeriCoder: Enhancing LLM-Based RTL Code Generation through Functional Correctness Validation",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/b581baf7bc890d42e7fe06d3a93644e7d3188c3f"
+        "url": "https://www.semanticscholar.org/paper/a6ed0c81bab93abe1a2b5d796dcc11133320e55b"
       }
     ],
-    "words": 579,
-    "papers_cited": 19,
+    "words": 551,
+    "papers_cited": 20,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -152,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Evaluating large language models (LLMs) for code involves measuring functional correctness, broader coding abilities, and human‑perceived usefulness through a mix of automated benchmarks, metric analyses, and qualitative studies.  \n\nFoundational work introduced the first systematic probes of code‑generation ability, notably Codex evaluated on the HumanEval suite where a 28.8 % pass rate was reported and repeated sampling boosted performance to 70.2 % with 100 samples [1]. Subsequent efforts highlighted the need for contamination‑free, holistic testing; LiveCodeBench continuously gathers fresh contest problems and assesses self‑repair, execution, and test‑output prediction across dozens of models [2]. Recognizing that standard test cases may miss errors, EvalPlus augments benchmarks with massive automatically generated inputs, revealing up to 28.9 % lower pass@k scores on HumanEval+ and exposing mis‑rankings of models [3]. Parallelly, CodeXGLUE compiled ten tasks across fourteen datasets to provide a unified platform for evaluating both understanding and generation capabilities [4].  \n\nBuilding on these baselines, newer benchmarks widen language coverage and context length. CodeGeeX introduced HumanEval‑X, a multilingual extension of HumanEval covering C++, Java, JavaScript, and Go, and reported superior performance of its 13 B‑parameter model on both generation and translation tasks [5]. LongCoder addressed code‑completion with long contexts by adding bridge and memory tokens, showing gains on a longer‑context dataset and on the existing CodeXGLUE benchmark [6]. HumanEval‑XL further expands multilingual evaluation, linking 23 natural languages to 12 programming languages through 22 080 prompts and an average of 8.33 test cases per prompt [7]. In the quantum domain, Qiskit HumanEval supplies over 100 tasks with canonical solutions and difficulty ratings to test LLMs’ ability to emit executable quantum code [9]. A recent comparative study applied the classic HumanEval suite to six state‑of‑the‑art models, supplementing pass@1 with cyclomatic complexity, maintainability, and lines‑of‑code analyses [10].  \n\nAutomatic correctness metrics have evolved around the pass@k estimator. Pass@k Training treats the metric itself as a reward, demonstrating enhanced exploration in reinforcement‑learning‑based reasoning models [11]. Analyses of the same estimator argue that, because pass@k reduces to a per‑example reweighting of pass@1, it provides a vanishing learning signal for exploration‑critical regimes and is better suited as a diagnostic rather than an objective [12]. Empirical work on pass@k optimization revealed a gradient conflict with pass@1, termed prompt interference, which can degrade single‑shot performance while inflating multi‑sample success [13]. To mitigate hallucinations, selective generation employs dynamically generated unit tests, abstaining from uncertain outputs and using the same tests for evaluation under the “FuzzEval” paradigm [14]. Recognizing mis‑applications of pass@k, reliability@k redefines n as independent rollouts and proposes a security‑adjusted variant that also filters out insecure patterns [15].  \n\nHuman‑centered assessments complement automated scores by probing productivity and perceived quality. A case study of GitHub Copilot found that developers’ sense of productivity correlates with suggestion acceptance rates rather than raw usage metrics [16]. Studies on code summarization highlighted that conventional BLEU, METEOR, and ROUGE scores often diverge from human judgments, with modest metric improvements failing to guarantee better summaries; METEOR and chrF become reliable only beyond 5‑point gaps [17]. Further analysis uncovered a BLEU implementation bug and showed that preprocessing choices can swing performance by up to ±25 % [18]. In the LLM era, GPT‑4‑based evaluations were most aligned with human ratings, yet sophisticated prompting (few‑shot, chain‑of‑thought) did not reliably outshine simple zero‑shot setups, and summarization quality varied across programming paradigms [19]. Finally, employing LLMs as judges demonstrated that GPT‑4‑turbo best discriminates correct code and summaries, though even the top judge misclassifies a notable fraction of instances [20].  \n\nTogether, these strands illustrate that code‑model evaluation now blends functional testing on diversified, contamination‑free benchmarks, nuanced metric scrutiny, and direct human feedback to capture both technical correctness and real‑world usefulness.",
+    "first_draft": "Evaluating large language models for code involves a diverse set of tasks, metrics, datasets, and human‑centred analyses.  \n\nFoundational work introduced several evaluation frameworks that move beyond simple code generation. Codex was assessed on HumanEval, a functional‑correctness benchmark derived from docstring‑driven problems, where it solved 28.8 % of the tasks and reached 70.2 % with 100 samples per problem [1]. SWE‑bench framed code evaluation as real‑world issue resolution across 2 294 GitHub pull‑request problems, revealing that even strong proprietary models solved under 2 % of the issues [2]. LiveCodeBench expanded the scope by continuously collecting 400 fresh competition problems and measuring capabilities such as self‑repair, execution, and test‑output prediction [3]. EvalPlus enriched existing benchmarks (e.g., HumanEval+) with up to 80 × more automatically generated test cases, exposing previously undetected failures and altering model rankings [4]. AlphaCode demonstrated a pipeline that generates millions of candidate programs for competitive‑programming contests and filters them to a handful of submissions, achieving a top‑54.3 % average rank on Codeforces [5].  \n\nMetric‑level research highlights the limitations of surface‑only comparisons and proposes functional‑oriented scores. CodeBLEU augments BLEU with abstract‑syntax‑tree similarity and data‑flow matching, showing higher correlation with programmer judgments on text‑to‑code, translation, and refinement tasks [6]. CodeScore trains an LLM to predict PassRatio and Executability, supporting three input formats (Ref‑only, NL‑only, Ref + NL) and achieving up to a 58.87 % correlation improvement over traditional match‑based metrics [7]. Pass@k, the probability that at least one of k samples passes a verifier, has been adopted both as an evaluation measure and a reinforcement‑learning reward [8]; however, analyses argue that using Pass@k directly as an objective can diminish learning signals for exploration, suggesting it is better suited as a diagnostic tool [9]. Further work shows that optimizing for Pass@k may conflict with Pass@1 because shared model parameters cause prompt interference, leading to degraded single‑sample performance [10].  \n\nBenchmark datasets supply the concrete problems on which these metrics are applied. APPS offers 10 000 Python problems of varying algorithmic difficulty, evaluated by executing generated code against hidden test suites [11]. The phi‑1 model, trained on curated “textbook” data, reports Pass@1 scores of 50.6 % on HumanEval and 55.5 % on MBPP, illustrating the impact of focused pre‑training [12]. OpenCodeInterpreter integrates generation, execution, and iterative refinement, achieving accuracy comparable to GPT‑4 on HumanEval/MBPP and their EvalPlus extensions [13]. OpenCodeInstruct supplies 5 M instruction‑tuning samples—including prompts, solutions, tests, and execution feedback—to improve performance across HumanEval, MBPP, LiveCodeBench, and BigCodeBench [14]. Qiskit HumanEval introduces over 100 quantum‑computing tasks with Qiskit SDK targets, enabling systematic assessment of LLMs on executable quantum code [15].  \n\nHuman‑centric and functional studies examine how generated code behaves in practice. Incorporating Test‑Driven Development (providing tests alongside problem statements) raises success rates on MBPP and HumanEval for models such as GPT‑4 and Llama 3 [16]. A large‑scale comparison of AI‑generated versus human‑written code finds that LLM outputs are simpler but contain more unused constructs and high‑risk security vulnerabilities, while human code shows greater structural complexity and maintainability concerns [17]. CodeSecEval supplies executable functional and security tests for 255 Python tasks, and the SecAwareCoder framework leverages task‑adaptive threat modeling to improve both Pass@1 and security robustness [18]. Copilot Arena collects over 11 k pairwise human preference judgments in an integrated development environment, revealing ranking discrepancies between in‑the‑wild user preferences and traditional benchmarks [19]. VeriCoder fine‑tunes on a functionally validated RTL dataset generated via iterative test synthesis, achieving sizable gains on VerilogEval and RTLLM, thereby emphasizing the value of execution‑based data for hardware‑description languages [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -160,5 +167,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

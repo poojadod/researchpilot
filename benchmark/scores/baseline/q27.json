@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q27",
-  "words": 566,
-  "papers_cited": 7,
-  "seconds": 26.5,
-  "cost_usd": 0.003842,
+  "words": 576,
+  "papers_cited": 8,
+  "seconds": 625.1,
+  "cost_usd": 0.003778,
   "citation_validity": 1.0,
   "coverage": 0.3333333333333333,
   "missed_must_cite": [
@@ -12,11 +12,23 @@
     "arXiv:2201.11903"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 7,
+  "citation_accuracy": 0.75,
+  "faithfulness": 0.75,
+  "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 7,
+      "id": "arXiv:2303.18223",
+      "claim": "note that ICL, prompt engineering, and chain‑of‑thought reasoning emerge together as higher‑level capabilities of LLMs that stem from a shared underlying mechanism of pattern extrapolation from context ."
+    },
+    {
+      "n": 8,
+      "id": "DOI:10.1109/access.2025.3575303",
+      "claim": "provide a broad review of theoretical frameworks—including Bayesian inference, retrieval, and circuit models—while highlighting open gaps such as the precise role of scaling and attention dynamics ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.004095
+  "judge_cost_usd": 0.004318
 }

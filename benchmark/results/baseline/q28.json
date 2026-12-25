@@ -1,19 +1,19 @@
 {
   "system": "baseline",
   "question": "q28",
-  "seconds": 11.2,
-  "tokens_in": 6126,
-  "tokens_out": 2055,
-  "cost_usd": 0.002152,
+  "seconds": 11.3,
+  "tokens_in": 5730,
+  "tokens_out": 1602,
+  "cost_usd": 0.001821,
   "answer": {
-    "review": "Knowledge distillation transfers the capabilities of a large language model (LLM) teacher to a compact student model by aligning the student’s predictions, representations, or behavior with those of the teacher. Recent work illustrates several complementary strategies for realizing this transfer.\n\nA common formulation treats the teacher as a feature extractor whose internal activations the student is trained to mimic. In the time‑series anomaly‑detection setting, AnomalyLLM uses a pretrained LLM to generate rich contextual features and then trains a lightweight student to reproduce those features, flagging anomalies when the student‑teacher discrepancy grows [2]. This “feature‑mimicry” approach avoids directly copying logits and instead focuses on preserving the teacher’s representational space.\n\nCross‑modal distillation extends the idea to graph‑structured data. LinguGKD first fine‑tunes the LLM on graph‑oriented instructions, then employs a layer‑adaptive, multi‑scale contrastive loss that aligns node‑level, subgraph‑level, and graph‑level embeddings of the LLM and a Graph Neural Network (GNN) student [3]. By jointly transferring semantic detail and structural context, the distilled GNN attains performance comparable to the teacher while retaining the computational efficiency of traditional GNNs.\n\nBeyond single‑task signals, multi‑aspect distillation leverages the LLM’s ability to generate diverse auxiliary outputs. Multi‑aspect KD queries a multimodal LLM with aspect‑specific questions, extracts the resulting aspect logits, and expands the student’s output head to predict both the original class logits and the auxiliary aspect logits [4]. The combined cross‑entropy and binary‑cross‑entropy losses encourage the student to internalize visual, positional, and shape information that would otherwise be absent from standard supervision.\n\nEffective instance selection further improves efficiency. Active LLM‑based KD for session‑based recommendation formulates a gain function that captures the usefulness of each training instance based on the teacher’s prediction quality and instance difficulty. By maximizing the minimal gain across a selected subset, the method concentrates distillation on examples that most benefit the student and reduces the cost of querying the LLM [6].\n\nThe format and quantity of distilled knowledge also shape outcomes. A systematic study of bundle‑generation KD investigates three knowledge formats—frequent patterns, formal rules, and “deep thoughts”—and assesses how sampling strategies and multi‑domain aggregation affect student performance [5]. The analysis highlights that richer, more structured knowledge can be distilled without proportionally increasing computational load.\n\nSecurity considerations emerge because knowledge transfer can unintentionally propagate teacher watermarks. Unified attacks on LLM watermarks show that watermark signals survive the distillation process, enabling detection of unauthorized KD but also exposing a vector for watermark forgery [1]. This underscores the need for watermark‑robust KD protocols.\n\nDomain‑specific retrieval mechanisms can further enhance distillation without fine‑tuning. LLaMP integrates a retrieval‑augmented generation pipeline with hierarchical reasoning agents that dynamically fetch material‑science data, then uses the teacher’s responses as soft targets for a smaller model, demonstrating a “knowledge‑distillation‑as‑fine‑tuning” pathway [7]. Similarly, MMIDR converts multimodal misinformation into instruction‑following format, then distills the explanatory abilities of proprietary LLMs into open‑source models [8].\n\nFinally, real‑time constraints motivate cost‑effective KD. In advanced driver‑assistance systems, a distilled model trained on a limited set of LLM‑generated embeddings achieves comparable safety metrics while halving inference latency relative to a surrogate vector‑database approach [9]. This illustrates that KD can bridge the gap between LLM performance and the latency requirements of edge applications.\n\nCollectively, these studies delineate a toolkit for LLM‑to‑student distillation: feature mimicry, contrastive multi‑scale alignment, multi‑aspect supervision, active instance selection, structured knowledge formats, watermark awareness, retrieval‑augmented pipelines, and efficiency‑focused training. By combining these techniques, practitioners can compress LLM expertise into models suited for constrained environments while preserving task‑relevant knowledge.",
+    "review": "Knowledge distillation (KD) has become a primary strategy for transferring the rich representations of large language models (LLMs) into compact student networks that can be deployed under limited compute budgets. A common paradigm treats the LLM as a teacher that generates intermediate features or logits, which the student is trained to mimic through a regression or contrastive loss. Recent work demonstrates how this paradigm can be adapted to a variety of downstream tasks and model families.\n\nIn the graph domain, LinguGKD introduces a dedicated LLM‑to‑graph‑neural‑network pipeline that first adapts the LLM to graph‑oriented instructions and then aligns teacher and student representations at multiple granularities, from node‑level embeddings to whole‑graph vectors [1]. The multi‑scale contrastive distillation enables the student GNN to inherit semantic richness while preserving the efficiency of conventional GNN inference.\n\nTime‑series anomaly detection has been tackled by AnomalyLLM, which uses a pretrained LLM as a teacher that extracts high‑level features from raw series data. The student network is encouraged to replicate these features on normal samples, while synthetic anomalies are injected to widen the teacher‑student gap, allowing discrepancy scores to flag abnormal events [2].\n\nA different line of research exploits the unintended inheritance of watermarks during unauthorized KD. Contrastive Decoding‑Guided KD (CDG‑KD) leverages contrastive decoding to amplify or suppress watermark signals, then performs bidirectional distillation to produce student models that either remove or forge watermarks [3]. Although the focus is on watermark robustness, the method illustrates how auxiliary signals can be injected into the distillation objective.\n\nVision‑centric tasks benefit from multi‑aspect KD with multimodal LLMs (MLLMs). The proposed approach queries the LLM with aspect‑specific questions, extracts the corresponding logits, and expands the student’s output space to accommodate these additional signals, combining cross‑entropy on class logits with binary cross‑entropy on aspect logits [4]. Experiments on image classification show that the student learns both visual and abstract knowledge from the teacher.\n\nIn recommendation and bundle generation, KD has been examined from both format and efficiency perspectives. One study systematically varies the granularity of distilled knowledge—frequent patterns, formal rules, and deep thoughts—and couples these with different LLM adaptation techniques (in‑context learning, supervised fine‑tuning) to train compact bundle generators [5]. A complementary work proposes an active learning strategy that selects a small, high‑gain subset of LLM‑predicted instances for KD, formalizing gains in terms of prediction effectiveness and instance difficulty to reduce distillation cost while preserving performance [6].\n\nMultimodal misinformation detection is addressed by MMIDR, which first converts visual‑textual content into an instruction‑following format and then distills the explanatory capability of proprietary LLMs into open‑source models. The distilled student produces fluent rationales for its decisions, demonstrating that KD can transmit not only predictive accuracy but also interpretability [7].\n\nBeyond task‑specific transfer, KD has been used to align policy‑style representations. By collating expert policies and LLM‑generated suggestions, a distillation pipeline measures and transfers expert‑level style to smaller models, highlighting KD’s role in aligning behavioral nuances [8].\n\nFinally, LLaMP showcases a retrieval‑augmented generation framework where a distilled model, trained without fine‑tuning, interacts with external scientific databases and simulations. The authors argue that the RAG‑enabled student serves as a practical pathway for continual KD of domain knowledge from evolving LLMs [9].\n\nCollectively, these studies illustrate a spectrum of KD techniques—contrastive alignment, multi‑aspect supervision, active instance selection, and retrieval‑augmented learning—that enable the compact transfer of LLM knowledge across modalities, tasks, and architectural families.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2504.17480",
-        "title": "Unified Attacks to Large Language Model Watermarks: Spoofing and Scrubbing in Unauthorized Knowledge Distillation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/f0a678a8b3ca1db2409494066982c13ac5a495ec"
+        "id": "arXiv:2402.05894",
+        "title": "Large Language Model Meets Graph Neural Network in Knowledge Distillation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9f3f7a5c252400504b380074d2c0f5527b2f6379"
       },
       {
         "n": 2,
@@ -24,10 +24,10 @@
       },
       {
         "n": 3,
-        "id": "arXiv:2402.05894",
-        "title": "Large Language Model Meets Graph Neural Network in Knowledge Distillation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/9f3f7a5c252400504b380074d2c0f5527b2f6379"
+        "id": "arXiv:2504.17480",
+        "title": "Unified Attacks to Large Language Model Watermarks: Spoofing and Scrubbing in Unauthorized Knowledge Distillation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f0a678a8b3ca1db2409494066982c13ac5a495ec"
       },
       {
         "n": 4,
@@ -52,27 +52,27 @@
       },
       {
         "n": 7,
-        "id": "arXiv:2401.17244",
-        "title": "LLaMP: Large Language Model Made Powerful for High-fidelity Materials Knowledge Retrieval and Distillation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/51c184bc40aa1960958a5950d3a9e2f5f1dc751a"
-      },
-      {
-        "n": 8,
         "id": "arXiv:2403.14171",
         "title": "MMIDR: Teaching Large Language Model to Interpret Multimodal Misinformation via Knowledge Distillation",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/86f2f055218b9a8b1ab867bf3889f87b16da73f4"
       },
       {
+        "n": 8,
+        "id": "DOI:10.1016/j.ipm.2025.104090",
+        "title": "Expert-level policy style measurement via knowledge distillation with large language model collaboration",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/14665db592fef0c6a3b55f1c10f6c5f8572de642"
+      },
+      {
         "n": 9,
-        "id": "DOI:10.1109/iv55156.2024.10588799",
-        "title": "Speed Up! Cost-Effective Large Language Model for ADAS Via Knowledge Distillation",
+        "id": "arXiv:2401.17244",
+        "title": "LLaMP: Large Language Model Made Powerful for High-fidelity Materials Knowledge Retrieval and Distillation",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/832f4ae740649b676544323a23ab4c96b8630300"
+        "url": "https://www.semanticscholar.org/paper/51c184bc40aa1960958a5950d3a9e2f5f1dc751a"
       }
     ],
-    "words": 560,
+    "words": 546,
     "papers_cited": 9,
     "unknown_citations": [],
     "made_up_ids": [],
@@ -83,5 +83,6 @@
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q19",
-  "words": 412,
+  "words": 459,
   "papers_cited": 8,
-  "seconds": 8.8,
-  "cost_usd": 0.003497,
+  "seconds": 6.8,
+  "cost_usd": 0.003473,
   "citation_validity": 1.0,
   "coverage": 0.25,
   "missed_must_cite": [
@@ -13,11 +13,23 @@
     "arXiv:2305.14251"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.75,
+  "faithfulness": 0.75,
   "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 3,
+      "id": "arXiv:2402.03744",
+      "claim": "INSIDE proposes the **EigenScore**, computed from the covariance of hidden‑state embeddings of the whole response; larger eigenvalues indicate semantic diversity that often corresponds to hallucination onset ."
+    },
+    {
+      "n": 6,
+      "id": "arXiv:2104.08704",
+      "claim": "This fine granularity aligns with the token‑level, reference‑free benchmark HaDeS, which annotates hallucination at the word level and provides a testbed for models that cannot access gold references ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005055
+  "judge_cost_usd": 0.005359
 }

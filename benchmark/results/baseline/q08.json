@@ -1,40 +1,40 @@
 {
   "system": "baseline",
   "question": "q08",
-  "seconds": 12.1,
-  "tokens_in": 6184,
-  "tokens_out": 1364,
-  "cost_usd": 0.001746,
+  "seconds": 25.7,
+  "tokens_in": 12540,
+  "tokens_out": 3137,
+  "cost_usd": 0.003763,
   "answer": {
-    "review": "Speculative decoding speeds up inference by turning the intrinsically sequential token‑by‑token generation of large language models (LLMs) into a partially parallel process.  The core idea is to employ a fast “draft” model that predicts a short sequence of candidate tokens, which the target LLM then verifies in a single forward pass.  If the draft tokens match the LLM’s own distribution, they are accepted and the next drafting round can begin immediately, allowing the system to generate several tokens with only one expensive evaluation of the large model [1].  \n\nLossless acceleration is achieved when the draft model is trained or selected so that its predictions are accepted at a high rate.  Falcon introduces a semi‑autoregressive drafter that generates multiple tokens in parallel while preserving inter‑token dependencies through a Coupled Sequential Glancing Distillation technique, thereby improving the acceptance ratio and yielding a reported 2.9×–3.5× speedup on Vicuna and LLaMA‑2‑Chat models [2].  Hierarchical Drafting (HD) extends this principle by organizing draft sources into a hierarchy of databases that reflect temporal locality; the system queries higher‑locality sources first, reducing drafting latency and delivering robust speedups across model sizes and temperatures [1].  \n\nMulti‑sample speculative decoding (EMS‑SD) tackles the inefficiency that arises when different input samples accept differing numbers of draft tokens.  Instead of padding all samples to a uniform length—a step that adds memory and compute overhead—EMS‑SD dynamically aligns accepted tokens without padding, preserving the parallelism of verification and improving the overall speedup ratio [3].  In multi‑target deployments, where a single draft model must serve several distinct LLMs, Sorted Speculative Decoding (S2D) introduces a sorting mechanism that selects the most appropriate draft model for each target and orders draft tokens to maximize verification efficiency, leading to gains even when multiple target models are active simultaneously [4].  \n\nSelf‑speculative approaches reduce the need for an external draft model altogether.  LayerSkip trains the LLM with layer‑wise dropout and an early‑exit loss, enabling the model to exit early during inference and then “self‑speculate” by using its remaining layers to verify the early predictions.  This shared‑compute strategy cuts memory use and delivers up to 2.16× speedup on summarization tasks [5].  SPACE (Smart Parallel Auto‑Correct Decoding) augments this idea by fine‑tuning the model to predict multiple tokens semi‑autoregressively and then applying an auto‑correct algorithm that validates the whole chunk in a single forward pass, achieving 2.7×–4.0× speedups on HumanEval‑X benchmarks while preserving output quality [6].  \n\nAdaptive control of speculation length further refines efficiency.  Smurfs employs a majority‑voted ensemble of small speculative models (SSMs) that collaboratively generate drafts, and a pipelined execution that overlaps SSM speculation with LLM verification.  At runtime it dynamically chooses the optimal speculation length to balance acceptance gains against verification cost, improving throughput and latency relative to prior speculative systems [7].  Early‑exiting Speculative Decoding (EESD) combines an early‑exit draft segment with Thompson Sampling to decide how many draft tokens to produce in each round, automatically adapting to task difficulty and model size; experiments on 13B and 70B models show a marked acceleration over earlier methods [8].  \n\nCollectively, these works demonstrate that speculative decoding reduces the dominant latency bottleneck of autoregressive LLMs by (1) generating multiple tokens per expensive forward pass, (2) leveraging hierarchical or sorted draft selection to minimize drafting overhead, (3) handling variable acceptance across samples without padding, (4) integrating early‑exit and self‑speculative mechanisms to share compute, and (5) adapting speculation length dynamically.  The combination of draft generation and parallel verification constitutes a principled, lossless strategy for real‑time LLM deployment.",
+    "review": "Speculative decoding accelerates large‑language‑model (LLM) inference by reshaping the strictly sequential nature of autoregressive generation into a two‑stage draft‑and‑verify workflow. In the classic formulation, each token requires a full forward pass through the target model, making the total latency proportional to the output length [1]. Speculative decoding replaces the single‑token forward pass with a “draft” step that produces a short candidate sequence using a lightweight model (or a cheaper approximation) and a “verification” step that checks the draft tokens in parallel with the large target model. Because the verification pass can evaluate many tokens at once, the number of expensive forward calls drops dramatically, yielding a net speedup while preserving the exact distribution of the target model [1, 3].\n\nThe draft model, often several orders of magnitude smaller than the target, can generate multiple tokens in a single inference step. Since its computational cost is modest, generating a longer draft does not offset the gains from parallel verification. The verification stage runs the target LLM on the same context and compares its logits to the draft tokens, accepting those that pass a likelihood‑based rejection test. Accepted tokens are emitted without further computation; rejected tokens trigger a fallback to the target model to produce the correct continuation. This accept‑reject mechanism ensures that the output distribution matches that of the unmodified model [2, 3].\n\nEmpirical studies report 2–2.5× acceleration on 70‑B transformers such as Chinchilla when speculative sampling is applied, with no observable degradation in sample quality [2]. Earlier work demonstrated 2–3× speedup on T5‑XXL by drafting several tokens per step and verifying them in parallel, confirming that the approach works across architectures and scales [1]. Subsequent surveys synthesize these findings, emphasizing that the primary source of latency reduction is the reduced count of sequential target‑model invocations, rather than any change to the model itself [4].\n\nVarious extensions refine the basic paradigm. Self‑speculative decoding (LayerSkip) combines early‑exit checkpoints with verification, allowing the model to exit after a few layers and only invoke deeper layers when the draft is uncertain; this share‑compute strategy further trims memory footprint while still achieving up to 2.16× speedup on summarization tasks [5]. Medusa introduces multiple decoding heads that predict several future tokens simultaneously, eliminating the need for a separate draft model and achieving 2.2–3.6× acceleration through a tree‑based attention mechanism that verifies all candidate continuations in a single step [6]. Diffusion‑based drafting (DFlash) replaces autoregressive drafting with a block diffusion model that produces an entire draft batch in one forward pass; the higher acceptance rates of diffusion drafts yield over 6× lossless acceleration on a range of benchmarks [7]. Retrieval‑based speculative decoding (REST) forgoes a learned draft altogether, instead pulling likely continuations from a nearest‑neighbour datastore; this plug‑and‑play approach delivers 1.6–2.4× speedups on 7‑B and 13‑B models without extra training [8].\n\nCollectively, these works illustrate that speculative decoding’s speed gains arise from three complementary mechanisms: (1) reducing the number of expensive target‑model forward passes by batching token generation, (2) exploiting cheap draft generators (including diffusion models or retrieval systems) to propose multiple candidates, and (3) parallelising verification so that the high‑throughput capabilities of modern accelerators are fully utilised. The result is a markedly lower inference latency for LLMs while preserving the original model’s output distribution.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2502.05609",
-        "title": "Lossless Acceleration of Large Language Models with Hierarchical Drafting based on Temporal Locality in Speculative Decoding",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/5fd20b89347608709f5ff889098e5045f1c52a57"
+        "id": "arXiv:2211.17192",
+        "title": "Fast Inference from Transformers via Speculative Decoding",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/d8e9f8c8a37cb4cd26b92ad0d942d641cd512644"
       },
       {
         "n": 2,
-        "id": "arXiv:2412.12639",
-        "title": "Falcon: Faster and Parallel Inference of Large Language Models through Enhanced Semi-Autoregressive Drafting and Custom-Designed Decoding Tree",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/62c35559859ad9bd0a14891a2901f4f47d50ccaf"
+        "id": "arXiv:2302.01318",
+        "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a1f8082505c7e90b0a033e1b9da0a97d67aad66c"
       },
       {
         "n": 3,
-        "id": "arXiv:2405.07542",
-        "title": "EMS-SD: Efficient Multi-sample Speculative Decoding for Accelerating Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/2a16a4bb634301c40821e0c1d1987bb7b9e4e9a8"
+        "id": "arXiv:2203.16487",
+        "title": "Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2seq Generation",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/218c5c69f3cf0c158e9b6af239a2cc62a688c6de"
       },
       {
         "n": 4,
-        "id": "arXiv:2407.01955",
-        "title": "S2D: Sorted Speculative Decoding For More Efficient Deployment of Nested Large Language Models",
+        "id": "arXiv:2401.07851",
+        "title": "Unlocking Efficiency in Large Language Model Inference: A Comprehensive Survey of Speculative Decoding",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f2347083a18dbdc47f403d427cc66564668276ff"
+        "url": "https://www.semanticscholar.org/paper/0cee098244c9978032702862a43a09f468f691a4"
       },
       {
         "n": 5,
@@ -45,36 +45,37 @@
       },
       {
         "n": 6,
-        "id": "arXiv:2402.11809",
-        "title": "Generation Meets Verification: Accelerating Large Language Model Inference with Smart Parallel Auto-Correct Decoding",
+        "id": "arXiv:2401.10774",
+        "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/26128d9ec47f044de6f0186f86c0c7fb3ccef77f"
+        "url": "https://www.semanticscholar.org/paper/57e7af0b69325fafb371ef5d502e39ef9c90ef7e"
       },
       {
         "n": 7,
-        "id": "DOI:10.1145/3712285.3759834",
-        "title": "Towards Efficient LLM Inference via Collective and Adaptive Speculative Decoding",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/5460d1d37af64f6bafd3a5a850fdc4204405093a"
+        "id": "arXiv:2602.06036",
+        "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/fd3e5f474f033acba872b87638a79cae6be37ecf"
       },
       {
         "n": 8,
-        "id": "arXiv:2406.03853",
-        "title": "Speculative Decoding via Early-exiting for Faster LLM Inference with Thompson Sampling Control Mechanism",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/7e206ea4c8b42f67d66c5205891b06d2af612667"
+        "id": "arXiv:2311.08252",
+        "title": "REST: Retrieval-Based Speculative Decoding",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/532c2c7a247d9e97d20abec1b2f4612984fdab93"
       }
     ],
-    "words": 564,
+    "words": 526,
     "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 1,
+    "searches": 2,
     "checks": {
       "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

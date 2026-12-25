@@ -1,22 +1,28 @@
 {
   "system": "pipeline",
   "question": "q10",
-  "words": 478,
-  "papers_cited": 20,
-  "seconds": 67.8,
-  "cost_usd": 0.017132,
+  "words": 546,
+  "papers_cited": 17,
+  "seconds": 46.8,
+  "cost_usd": 0.021027,
   "citation_validity": 1.0,
-  "coverage": 0.5,
+  "coverage": 0.75,
   "missed_must_cite": [
-    "arXiv:2208.07339",
-    "arXiv:2306.00978"
+    "arXiv:2208.07339"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 19,
-  "no_abstract": 1,
-  "unsupported": [],
+  "citation_accuracy": 0.9411764705882353,
+  "faithfulness": 0.9411764705882353,
+  "pairs_judged": 17,
+  "pairs_unjudged": 0,
+  "no_abstract": 0,
+  "unsupported": [
+    {
+      "n": 8,
+      "id": "arXiv:2407.11062",
+      "claim": "EfficientQAT combines block‑wise parameter training with end‑to‑end optimisation of step sizes, achieving a 2‑bit Llama‑2‑70B model with less than 3‑point accuracy loss while dramatically cutting training time ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.012267
+  "judge_cost_usd": 0.011822
 }

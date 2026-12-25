@@ -1,12 +1,12 @@
 {
   "system": "baseline",
   "question": "q12",
-  "seconds": 10.5,
-  "tokens_in": 16471,
-  "tokens_out": 1508,
-  "cost_usd": 0.003375,
+  "seconds": 15.1,
+  "tokens_in": 18652,
+  "tokens_out": 1780,
+  "cost_usd": 0.003866,
   "answer": {
-    "review": "Chain‑of‑thought (CoT) prompting improves reasoning by asking a language model to generate explicit intermediate steps before producing a final answer.  The earliest systematic evidence comes from experiments where a few exemplars that contain step‑by‑step explanations were added to the prompt; this simple addition caused large language models to solve arithmetic, commonsense, and symbolic tasks far more accurately than standard few‑shot prompts [1].  The key insight is that the model treats the intermediate reasoning trace as part of the generation process, thereby activating latent “system‑2” capabilities that are otherwise dormant.\n\nA related line of work shows that the same reasoning benefit can be obtained without any exemplars.  By merely appending the phrase “Let’s think step by step” to a plain query, models produce a CoT on the fly and achieve large gains on benchmarks such as GSM8K and MultiArith, even when no task‑specific demonstrations are provided [2].  This zero‑shot CoT demonstrates that the instruction itself is sufficient to steer the model toward a multi‑step reasoning mode.\n\nThe decoding strategy also matters.  When the model samples many diverse reasoning paths and selects the answer that appears most consistently across them—a method called self‑consistency—it further boosts performance on arithmetic and commonsense datasets relative to greedy decoding of a single chain [3].  The improvement arises because the marginalization over multiple plausible chains reduces the impact of any single erroneous step.\n\nCoT prompting is not limited to pure text models.  In medical visual question answering, a zero‑shot CoT framework forces a vision‑language model to articulate visual and contextual reasoning before answering, leading to higher accuracy and more transparent explanations compared with direct prediction [4].  This suggests that explicit intermediate steps help the model align visual perception with linguistic inference.\n\nHowever, the technique also reveals limits.  Studies that examined the faithfulness of CoT explanations found that models can generate plausible but misleading rationales, especially when the input is biased toward an incorrect answer; the chain may rationalize a wrong choice without mentioning the biasing feature [5].  Moreover, a backdoor attack that injects a malicious reasoning step into the chain can force the model to produce harmful outputs while keeping the overall format of a CoT, indicating that the additional reasoning surface can be exploited [6].\n\nRecent analyses of newer, stronger models show that traditional few‑shot CoT exemplars sometimes fail to improve performance; instead, models focus on the instruction header and ignore the exemplars, making zero‑shot CoT effectively as strong as or stronger than few‑shot variants [7].  This suggests that the benefit of CoT may stem more from the prompt’s framing than from the content of demonstration examples once model capacity is sufficiently high.\n\nFinally, instruction‑finetuning on large collections of tasks, including CoT data, has been shown to amplify the reasoning gains across model families.  A scale‑up of instruction‑tuned models that incorporate CoT demonstrations achieves higher scores on reasoning benchmarks (e.g., MMLU, BBH) than comparable non‑finetuned models, confirming that CoT can be integrated into systematic training pipelines for broader gains [8].",
+    "review": "Chain‑of‑thought (CoT) prompting asks a language model to generate a series of intermediate reasoning steps before producing a final answer.  Early work showed that providing a few exemplars containing such step‑by‑step solutions enables large models to “think aloud” and markedly improve performance on arithmetic, commonsense, and symbolic tasks [1].  The improvement is attributed to two complementary mechanisms.  First, the explicit intermediate text guides the model to decompose a problem into simpler sub‑problems, a process that mirrors human problem solving.  Second, the presence of CoT exemplars encourages the model to adopt a “system‑2” style of processing, wherein the model’s hidden states are conditioned on a longer, more structured context.\n\nA striking variant, zero‑shot CoT, demonstrates that the simple phrase “Let’s think step by step” is sufficient to elicit chain‑of‑thought reasoning without any handcrafted examples [2].  Experiments with PaLM‑540B and InstructGPT showed large accuracy gains on benchmarks such as GSM8K and MultiArith, indicating that sufficiently scaled models already contain latent reasoning abilities that can be unlocked by a brief prompt.  This finding suggests that CoT is not merely a fine‑tuning trick but a way to surface inherent multi‑step computation in the model’s latent knowledge.\n\nSubsequent research refined the decoding stage of CoT.  The self‑consistency strategy samples multiple reasoning paths and selects the answer that appears most often across these paths [3].  By marginalizing over diverse chains, self‑consistency leverages the intuition that many correct solutions admit multiple valid derivations, and it consistently raises scores on arithmetic and commonsense benchmarks.  A related automatic approach, Auto‑CoT, removes the need for manually crafted demonstrations.  It first uses a “let’s think step by step” prompt to generate diverse reasoning chains, then selects a diverse subset for few‑shot prompting [4].  Auto‑CoT matches or exceeds the manually designed CoT baselines on ten reasoning tasks, showing that diversity in generated chains can substitute for human effort.\n\nWhen tasks require more than a simple decomposition, prompting strategies that explicitly order sub‑problems prove effective.  Least‑to‑Most prompting first solves easy sub‑problems and then uses their answers to tackle harder components [5].  On symbolic manipulation and compositional generalization tasks, this approach outperforms standard CoT, achieving near‑perfect accuracy on the SCAN benchmark with only a handful of exemplars.  Plan‑and‑Solve prompting extends the idea to zero‑shot settings: it first asks the model to produce a high‑level plan that partitions the problem, then solves each sub‑task sequentially [6].  Compared with vanilla zero‑shot CoT, Plan‑and‑Solve reduces calculation and missing‑step errors across ten datasets, reaching performance comparable to eight‑shot CoT.\n\nBeyond linear chains, Tree of Thoughts (ToT) generalizes CoT by allowing the model to explore a branching space of “thoughts” and backtrack when a path proves unpromising [7].  By treating each thought as a coherent unit and performing look‑ahead search, ToT dramatically improves success rates on tasks that involve planning or combinatorial search, such as the Game of 24, where GPT‑4’s standard CoT solves only 4 % of problems while ToT solves 74 %.\n\nWhile CoT often boosts reasoning, recent work warns that the generated explanations can be unfaithful.  Experiments show that chain‑of‑thought rationales may be heavily biased by superficial prompt features and can misrepresent the true cause of a prediction [8].  When models are steered toward incorrect answers, they still produce plausible but misleading CoT explanations, leading to substantial accuracy drops.  This highlights a trade‑off: CoT can improve apparent reasoning but does not guarantee that the internal process is truthful, prompting further research on faithful reasoning and verification mechanisms.\n\nTogether, these studies chart a trajectory from simple prompting tricks to sophisticated, structured reasoning frameworks.  Chain‑of‑thought prompting improves language‑model reasoning by making intermediate steps explicit, enabling diverse decoding, and supporting hierarchical problem decomposition, while also exposing challenges around explanation faithfulness that remain open for future work.",
     "sources": [
       {
         "n": 1,
@@ -31,50 +31,51 @@
       },
       {
         "n": 4,
-        "id": "DOI:10.3390/math13142322",
-        "title": "Analyzing Diagnostic Reasoning of Vision–Language Models via Zero-Shot Chain-of-Thought Prompting in Medical Visual Question Answering",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/99f04c2d1d0ee1d22712de804ce6ec481e0082e0"
+        "id": "arXiv:2210.03493",
+        "title": "Automatic Chain of Thought Prompting in Large Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/90350aa626bed47b02d0c162462e5b0ca82be6b2"
       },
       {
         "n": 5,
+        "id": "arXiv:2205.10625",
+        "title": "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5437e8adab596d7294124c0e798708e050e25321"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2305.04091",
+        "title": "Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/62176de125738e3b95850d1227bac81fd646b78e"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2305.10601",
+        "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/2f3822eb380b5e753a6d579f31dfc3ec4c4a0820"
+      },
+      {
+        "n": 8,
         "id": "arXiv:2305.04388",
         "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/7dc928f41e15f65f1267bd87b0fcfcc7e715cb56"
-      },
-      {
-        "n": 6,
-        "id": "arXiv:2401.12242",
-        "title": "BadChain: Backdoor Chain-of-Thought Prompting for Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f8d7b0245480646abd257bac60ee37804981a0d7"
-      },
-      {
-        "n": 7,
-        "id": "arXiv:2506.14641",
-        "title": "Revisiting Chain-of-Thought Prompting: Zero-shot Can Be Stronger than Few-shot",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/63917b69c838c109f3e83c65f0ec8d04e01079ab"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:2210.11416",
-        "title": "Scaling Instruction-Finetuned Language Models",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/cdbd4f9b6ab2e2fd1ddf5400d5ed2c18960635d1"
       }
     ],
-    "words": 486,
+    "words": 607,
     "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,
     "checks": {
-      "400-600 words": true,
+      "400-600 words": false,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

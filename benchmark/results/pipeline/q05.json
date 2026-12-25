@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q05",
-  "seconds": 34.1,
-  "tokens_in": 133773,
-  "tokens_out": 9271,
-  "cost_usd": 0.025629,
+  "seconds": 52.4,
+  "tokens_in": 129849,
+  "tokens_out": 9366,
+  "cost_usd": 0.025097,
   "answer": {
-    "review": "Generating text with explicit citations requires a pipeline that retrieves relevant sources, formats reference information, and evaluates the resulting output for factual grounding.  \n\nFoundational work on retrieval‑augmented generation (RAG) shows that combining a pre‑trained seq2seq model (the parametric memory) with a dense vector index of Wikipedia (the non‑parametric memory) can be fine‑tuned to improve knowledge‑intensive tasks, and that RAG models produce more specific, diverse, and factual language than a comparable parametric‑only baseline [1].  \n\nRetrieval mechanisms for source selection have evolved from architectural modifications to lighter‑weight prompting approaches. In‑Context RALM keeps the language model unchanged and prepends retrieved grounding documents, yielding large language‑model gains and offering a natural source‑attribution mechanism [2]. Sentence‑level evidence aggregation enables BERT to rank documents effectively despite document length limits [3], while the Birch system demonstrates end‑to‑end BERT‑based retrieval integrated with the Anserini toolkit [4]. Reasoning‑aware dense retrievers such as RaDeR are trained on LLM‑generated mathematical reasoning trajectories and achieve higher performance on reasoning benchmarks, including surpassing BM25 on chain‑of‑thought queries [5].  \n\nPrompt engineering research addresses how to format citations and steer models toward accurate reference selection. Schema reinforcement learning improves the generation of valid JSON structures against defined schemas, highlighting remaining challenges for structured output [7]. HLM‑Cite proposes a hybrid workflow that first retrieves high‑likelihood core citations with an adapted embedding model and then ranks them through one‑shot LLM reasoning, scaling candidate sets to 100 K papers [8]. Systematic investigations of prompting strategies reveal that dynamic context prompting and other LM‑parameter‑updating methods significantly boost citation‑classification performance, outperforming prior shared‑task baselines [9]. A three‑component framework for citation‑text generation stresses the importance of input manipulation, instruction design, and metric selection, providing new qualitative insights for future work [10]. Furthermore, open LLMs can predict citation intent via in‑context learning and fine‑tuning, achieving measurable F1‑score gains on scholarly datasets compared to instruction‑tuned baselines [11].  \n\nEvaluation and grounding of generated citations are addressed by dedicated tools and benchmarks. Auto‑ARGUE implements an LLM‑based report‑generation evaluator that correlates well with human judgments on TREC RAG tasks [12]. SFR‑RAG presents a small instruction‑tuned LLM focused on context‑grounded generation and hallucination mitigation, achieving competitive results across multiple RAG benchmarks [13]. The DREAM framework introduces agentic metrics that combine query‑agnostic and tool‑calling evaluations to detect factual and temporal decay more sensitively than static benchmarks [14]. Efficient Citer trains FLAN‑T5 and LLaMA models on a citation dataset, improving answer quality, verification, and out‑of‑domain generalization as measured by human assessment and the ALCE benchmark [15]. Finally, a network‑based stress test reveals structural hallucination in LLM outputs, showing substantial divergence in knowledge organization and citation integrity that is invisible to sentence‑level accuracy metrics [16].",
+    "review": "Language models can produce cited text by grounding their generations in retrieved passages and by structuring the output so that each claim is linked to a verifiable source.  \n\nFoundational work established that combining a pre‑trained seq2seq generator with a dense Wikipedia index enables retrieval‑augmented generation (RAG) to improve factuality and diversity over parametric‑only baselines [1] and that a self‑reflective framework can adaptively retrieve on‑demand, generate reflection tokens, and boost citation accuracy for long‑form outputs [2].  Subsequent adaptation methods fine‑tune models to self‑ground claims and emit accurate citations, using automatically constructed paired data and test‑time adaptation that iteratively retrieves supporting passages [3].  A post‑hoc plugin that searches for supporting documents after generation and regenerates statements until all are cited demonstrates a training‑free approach applicable to many LLMs [4].  Graph‑based disentangled representations further enable context‑specific citation text by integrating paper content with citation‑graph structure [5].  \n\nRetrieval‑augmented generation has been surveyed extensively, highlighting the synergy between LLM knowledge and external databases, the evolution from naive to modular RAG pipelines, and the importance of continuous knowledge updates [6].  GraphRAG extends this paradigm by leveraging entity relationships through graph‑based indexing, graph‑guided retrieval, and graph‑enhanced generation to capture relational knowledge for more accurate, context‑aware answers [8].  Efficient implementations such as LightRAG incorporate dual‑level retrieval with graph‑vector hybrid indexes and an incremental update algorithm that speeds up retrieval while preserving contextual relevance [10].  Domain‑specific benchmarking, exemplified by a medical RAG evaluation suite, reveals that optimal combinations of corpora and retrievers can raise LLM accuracy by up to 18 % and expose scaling and “lost‑in‑the‑middle” effects in specialized settings [9].  \n\nMethods for inserting and formatting citations focus on predicting which references a text should cite and rendering them inline.  DisenCite generates citation sentences conditioned on both textual context and a heterogeneous citation graph, producing different citation types for the same source [5].  HLM‑Cite introduces the notion of “core citation” and combines embedding‑based coarse retrieval with an LLM that ranks candidates through one‑shot reasoning, scaling to 100 K papers across many fields [11].  Citekit provides a modular toolkit that assembles retrieval, generation, and citation components, enabling systematic comparison of 11 baselines and supporting a self‑RAG‑style method that balances answer accuracy and citation quality [13].  For long‑form question answering, CAGE constructs an explicit cognitive attribution map that aligns answer units with supporting documents before generation, thereby reducing attribution ambiguity and improving inline citation fidelity [15].  \n\nEvaluating citation fidelity relies on benchmarks and metrics that assess both the relevance of retrieved evidence and the correctness of the generated attribution.  RAGAs offers a reference‑free suite of metrics that disentangle retrieval relevance, faithful exploitation, and overall generation quality without human annotations [7].  BrowseComp‑Plus fixes a curated corpus and supplies human‑verified supporting documents and challenging negatives, allowing controlled analysis of deep‑research agents’ retrieval effectiveness and citation accuracy [16].  CiteEval introduces principle‑driven, fine‑grained evaluation that incorporates the full retrieval context, query, and generated text, and provides an automatic metric suite that correlates strongly with human judgments [17].  L‑CiteEval extends this to long‑context models, measuring how explicit citation generation influences fidelity in tasks with contexts up to 48 K tokens and revealing gaps between open‑source and closed‑source systems [20].",
     "sources": [
       {
         "n": 1,
@@ -17,105 +17,112 @@
       },
       {
         "n": 2,
-        "id": "arXiv:2302.00083",
-        "title": "In-Context Retrieval-Augmented Language Models",
+        "id": "arXiv:2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/465471bb5bf1a945549d6291c2d23367966b4957"
+        "url": "https://www.semanticscholar.org/paper/ddbd8fe782ac98e9c64dd98710687a962195dd9b"
       },
       {
         "n": 3,
-        "id": "DOI:10.18653/v1/d19-1352",
-        "title": "Cross-Domain Modeling of Sentence-Level Evidence for Document Retrieval",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/142cd4a2a1bf744836b2143d795742a3f5e33bae"
+        "id": "arXiv:2311.09533",
+        "title": "Effective Large Language Model Adaptation for Improved Grounding and Citation Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/b2ec73899bec2c8ca4c8d96dee39ff2612c9aa57"
       },
       {
         "n": 4,
-        "id": "DOI:10.18653/v1/d19-3004",
-        "title": "Applying BERT to Document Retrieval with Birch",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/df12d1d972708250f3769eaaa34f4b156cf695fe"
+        "id": "arXiv:2402.16063",
+        "title": "Citation-Enhanced Generation for LLM-based Chatbots",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/31e27369f64c51ffbfd9bc8e3cbb20705edc6bff"
       },
       {
         "n": 5,
-        "id": "arXiv:2505.18405",
-        "title": "RaDeR: Reasoning-aware Dense Retrieval Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/cf3563b8d71a75cc86a82f8f6c12714d423736cb"
+        "id": "DOI:10.1609/aaai.v36i10.21397",
+        "title": "DisenCite: Graph-Based Disentangled Representation Learning for Context-Specific Citation Generation",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/f4749ec7b46d0c04ea7ca9b64e2317d877b901c0"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/46f9f7b8f88f72e12cbdb21e3311f995eb6e65c5"
       },
       {
         "n": 7,
-        "id": "arXiv:2502.18878",
-        "title": "Learning to Generate Structured Output with Schema Reinforcement Learning",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/23c86f865148f40c20b652bbfb773a10d9a1b88b"
+        "id": "arXiv:2309.15217",
+        "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/f5e9e5bbe22f0263be1f1ce88c66978a2b927772"
       },
       {
         "n": 8,
+        "id": "arXiv:2408.08921",
+        "title": "Graph Retrieval-Augmented Generation: A Survey",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9ab45aa875b56335303398e84a59a3756cd9d530"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2402.13178",
+        "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/b798cf6af813638fab09a8af6ad0f3df6c241485"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2410.05779",
+        "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/1ea143c34b9bc359780f79ba4d68dee68bcc1129"
+      },
+      {
+        "n": 11,
         "id": "arXiv:2410.09112",
         "title": "HLM-Cite: Hybrid Language Model Workflow for Text-based Scientific Citation Prediction",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/d2cfe8a382e8eedfe257061bcc615cfd40ad8890"
       },
       {
-        "n": 9,
-        "id": "DOI:10.1145/3583780.3615018",
-        "title": "Prompting Strategies for Citation Classification",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/865818d6e80c348f4911caeb02ec73529b678ae5"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2407.04046",
-        "title": "Systematic Task Exploration with LLMs: A Study in Citation Text Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a91dd467796f26feb415ca1d9b3eaa1de10518b0"
-      },
-      {
-        "n": 11,
-        "id": "arXiv:2502.14561",
-        "title": "Can LLMs Predict Citation Intent? An Experimental Analysis of In-context Learning and Fine-tuning on Open LLMs",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/a0d8e75c1935fcea778bf287e21dc14eb5c1fcd7"
-      },
-      {
-        "n": 12,
-        "id": "arXiv:2509.26184",
-        "title": "Auto-ARGUE: LLM-Based Report Generation Evaluation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/1169ff28c8ad6017584d3ba440380a01e567323a"
-      },
-      {
         "n": 13,
-        "id": "arXiv:2409.09916",
-        "title": "SFR-RAG: Towards Contextually Faithful LLMs",
+        "id": "arXiv:2408.04662",
+        "title": "Citekit: A Modular Toolkit for Large Language Model Citation Generation",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f321cce0932f2a257849a195c0cac1194a8b11d7"
-      },
-      {
-        "n": 14,
-        "id": "arXiv:2602.18940",
-        "title": "DREAM: Deep Research Evaluation with Agentic Metrics",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/5e2a8bb33772b889315888a484de1fe424ee3b22"
+        "url": "https://www.semanticscholar.org/paper/13c68f1bf3713b11a4ac951b27cad7dafeb86741"
       },
       {
         "n": 15,
-        "id": "DOI:10.18653/v1/2024.findings-naacl.277",
-        "title": "Efficient Citer: Tuning Large Language Models for Enhanced Answer Quality and Verification",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/dc52aada69777889fa58f416803d8dc500431494"
+        "id": "arXiv:2607.24236",
+        "title": "CAGE: Cognitive Attribution Graphs for Faithful Inline Citation Generation in Long-Form Question Answering",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/6f3ba9f19cb907cab33913a26dc4e53d8590de4b"
       },
       {
         "n": 16,
-        "id": "arXiv:2603.01341",
-        "title": "Structural Hallucination in Large Language Models: A Network-Based Evaluation of Knowledge Organization and Citation Integrity",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/901b7017bc9954e3f8d0081ded3129c5871f70a1"
+        "id": "arXiv:2508.06600",
+        "title": "BrowseComp-Plus: A More Fair and Transparent Evaluation Benchmark of Deep-Research Agent",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a1b1590452727b80805cf9c90d4a181856267794"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2506.01829",
+        "title": "CiteEval: Principle-Driven Citation Evaluation for Source Attribution",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/ffaefa148247679541fff441c056c5ef601fce3c"
+      },
+      {
+        "n": 20,
+        "id": "DOI:10.18653/v1/2025.acl-long.263",
+        "title": "L-CiteEval: A Suite for Evaluating Fidelity of Long-context Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/08f788b96fcec0026c94169f3757d2aeecda394c"
       }
     ],
-    "words": 420,
-    "papers_cited": 15,
+    "words": 505,
+    "papers_cited": 16,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -124,7 +131,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Generating text with explicit citations requires a pipeline that retrieves relevant sources, formats reference information, and evaluates the resulting output for factual grounding.  \n\nFoundational work on retrieval‑augmented generation (RAG) shows that combining a pre‑trained seq2seq model (the parametric memory) with a dense vector index of Wikipedia (the non‑parametric memory) can be fine‑tuned to improve knowledge‑intensive tasks, and that RAG models produce more specific, diverse, and factual language than a comparable parametric‑only baseline [1].  \n\nRetrieval mechanisms for source selection have evolved from architectural modifications to lighter‑weight prompting approaches. In‑Context RALM keeps the language model unchanged and prepends retrieved grounding documents, yielding large language‑model gains and offering a natural source‑attribution mechanism [2]. Sentence‑level evidence aggregation enables BERT to rank documents effectively despite document length limits [3], while the Birch system demonstrates end‑to‑end BERT‑based retrieval integrated with the Anserini toolkit [4]. Reasoning‑aware dense retrievers such as RaDeR are trained on LLM‑generated mathematical reasoning trajectories and achieve higher performance on reasoning benchmarks, including surpassing BM25 on chain‑of‑thought queries [5].  \n\nPrompt engineering research addresses how to format citations and steer models toward accurate reference selection. Schema reinforcement learning improves the generation of valid JSON structures against defined schemas, highlighting remaining challenges for structured output [7]. HLM‑Cite proposes a hybrid workflow that first retrieves high‑likelihood core citations with an adapted embedding model and then ranks them through one‑shot LLM reasoning, scaling candidate sets to 100 K papers [8]. Systematic investigations of prompting strategies reveal that dynamic context prompting and other LM‑parameter‑updating methods significantly boost citation‑classification performance, outperforming prior shared‑task baselines [9]. A three‑component framework for citation‑text generation stresses the importance of input manipulation, instruction design, and metric selection, providing new qualitative insights for future work [10]. Furthermore, open LLMs can predict citation intent via in‑context learning and fine‑tuning, achieving measurable F1‑score gains on scholarly datasets compared to instruction‑tuned baselines [11].  \n\nEvaluation and grounding of generated citations are addressed by dedicated tools and benchmarks. Auto‑ARGUE implements an LLM‑based report‑generation evaluator that correlates well with human judgments on TREC RAG tasks [12]. SFR‑RAG presents a small instruction‑tuned LLM focused on context‑grounded generation and hallucination mitigation, achieving competitive results across multiple RAG benchmarks [13]. The DREAM framework introduces agentic metrics that combine query‑agnostic and tool‑calling evaluations to detect factual and temporal decay more sensitively than static benchmarks [14]. Efficient Citer trains FLAN‑T5 and LLaMA models on a citation dataset, improving answer quality, verification, and out‑of‑domain generalization as measured by human assessment and the ALCE benchmark [15]. Finally, a network‑based stress test reveals structural hallucination in LLM outputs, showing substantial divergence in knowledge organization and citation integrity that is invisible to sentence‑level accuracy metrics [16].",
+    "first_draft": "Language models can produce cited text by grounding their generations in retrieved passages and by structuring the output so that each claim is linked to a verifiable source.  \n\nFoundational work established that combining a pre‑trained seq2seq generator with a dense Wikipedia index enables retrieval‑augmented generation (RAG) to improve factuality and diversity over parametric‑only baselines [1] and that a self‑reflective framework can adaptively retrieve on‑demand, generate reflection tokens, and boost citation accuracy for long‑form outputs [2].  Subsequent adaptation methods fine‑tune models to self‑ground claims and emit accurate citations, using automatically constructed paired data and test‑time adaptation that iteratively retrieves supporting passages [3].  A post‑hoc plugin that searches for supporting documents after generation and regenerates statements until all are cited demonstrates a training‑free approach applicable to many LLMs [4].  Graph‑based disentangled representations further enable context‑specific citation text by integrating paper content with citation‑graph structure [5].  \n\nRetrieval‑augmented generation has been surveyed extensively, highlighting the synergy between LLM knowledge and external databases, the evolution from naive to modular RAG pipelines, and the importance of continuous knowledge updates [6].  GraphRAG extends this paradigm by leveraging entity relationships through graph‑based indexing, graph‑guided retrieval, and graph‑enhanced generation to capture relational knowledge for more accurate, context‑aware answers [8].  Efficient implementations such as LightRAG incorporate dual‑level retrieval with graph‑vector hybrid indexes and an incremental update algorithm that speeds up retrieval while preserving contextual relevance [10].  Domain‑specific benchmarking, exemplified by a medical RAG evaluation suite, reveals that optimal combinations of corpora and retrievers can raise LLM accuracy by up to 18 % and expose scaling and “lost‑in‑the‑middle” effects in specialized settings [9].  \n\nMethods for inserting and formatting citations focus on predicting which references a text should cite and rendering them inline.  DisenCite generates citation sentences conditioned on both textual context and a heterogeneous citation graph, producing different citation types for the same source [5].  HLM‑Cite introduces the notion of “core citation” and combines embedding‑based coarse retrieval with an LLM that ranks candidates through one‑shot reasoning, scaling to 100 K papers across many fields [11].  Citekit provides a modular toolkit that assembles retrieval, generation, and citation components, enabling systematic comparison of 11 baselines and supporting a self‑RAG‑style method that balances answer accuracy and citation quality [13].  For long‑form question answering, CAGE constructs an explicit cognitive attribution map that aligns answer units with supporting documents before generation, thereby reducing attribution ambiguity and improving inline citation fidelity [15].  \n\nEvaluating citation fidelity relies on benchmarks and metrics that assess both the relevance of retrieved evidence and the correctness of the generated attribution.  RAGAs offers a reference‑free suite of metrics that disentangle retrieval relevance, faithful exploitation, and overall generation quality without human annotations [7].  BrowseComp‑Plus fixes a curated corpus and supplies human‑verified supporting documents and challenging negatives, allowing controlled analysis of deep‑research agents’ retrieval effectiveness and citation accuracy [16].  CiteEval introduces principle‑driven, fine‑grained evaluation that incorporates the full retrieval context, query, and generated text, and provides an automatic metric suite that correlates strongly with human judgments [17].  L‑CiteEval extends this to long‑context models, measuring how explicit citation generation influences fidelity in tasks with contexts up to 48 K tokens and revealing gaps between open‑source and closed‑source systems [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

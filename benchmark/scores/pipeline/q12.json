@@ -1,30 +1,29 @@
 {
   "system": "pipeline",
   "question": "q12",
-  "words": 567,
-  "papers_cited": 18,
-  "seconds": 42.4,
-  "cost_usd": 0.022065,
+  "words": 457,
+  "papers_cited": 20,
+  "seconds": 47.4,
+  "cost_usd": 0.015999,
   "citation_validity": 1.0,
-  "coverage": 1.0,
-  "missed_must_cite": [],
+  "coverage": 0.5,
+  "missed_must_cite": [
+    "arXiv:2205.11916",
+    "arXiv:2305.10601"
+  ],
   "invalid_ids": [],
-  "citation_accuracy": 0.8888888888888888,
-  "faithfulness": 0.8888888888888888,
-  "pairs_judged": 18,
-  "no_abstract": 0,
+  "citation_accuracy": 0.9473684210526315,
+  "faithfulness": 0.9473684210526315,
+  "pairs_judged": 19,
+  "pairs_unjudged": 0,
+  "no_abstract": 1,
   "unsupported": [
     {
-      "n": 9,
-      "id": "arXiv:2407.20311",
-      "claim": "Analyses of the hidden mental process underlying grade‑school math solving reveal that large models develop step‑by‑step reasoning rather than merely memorizing templates, shedding light on why CoT improves accuracy ."
-    },
-    {
-      "n": 14,
-      "id": "arXiv:2504.04823",
-      "claim": "Quantization studies show that aggressive bit‑width reductions can hurt reasoning accuracy, especially for models relying on long CoT sequences, while lossless quantization preserves performance ."
+      "n": 7,
+      "id": "arXiv:2307.13702",
+      "claim": "Faithfulness analyses indicate that models sometimes rely heavily on the generated chain, but larger models tend to produce less faithful reasoning despite higher performance ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.011831
+  "judge_cost_usd": 0.010882
 }

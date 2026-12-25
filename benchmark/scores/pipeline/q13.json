@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q13",
-  "words": 619,
-  "papers_cited": 18,
-  "seconds": 59.1,
-  "cost_usd": 0.023583,
+  "words": 677,
+  "papers_cited": 20,
+  "seconds": 85.2,
+  "cost_usd": 0.015788,
   "citation_validity": 1.0,
   "coverage": 0.3333333333333333,
   "missed_must_cite": [
@@ -12,32 +12,23 @@
     "arXiv:2301.13379"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.8,
-  "faithfulness": 0.8,
+  "citation_accuracy": 0.9,
+  "faithfulness": 0.9,
   "pairs_judged": 20,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 4,
-      "id": "DOI:10.18653/v1/2024.emnlp-main.678",
-      "claim": "Cross‑lingual extensions (CrossPAL) align generated programs across languages through a double‑step prompting mechanism, enabling multi‑step reasoning in non‑English contexts ."
+      "n": 9,
+      "id": "arXiv:2502.11741",
+      "claim": "For database interaction, SQL‑o1 employs a Monte‑Carlo tree search over partial SQL programs, using self‑reward heuristics to explore and prune candidate queries, which raises execution accuracy on complex text‑to‑SQL tasks ."
     },
     {
-      "n": 7,
-      "id": "arXiv:2507.14172",
-      "claim": "Evolutionary loops that alternate between LLM‑driven code sampling and hindsight finetuning (SOAR) boost success on the ARC‑AGI benchmark, showing that self‑improving synthesis can exceed static attempts ."
-    },
-    {
-      "n": 10,
-      "id": "arXiv:2503.23145",
-      "claim": "The CodeARC benchmark frames inductive synthesis as an interactive dialogue with a hidden target function; fine‑tuning on synthesis traces yields a sizable relative gain, illustrating how trace‑based learning can enhance LLM reasoning over examples ."
-    },
-    {
-      "n": 20,
-      "id": "arXiv:2305.11461",
-      "claim": "Finally, the Hint of Pseudo Code (HoPC) technique supplies zero‑shot pseudo‑code hints that guide decomposition and semantic reasoning without requiring an external interpreter, extending the benefits of code‑based prompting to settings where execution is unavailable ."
+      "n": 13,
+      "id": "arXiv:2401.08190",
+      "claim": "MARIO introduces a reproducible pipeline that fine‑tunes a 7B LLM with Python‑interpreter‑enabled data, yielding large gains on GSM8K and MATH without altering the base architecture ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.012758
+  "judge_cost_usd": 0.012544
 }

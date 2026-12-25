@@ -1,33 +1,36 @@
 {
   "system": "baseline",
   "question": "q10",
-  "words": 502,
-  "papers_cited": 11,
-  "seconds": 22.4,
-  "cost_usd": 0.003336,
+  "words": 554,
+  "papers_cited": 8,
+  "seconds": 8.4,
+  "cost_usd": 0.001815,
   "citation_validity": 1.0,
-  "coverage": 0.5,
+  "coverage": 0.0,
   "missed_must_cite": [
+    "arXiv:2210.17323",
     "arXiv:2208.07339",
-    "arXiv:2306.00978"
+    "arXiv:2306.00978",
+    "arXiv:2211.10438"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.8181818181818182,
-  "faithfulness": 0.9,
-  "pairs_judged": 11,
+  "citation_accuracy": 0.75,
+  "faithfulness": 0.75,
+  "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 3,
-      "id": "arXiv:1806.08342",
-      "claim": "Early work showed that a simple per‑channel rounding to nearest (RTN) could reduce model size with modest accuracy loss for convolutional networks, but LLMs exhibit extreme weight and activation outliers that render RTN insufficient ."
+      "n": 2,
+      "id": "arXiv:2505.07004",
+      "claim": "GuidedQuant injects gradients of the end loss into the quantization formulation, enabling the optimizer to prioritize features that most affect final performance while preserving cross‑weight dependencies across output channels ."
     },
     {
-      "n": 5,
-      "id": "arXiv:2206.01861",
-      "claim": "ZeroQuant introduced a hardware‑friendly INT8 pipeline and a layer‑by‑layer knowledge‑distillation step that reduces memory by up to 4× with minimal loss, while ZeroQuant‑V2 added a systematic study of activation‑only quantization and proposed Low‑Rank Compensation (LoRC) to recover quality when INT4‑INT8 quantization would otherwise degrade performance ."
+      "n": 8,
+      "id": "arXiv:2405.06001",
+      "claim": "By varying calibration data, algorithmic strategy, and data format, LLMC offers detailed analyses that help disentangle the contributions of each component to the final accuracy‑compression trade‑off ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.007121
+  "judge_cost_usd": 0.004658
 }

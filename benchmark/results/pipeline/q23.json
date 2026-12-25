@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q23",
-  "seconds": 57.8,
-  "tokens_in": 61950,
-  "tokens_out": 10647,
-  "cost_usd": 0.015681,
+  "seconds": 35.9,
+  "tokens_in": 73469,
+  "tokens_out": 7343,
+  "cost_usd": 0.015426,
   "answer": {
-    "review": "Long‑context language models process information by combining architectural adaptations, specialized attention components, and, increasingly, external retrieval mechanisms.\n\nFoundational analyses reveal both strengths and limits of current models; empirical probing shows that relevance placed at the start or end of a prompt yields higher accuracy than relevance buried in the middle, indicating a “lost‑in‑the‑middle” degradation even for models advertised as long‑context capable [1]. At the mechanistic level, a small subset of attention heads—dubbed retrieval heads—are identified as the primary conduits for locating required facts across the whole input; these heads are sparse, universal across architectures, already present in short‑context pre‑training, and their removal leads to hallucination [2]. Parallel work introduces Infini‑attention, which augments vanilla attention with a compressive memory, combining masked local and long‑term linear attention to support effectively infinite sequences with bounded resources [3]. A multiscale decoder (Megabyte) partitions inputs into patches, applying a local submodel within patches and a global model across patches, thereby achieving sub‑quadratic self‑attention and improving long‑context language modeling without extra cost [4]. Building on the retrieval‑head insight, RazorAttention compresses the KV cache by retaining full caches only for retrieval heads while discarding remote tokens elsewhere [5].\n\nArchitectural mechanisms target the quadratic bottleneck of self‑attention. PagedAttention treats the KV cache as virtual memory, paging tokens in and out to eliminate fragmentation and enable near‑zero waste, raising throughput for long sequences [6]. Informer replaces full attention with ProbSparse attention, attaining O(L log L) complexity and reducing input size through attention‑distilling, enabling one‑shot generation of very long time‑series [7]. Longformer offers a drop‑in replacement that mixes sliding‑window local attention with a few global tokens, yielding linear scaling and strong performance on long‑document tasks [8]. FEDformer merges seasonal‑trend decomposition with a frequency‑enhanced transformer that exploits sparsity in the Fourier basis, achieving linear complexity while capturing global trends in long‑term series [10].\n\nExternal memory and retrieval augmentation address factual grounding and knowledge freshness. Retrieval‑Augmented Generation (RAG) couples a pretrained seq2seq generator with a dense vector index of Wikipedia, allowing either a single passage per output or dynamic per‑token retrieval [11]. A subsequent survey categorises RAG evolutions—Naïve, Advanced, Modular—and highlights its role in reducing hallucination and enabling continual knowledge updates [12]. RAGAs supplies a reference‑free evaluation suite that isolates retrieval relevance, passage utilisation, and generation quality without human labels [13]. The MIRAGE benchmark evaluates many LLM‑RAG combinations, reporting log‑linear scaling and confirming “lost‑in‑the‑middle” effects for medical QA [14]. Agentic RAG further embeds autonomous agents that plan, use tools, and cooperate to adapt retrieval strategies dynamically, broadening applicability across complex, real‑time tasks [16].\n\nEvaluation studies delineate how models actually utilise extended contexts. A recipe for continual pretraining on longer sequences demonstrates consistent gains on long‑context benchmarks and shows that abundant long texts in the pre‑training mix are not the primary driver of performance [17]. Probing of hidden states uncovers a positional bias: models encode where information resides but often fail to exploit it during generation, a “know‑but‑don’t‑tell” phenomenon [18]. LongRoPE2 rescales rotary positional embeddings, extending effective context windows to 128 K tokens while preserving short‑context competence, validating the hypothesis that insufficient training in higher RoPE dimensions hampers OOD handling [19]. Finally, the ICR² benchmark evaluates in‑context retrieval and reasoning for long‑context LLMs, revealing that methods such as retrieval‑attention‑probing and joint retrieval‑head training markedly improve exact‑match scores, sometimes surpassing larger proprietary models [21].",
+    "review": "Long‑context language models remain an active frontier, prompting research on how they retrieve, store, and are judged on information that stretches far beyond traditional token windows.  \n\nFoundational analyses reveal both strengths and systematic gaps in current models. Empirical work shows that performance on multi‑document QA and key‑value retrieval peaks when relevant facts appear at the beginning or end of a prompt, yet degrades sharply for information placed in the middle, indicating limited robust use of long contexts [1]. A mechanistic study identifies a small set of “retrieval heads” that are universally present, sparsely distributed, and already exist in short‑context pretrained models; pruning these heads causes retrieval failures and hallucinations, while removing random heads does not [2]. An efficient infinite‑context transformer introduces “Infini‑attention,” which blends masked local and linear long‑term attention within a single block to handle unbounded inputs with bounded memory [3]. A separate investigation attributes poor long‑context generation to learned attention priors that bias against early tokens, and proposes “attention sorting” to reorder documents based on attention scores, modestly improving downstream performance [4].  \n\nArchitectural proposals aim to tame the quadratic cost of attention while preserving access to distant tokens. A natively trainable sparse attention mechanism (NSA) combines hierarchical token compression with fine‑grained selection, achieving speedups on 64 k‑token sequences without sacrificing benchmark results [5]. For diffusion‑based video generation, a training‑free dynamic sparse scheme (AdaSpa) exploits block‑structured sparsity to cut attention FLOPs by up to two‑fold while retaining video fidelity [6]. Dedicated hardware, such as the SALO accelerator, maps hybrid sparse patterns to spatial processors, delivering up to 89× speedup over CPU baselines on models like Longformer [7]. Generalized Neighborhood Attention (GNA) unifies sliding‑window, strided, and blocked variants, and its implementation on NVIDIA’s Blackwell architecture realizes theoretical speedups of 28‑46 % in end‑to‑end generation without fine‑tuning [8]. A systematic review situates these designs within neuroscience‑inspired memory‑augmented transformer taxonomies, highlighting a shift toward adaptive, test‑time memory operations [9].  \n\nTraining strategies target the acquisition of reliable long‑context reasoning. SPELL introduces a self‑play RL loop with questioner, responder, and verifier roles, using an automated curriculum that gradually lengthens documents; experiments report consistent gains across six long‑context benchmarks [10]. FastCuRL scales contextual length stage‑wise, showing that controlled context growth mitigates entropy collapse and improves reasoning efficiency, achieving competitive accuracy on high‑school math contests [11]. Hierarchical curriculum learning structures inputs into token, fragment, and document levels, employing evidence‑scoring to align key passages while progressively increasing difficulty; evaluations demonstrate more stable multi‑document reasoning [12]. CItruS proposes a chunked, instruction‑aware eviction policy for key‑value caches that preserves downstream task information despite aggressive state reduction, outperforming strong baselines under equal memory budgets [13]. HelixPipe redesigns pipeline parallelism with attention‑parallel partitions and a two‑fold micro‑batch schedule, reporting a 26 % throughput improvement when training a 7 B model on 128 k‑token sequences [14].  \n\nEvaluation benchmarks now stress the limits of long‑context utilization. Retrieval‑augmented pre‑training (REALM) integrates a latent document retriever into LM training, showing measurable gains on open‑domain QA by grounding generation in external texts [15]. LongBench offers a bilingual, 21‑dataset suite averaging over 6 k words, revealing that even top commercial models falter as context grows, while position‑embedding scaling and retrieval‑based compression provide modest relief [16]. The RULER suite extends needle‑in‑a‑haystack tests with multi‑hop and aggregation challenges, exposing steep performance drops beyond claimed context sizes and highlighting room for improvement even at 200 k tokens [17]. In‑Context RALM and REPLUG both prepend retrieved documents to frozen LMs, demonstrating that simple grounding markedly improves language modeling and few‑shot reasoning without architectural changes [18][19]. Finally, LongReason synthesizes expanded contexts from short‑range reasoning items, showing that most evaluated LLMs suffer sizable accuracy declines as token length increases, underscoring persistent gaps in robust long‑context reasoning [20].",
     "sources": [
       {
         "n": 1,
@@ -31,112 +31,126 @@
       },
       {
         "n": 4,
-        "id": "arXiv:2305.07185",
-        "title": "MEGABYTE: Predicting Million-byte Sequences with Multiscale Transformers",
+        "id": "arXiv:2310.01427",
+        "title": "Attention Sorting Combats Recency Bias In Long Context Language Models",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/412e266cddfd87c79087a88ba1e4d11b89a45a13"
+        "url": "https://www.semanticscholar.org/paper/ff01d3dab60dd4b7426c884b009dda83540c0c1e"
       },
       {
         "n": 5,
-        "id": "arXiv:2407.15891",
-        "title": "RazorAttention: Efficient KV Cache Compression Through Retrieval Heads",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d5f82199e97d325427dffdc027baca75578561f5"
+        "id": "arXiv:2502.11089",
+        "title": "Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/23c2e21b6a5789724715f2986fdc586a517ffe57"
       },
       {
         "n": 6,
-        "id": "arXiv:2309.06180",
-        "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/83b90f4a0ae4cc214eb3cc140ccfef9cd99fac05"
+        "id": "arXiv:2502.21079",
+        "title": "Training-Free and Adaptive Sparse Attention for Efficient Long Video Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3c4c4343d2506f615cbcd6b564bd3276cbbbbe12"
       },
       {
         "n": 7,
-        "id": "arXiv:2012.07436",
-        "title": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/5b9d8bcc46b766b47389c912a8e026f81b91b0d8"
+        "id": "arXiv:2206.14550",
+        "title": "SALO: An Efficient Spatial Accelerator Enabling Hybrid Sparse Attention Mechanisms for Long Sequences",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/cbff35378657225ece138c33e6a23afb3b46b41f"
       },
       {
         "n": 8,
-        "id": "arXiv:2004.05150",
-        "title": "Longformer: The Long-Document Transformer",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/925ad2897d1b5decbea320d07e99afa9110e09b2"
+        "id": "arXiv:2504.16922",
+        "title": "Generalized Neighborhood Attention: Multi-dimensional Sparse Attention at the Speed of Light",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/5d6621a780a2e30184af7b83b0635169cea17b60"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2508.10824",
+        "title": "Memory-Augmented Transformers: A Systematic Review from Neuroscience Principles to Enhanced Model Architectures",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/d5df3249a372fcd7994fa43fa48a94d322b43161"
       },
       {
         "n": 10,
-        "id": "arXiv:2201.12740",
-        "title": "FEDformer: Frequency Enhanced Decomposed Transformer for Long-term Series Forecasting",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/563bac1c5cdd5096e9dbf8d4f3d5b3c4f7284e06"
+        "id": "arXiv:2509.23863",
+        "title": "SPELL: Self-Play Reinforcement Learning for evolving Long-Context Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f0edf5c2e919515c3846bca54fb4b0f662b8179b"
       },
       {
         "n": 11,
-        "id": "arXiv:2005.11401",
-        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/659bf9ce7175e1ec266ff54359e2bd76e0b7ff31"
+        "id": "arXiv:2503.17287",
+        "title": "FastCuRL: Curriculum Reinforcement Learning with Stage-wise Context Scaling for Efficient Training R1-like Reasoning Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b6bce2d2a47e14c59847bc48427c1a667655e29c"
       },
       {
         "n": 12,
-        "id": "arXiv:2312.10997",
-        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/46f9f7b8f88f72e12cbdb21e3311f995eb6e65c5"
+        "id": "DOI:10.1109/cnml68938.2026.11452501",
+        "title": "Hierarchical Curriculum Learning for Multi-Document Reasoning in Large Language Models",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/94be6b6dfb7f12c89d2b59f482c47d3d66b5247a"
       },
       {
         "n": 13,
-        "id": "arXiv:2309.15217",
-        "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/f5e9e5bbe22f0263be1f1ce88c66978a2b927772"
+        "id": "arXiv:2406.12018",
+        "title": "CItruS: Chunked Instruction-aware State Eviction for Long Sequence Modeling",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/50c1ac57e25b82387898c9d7ce25e6a6e181d6c5"
       },
       {
         "n": 14,
-        "id": "arXiv:2402.13178",
-        "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/b798cf6af813638fab09a8af6ad0f3df6c241485"
+        "id": "arXiv:2507.00394",
+        "title": "HelixPipe: Efficient Distributed Training of Long Sequence Transformers with Attention Parallel Pipeline Parallelism",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/de66c68c7b1f909aa91e590948601b413560c577"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2002.08909",
+        "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/832fff14d2ed50eb7969c4c4b976c35776548f56"
       },
       {
         "n": 16,
-        "id": "arXiv:2501.09136",
-        "title": "Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/ba7952e7c4fb891c36980ca19f94251257da6eb7"
+        "id": "arXiv:2308.14508",
+        "title": "LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/b31a5884a8ebe96b6300839b28608b97f8f8ef76"
       },
       {
         "n": 17,
-        "id": "arXiv:2309.16039",
-        "title": "Effective Long-Context Scaling of Foundation Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/5e0cb1c4b91a7486e1c2b15a44a0be56bd74bdc0"
+        "id": "arXiv:2404.06654",
+        "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ac5824e9ff924a937d9eef379d0b581de2417678"
       },
       {
         "n": 18,
-        "id": "arXiv:2406.14673",
-        "title": "Insights into LLM Long-Context Failures: When Transformers Know but Don't Tell",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/2138841e6e5ecf59d881a0108e0d9551484cfe32"
+        "id": "arXiv:2302.00083",
+        "title": "In-Context Retrieval-Augmented Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/465471bb5bf1a945549d6291c2d23367966b4957"
       },
       {
         "n": 19,
-        "id": "arXiv:2502.20082",
-        "title": "LongRoPE2: Near-Lossless LLM Context Window Scaling",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/929ac69abb84bb8e6cb0e0a6fe1ed8b8e7924a2d"
+        "id": "arXiv:2301.12652",
+        "title": "REPLUG: Retrieval-Augmented Black-Box Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/07b14c24833400b79978b0a5f084803337e30a15"
       },
       {
-        "n": 21,
-        "id": "arXiv:2501.08248",
-        "title": "Eliciting In-context Retrieval and Reasoning for Long-context Large Language Models",
+        "n": 20,
+        "id": "arXiv:2501.15089",
+        "title": "LongReason: A Synthetic Long-Context Reasoning Benchmark via Context Expansion",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2866a49393a055db8da9d08fc94a61825b008508"
+        "url": "https://www.semanticscholar.org/paper/a99751e5572a2b887d627a62e11a4570b3c4f654"
       }
     ],
-    "words": 532,
-    "papers_cited": 18,
+    "words": 593,
+    "papers_cited": 20,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -145,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Long‑context language models process information by combining architectural adaptations, specialized attention components, and, increasingly, external retrieval mechanisms.\n\nFoundational analyses reveal both strengths and limits of current models. Empirical probing shows that relevance placed at the start or end of a prompt yields higher accuracy than relevance buried in the middle, indicating a “lost‑in‑the‑middle” degradation even for models advertised as long‑context capable [1]. At the mechanistic level, a small subset of attention heads—dubbed retrieval heads—are identified as the primary conduits for locating required facts across the whole input; these heads are sparse, universal across architectures, already present in short‑context pre‑training, and their removal leads to hallucination [2]. Parallel work introduces Infini‑attention, which augments vanilla attention with a compressive memory, combining masked local and long‑term linear attention to support effectively infinite sequences with bounded resources [3]. A multiscale decoder (Megabyte) partitions inputs into patches, applying a local submodel within patches and a global model across patches, thereby achieving sub‑quadratic self‑attention and improving long‑context language modeling without extra cost [4]. Building on the retrieval‑head insight, RazorAttention compresses the KV cache by retaining full caches only for retrieval heads while discarding remote tokens elsewhere, and adds a compensation token to recover dropped information [5].\n\nArchitectural mechanisms specifically target the quadratic bottleneck of self‑attention. PagedAttention treats the KV cache as virtual memory, paging tokens in and out to eliminate fragmentation and enable near‑zero waste, which in turn raises throughput for long sequences [6]. Informer replaces full attention with ProbSparse attention, attaining O(L log L) complexity and further reduces input size through attention‑distilling, enabling one‑shot generation of very long time‑series [7]. Longformer offers a drop‑in replacement that mixes sliding‑window local attention with a few global tokens, yielding linear scaling and strong performance on long‑document tasks [8]. FlashAttention redesigns the compute kernel to be IO‑aware, lowering memory traffic via tiling and extending to block‑sparse attention; this exact algorithm accelerates training and inference on sequences up to tens of thousands of tokens [9]. FEDformer merges seasonal‑trend decomposition with a frequency‑enhanced transformer that exploits sparsity in the Fourier basis, achieving linear complexity while capturing global trends in long‑term series [10].\n\nExternal memory and retrieval augmentation address factual grounding and knowledge freshness. Retrieval‑Augmented Generation (RAG) couples a pretrained seq2seq generator with a dense vector index of Wikipedia, allowing either a single passage per output or dynamic per‑token retrieval [11]. A subsequent survey categorises RAG evolutions—Naïve, Advanced, Modular—and highlights its role in reducing hallucination and enabling continual knowledge updates [12]. RAGAs supplies a reference‑free evaluation suite that isolates retrieval relevance, passage utilisation, and generation quality without human labels [13]. In the medical domain, the MIRAGE benchmark evaluates many LLM‑RAG combinations, reporting log‑linear scaling and confirming “lost‑in‑the‑middle” effects for medical QA [14]. LightRAG enriches the retrieval pipeline with graph‑structured indexes and a dual‑level retrieval system, improving accuracy and response speed while supporting incremental corpus updates [15]. Agentic RAG further embeds autonomous agents that plan, use tools, and cooperate to adapt retrieval strategies dynamically, broadening applicability across complex, real‑time tasks [16].\n\nEvaluation studies delineate how models actually utilise extended contexts. A recipe for continual pretraining on longer sequences demonstrates consistent gains on long‑context benchmarks and shows that abundant long texts in the pre‑training mix are not the primary driver of performance [17]. Probing of hidden states uncovers a positional bias: models encode where information resides but often fail to exploit it during generation, a “know‑but‑don’t‑tell” phenomenon [18]. LongRoPE2 rescales rotary positional embeddings, extending effective context windows to 128 K tokens while preserving short‑context competence, validating the hypothesis that insufficient training in higher RoPE dimensions hampers OOD handling [19]. An intrinsic‑entropy framework links dataset size to an optimal context length and predicts scaling bounds for language modeling [20]. Finally, the ICR² benchmark evaluates in‑context retrieval and reasoning for long‑context LLMs, revealing that methods such as retrieval‑attention‑probing and joint retrieval‑head training markedly improve exact‑match scores, sometimes surpassing larger proprietary models [21].",
+    "first_draft": "Long‑context language models remain an active frontier, prompting research on how they retrieve, store, and are judged on information that stretches far beyond traditional token windows.  \n\nFoundational analyses reveal both strengths and systematic gaps in current models. Empirical work shows that performance on multi‑document QA and key‑value retrieval peaks when relevant facts appear at the beginning or end of a prompt, yet degrades sharply for information placed in the middle, indicating limited robust use of long contexts [1]. A mechanistic study identifies a small set of “retrieval heads” that are universally present, sparsely distributed, and already exist in short‑context pretrained models; pruning these heads causes retrieval failures and hallucinations, while removing random heads does not [2]. An efficient infinite‑context transformer introduces “Infini‑attention,” which blends masked local and linear long‑term attention within a single block to handle unbounded inputs with bounded memory [3]. A separate investigation attributes poor long‑context generation to learned attention priors that bias against early tokens, and proposes “attention sorting” to reorder documents based on attention scores, modestly improving downstream performance [4].  \n\nArchitectural proposals aim to tame the quadratic cost of attention while preserving access to distant tokens. A natively trainable sparse attention mechanism (NSA) combines hierarchical token compression with fine‑grained selection, achieving speedups on 64 k‑token sequences without sacrificing benchmark results [5]. For diffusion‑based video generation, a training‑free dynamic sparse scheme (AdaSpa) exploits block‑structured sparsity to cut attention FLOPs by up to two‑fold while retaining video fidelity [6]. Dedicated hardware, such as the SALO accelerator, maps hybrid sparse patterns to spatial processors, delivering up to 89× speedup over CPU baselines on models like Longformer [7]. Generalized Neighborhood Attention (GNA) unifies sliding‑window, strided, and blocked variants, and its implementation on NVIDIA’s Blackwell architecture realizes theoretical speedups of 28‑46 % in end‑to‑end generation without fine‑tuning [8]. A systematic review situates these designs within neuroscience‑inspired memory‑augmented transformer taxonomies, highlighting a shift toward adaptive, test‑time memory operations [9].  \n\nTraining strategies target the acquisition of reliable long‑context reasoning. SPELL introduces a self‑play RL loop with questioner, responder, and verifier roles, using an automated curriculum that gradually lengthens documents; experiments report consistent gains across six long‑context benchmarks [10]. FastCuRL scales contextual length stage‑wise, showing that controlled context growth mitigates entropy collapse and improves reasoning efficiency, achieving competitive accuracy on high‑school math contests [11]. Hierarchical curriculum learning structures inputs into token, fragment, and document levels, employing evidence‑scoring to align key passages while progressively increasing difficulty; evaluations demonstrate more stable multi‑document reasoning [12]. CItruS proposes a chunked, instruction‑aware eviction policy for key‑value caches that preserves downstream task information despite aggressive state reduction, outperforming strong baselines under equal memory budgets [13]. HelixPipe redesigns pipeline parallelism with attention‑parallel partitions and a two‑fold micro‑batch schedule, reporting a 26 % throughput improvement when training a 7 B model on 128 k‑token sequences [14].  \n\nEvaluation benchmarks now stress the limits of long‑context utilization. Retrieval‑augmented pre‑training (REALM) integrates a latent document retriever into LM training, showing measurable gains on open‑domain QA by grounding generation in external texts [15]. LongBench offers a bilingual, 21‑dataset suite averaging over 6 k words, revealing that even top commercial models falter as context grows, while position‑embedding scaling and retrieval‑based compression provide modest relief [16]. The RULER suite extends needle‑in‑a‑haystack tests with multi‑hop and aggregation challenges, exposing steep performance drops beyond claimed context sizes and highlighting room for improvement even at 200 k tokens [17]. In‑Context RALM and REPLUG both prepend retrieved documents to frozen LMs, demonstrating that simple grounding markedly improves language modeling and few‑shot reasoning without architectural changes [18][19]. Finally, LongReason synthesizes expanded contexts from short‑range reasoning items, showing that most evaluated LLMs suffer sizable accuracy declines as token length increases, underscoring persistent gaps in robust long‑context reasoning [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -153,5 +167,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

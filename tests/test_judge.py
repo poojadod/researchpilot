@@ -182,3 +182,22 @@ async def test_a_failed_batch_leaves_the_others_judged(judge: ModuleType, monkey
     result = await judge.judge_answer(ANSWER, RESOLVED, second_fails)
     assert result["judged"] == 2 and result["unjudged"] == 1 and result["citation_accuracy"] == 1.0
     assert result["problem"] == "pairs 3-3: the judge call failed: ConnectionError"
+
+
+async def test_a_judge_call_has_a_time_limit_and_retries(judge: ModuleType, monkeypatch) -> None:
+    """A hung Bedrock call is cut off and retried, instead of waiting LiteLLM's long default."""
+    seen = {}
+
+    from types import SimpleNamespace
+
+    async def fake_completion(**kwargs):
+        seen.update(kwargs)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="[]"))])
+
+    monkeypatch.setenv("JUDGE_MODEL", "deepseek.v3.2")
+    monkeypatch.setattr(judge.litellm, "acompletion", fake_completion)
+    monkeypatch.setattr(judge.litellm, "completion_cost", lambda **kwargs: 0.0)
+    reply, _ = await judge.ask_judge("system", "message")
+    assert reply == "[]"
+    assert seen["timeout"] == judge.JUDGE_CALL_TIMEOUT == 120
+    assert seen["num_retries"] == judge.JUDGE_CALL_RETRIES

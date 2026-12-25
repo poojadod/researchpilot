@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q02",
-  "words": 506,
-  "papers_cited": 8,
-  "seconds": 11.5,
-  "cost_usd": 0.003214,
+  "words": 537,
+  "papers_cited": 7,
+  "seconds": 9.8,
+  "cost_usd": 0.003454,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -14,22 +14,18 @@
     "arXiv:2104.08663"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.75,
-  "faithfulness": 0.75,
-  "pairs_judged": 8,
+  "citation_accuracy": 0.8571428571428571,
+  "faithfulness": 0.8571428571428571,
+  "pairs_judged": 7,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 1,
-      "id": "arXiv:2104.05740",
-      "claim": "A replication study showed that the original DPR paper under‑reported BM25 effectiveness and that the dense‑sparse hybrid baseline was less impressive than claimed, suggesting that a well‑implemented BM25 can match dense retrievers on many open‑domain QA tasks ."
-    },
-    {
-      "n": 7,
-      "id": "arXiv:2104.08051",
-      "claim": "The new approach improved dense retriever performance without sacrificing the lexical baseline, underscoring that careful negative selection is crucial for dense models to beat BM25 ."
+      "n": 6,
+      "id": "DOI:10.1145/3404835.3463238",
+      "claim": "The Pyserini toolkit supports “sparse retrieval (e.g., BM25 scoring using bag‑of‑words representations), dense retrieval (e.g., nearest‑neighbor search on transformer‑encoded representations), as well as hybrid retrieval that integrates both approaches” and reports empirical results that dense first‑stage retrieval matches BM25 on standard test collections while incurring higher computational cost ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005245
+  "judge_cost_usd": 0.004163
 }

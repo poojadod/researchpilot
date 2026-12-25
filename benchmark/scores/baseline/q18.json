@@ -1,47 +1,49 @@
 {
   "system": "baseline",
   "question": "q18",
-  "words": 553,
+  "words": 516,
   "papers_cited": 9,
-  "seconds": 13.1,
-  "cost_usd": 0.004184,
+  "seconds": 9.4,
+  "cost_usd": 0.002926,
   "citation_validity": 1.0,
-  "coverage": 0.6666666666666666,
+  "coverage": 0.3333333333333333,
   "missed_must_cite": [
+    "arXiv:2305.18290",
     "arXiv:2009.01325"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.6153846153846154,
-  "faithfulness": 0.6666666666666666,
-  "pairs_judged": 13,
+  "citation_accuracy": 0.5,
+  "faithfulness": 0.5,
+  "pairs_judged": 10,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 1,
+      "n": 6,
       "id": "arXiv:2203.02155",
-      "claim": "The canonical RLHF pipeline is described in the InstructGPT work, which first trains an explicit reward model from pairwise human judgments and then applies Proximal Policy Optimization to maximize the learned reward while penalizing divergence from the original policy ."
+      "claim": "Whereas RLHF first trains a separate reward model on human‑generated preference rankings and then optimizes a language model with a reinforcement‑learning algorithm such as PPO, DPO eliminates the reward‑model step and directly maximizes the pairwise likelihood of preferred responses under a classification objective ."
     },
     {
-      "n": 1,
+      "n": 6,
       "id": "arXiv:2203.02155",
-      "claim": "Both approaches rely on a separate reward model that is explicitly learned, and they report improvements in truthfulness and toxicity reduction relative to purely supervised fine‑tuning ."
+      "claim": "This conceptual simplification reduces engineering complexity and avoids the instability often reported for PPO‑based training ."
     },
     {
       "n": 5,
-      "id": "arXiv:2204.05862",
-      "claim": "Both approaches rely on a separate reward model that is explicitly learned, and they report improvements in truthfulness and toxicity reduction relative to purely supervised fine‑tuning ."
+      "id": "arXiv:2405.17956",
+      "claim": "UPO retains DPO’s maximum‑likelihood core but augments it with additional loss terms, demonstrating that DPO can be combined with the flexibility of RL‑based methods while avoiding extra reward‑model training ."
     },
     {
-      "n": 1,
-      "id": "arXiv:2203.02155",
-      "claim": "Because DPO does not sample from the model during fine‑tuning, it also avoids the instability often reported for PPO ."
+      "n": 9,
+      "id": "arXiv:2311.12908",
+      "claim": "Diffusion‑DPO adapts the DPO objective to text‑to‑image diffusion models, achieving higher human‑perceived visual quality than a baseline RLHF‑style fine‑tuning of Stable Diffusion ."
     },
     {
-      "n": 8,
-      "id": "arXiv:2404.11999",
-      "claim": "Token‑level DPO (TDPO) pushes the granularity to individual tokens, applying a forward KL constraint per token and a Bradley‑Terry reward, which the authors report surpasses both DPO and PPO on win‑rate metrics for sentiment generation and dialogue ."
+      "n": 7,
+      "id": "arXiv:2309.00267",
+      "claim": "RLAIF replaces human‐generated preferences with those obtained from an off‑the‑shelf LLM, achieving performance comparable to RLHF while dramatically lowering labeling cost ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.007674
+  "judge_cost_usd": 0.005371
 }

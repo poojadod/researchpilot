@@ -1,94 +1,95 @@
 {
   "system": "baseline",
   "question": "q24",
-  "seconds": 7.8,
-  "tokens_in": 14943,
-  "tokens_out": 1547,
-  "cost_usd": 0.00317,
+  "seconds": 15.0,
+  "tokens_in": 15521,
+  "tokens_out": 1745,
+  "cost_usd": 0.003375,
   "answer": {
-    "review": "Mixture‑of‑Experts (MoE) architectures increase language‑model capacity by activating only a small subset of “experts” for each token, so the number of parameters can grow without a proportional rise in FLOPs [1]. Early work introduced a sparsely‑gated MoE layer that combined thousands of feed‑forward sub‑networks, showing that conditional computation can give more than 1000× model capacity while keeping computational cost roughly constant [2]. Subsequent systems refined the routing and scaling mechanisms. The Switch Transformer simplified the routing to a single top‑1 expert per token and added training tricks that reduced communication overhead and instability, enabling trillion‑parameter models with the same hardware budget as dense baselines [3]. GLaM demonstrated that a sparsely activated MoE can achieve higher parameter counts (1.2 T) than dense models such as GPT‑3 while consuming only one‑third of the training energy and half the inference FLOPs [4].\n\nScaling efficiency hinges on how sparsity interacts with compute budgets. A recent study of optimal sparsity for reasoning tasks found that “active FLOPs” – the computation actually performed by the selected experts – predicts downstream reasoning performance better than total parameter count, and that an appropriate total‑tokens‑per‑parameter ratio is essential for memorization versus reasoning capabilities [5]. Complementary work derived empirical scaling laws that relate expert activation ratio, granularity, and total compute to an “Efficiency Leverage” metric; the laws correctly forecast that a modest active‑parameter budget (≈ 0.85 B) can match a dense 6.1 B model when trained on the same token budget [6]. Another line of research examined the trade‑off between total parameters and FLOPs, showing that for a given parameter budget there is an optimal sparsity level that minimizes training cost while improving both pre‑training loss and few‑shot downstream performance [7].\n\nArchitectural variants also affect specialization and overall efficiency. DeepSeekMoE proposes to split experts into finer groups ( m N) and to keep a set of shared experts for common knowledge, which yields comparable performance to larger dense or GShard MoE models while using only 40 % of the computation [8]. An end‑to‑end open research platform, FLAME‑MoE, provides fully reproducible training pipelines for models ranging from 38 M to 1.7 B active parameters, and its analyses confirm that experts gradually specialize on distinct token subsets and that routing matrices stay sparse throughout training [9]. Finally, a fully‑differentiable MoE design (Lory) replaces discrete routing with a soft expert‑merging operation and introduces causal segment routing together with similarity‑based batching; pre‑training up to 30 B parameters with this approach improves perplexity and downstream task scores relative to dense baselines of equal size [10].\n\nTogether, these findings illustrate the practical mechanisms by which MoE models scale language models efficiently: conditional activation reduces per‑token compute, carefully tuned sparsity ratios align compute with task demands, shared experts mitigate redundancy, and stable routing (whether discrete or differentiable) enables training at extreme scales. The combination of empirical scaling laws, architectural refinements, and open‑source tooling provides a principled roadmap for building ever larger yet computationally affordable language models.",
+    "review": "Mixture‑of‑Experts (MoE) architectures achieve efficient scaling by decoupling the total number of parameters from the amount of computation performed on each token.  In a conventional dense transformer every weight is used for every forward pass, so increasing model size linearly raises FLOPs and latency.  MoE layers instead activate only a small subset of “experts” per token, typically the top‑\\(K\\) experts selected by a learned router, so the compute cost stays roughly constant while the parameter budget can grow to the trillions [12].  \n\nThe earliest large‑scale demonstration of this principle was the Sparsely‑Gated MoE layer introduced in *Outrageously Large Neural Networks* [12], which showed that a model with up to 137 B parameters could be trained with only a modest increase in per‑example compute.  The follow‑up *GShard* system provided the engineering stack to shard thousands of experts across TPU pods, enabling multilingual translation models with over 600 B parameters while keeping the training FLOPs comparable to dense baselines [16].  Building on these ideas, the *Switch Transformer* simplified the routing to a single top‑\\(K\\) expert per token and introduced techniques (e.g., balanced loss, expert capacity factors) that reduced communication overhead and eliminated training instability, thereby allowing trillion‑parameter sparse models to be trained with up to a 7× speed‑up in pre‑training time [13].  \n\nFrom an algorithmic perspective, the router’s ability to direct tokens to specialized experts is essential for preserving model quality.  The *GLaM* family demonstrated that a 1.2 T‑parameter MoE can achieve better zero‑shot performance than GPT‑3 while using only one‑third of the training energy and half the inference FLOPs, because each expert learns a distinct sub‑space of the data distribution [9].  Subsequent work has examined how expert specialization emerges: the FLAME‑MoE platform released a suite of open‑source models and showed that experts gradually specialize on distinct token subsets and that co‑activation matrices remain sparse throughout training [5].  \n\nRecent scaling‑law analyses have quantified the trade‑offs between parameter count, sparsity level, and FLOPs.  *Parameters vs FLOPs* derived empirical laws indicating an optimal sparsity regime that maximizes performance for a given compute budget, revealing that excessive sparsity can hurt downstream few‑shot accuracy while modest sparsity yields the best efficiency‑performance balance [2].  The *Efficiency Leverage* study introduced a metric (EL) that captures the computational advantage of an MoE over a dense counterpart; by training over 300 models up to 28 B parameters they found EL to be driven primarily by the expert activation ratio and total compute budget, with expert granularity acting as a non‑linear modulator that has a clear optimal range [3].  Complementary work on *Optimal Sparsity for Reasoning Tasks* identified two complementary principles—active FLOPs and tokens‑per‑parameter (TPP)—showing that reasoning accuracy improves when active compute is higher for a fixed loss, while memorization benefits from larger total parameter counts; these findings suggest that sparsity must be tuned jointly for different capability regimes [8].  \n\nThe architectural space continues to evolve.  *DeepSeekMoE* proposes a finer segmentation of experts (m N experts) and a shared‑expert pool (K_s) that captures common knowledge, achieving comparable performance to larger GShard models with only 40 % of the computation and scaling up to 145 B parameters while maintaining efficiency gains [1].  Meanwhile, the fully‑differentiable *Lory* model replaces discrete routing with a segment‑level “soft‑merge” of experts, enabling autoregressive pre‑training at 30 B total parameters (1.5 B active) and delivering substantial perplexity improvements over dense baselines, while retaining domain‑level expert specialization without token‑wise routing overhead [11].  \n\nCollectively, these works illustrate that MoE models scale language models efficiently by (1) exploiting conditional computation to keep inference cost constant, (2) designing robust routing mechanisms that promote expert specialization, (3) providing system‑level sharding and load‑balancing tools to handle billions of parameters, and (4) establishing empirical scaling laws that guide the choice of sparsity, activation ratio, and expert granularity for a target compute budget.  The convergence of architectural, systems, and theoretical advances makes MoE the dominant paradigm for building ever larger language models without prohibitive resource consumption.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:1701.06538",
-        "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
-        "year": 2017,
-        "url": "https://www.semanticscholar.org/paper/510e26733aaff585d65701b9f1be7ca9d5afc586"
-      },
-      {
-        "n": 2,
-        "id": "arXiv:2101.03961",
-        "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/fdacf2a732f55befdc410ea927091cad3b791f13"
-      },
-      {
-        "n": 3,
-        "id": "arXiv:2112.06905",
-        "title": "GLaM: Efficient Scaling of Language Models with Mixture-of-Experts",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/80d0116d77beeded0c23cf48946d9d10d4faee14"
-      },
-      {
-        "n": 4,
-        "id": "arXiv:2505.09388",
-        "title": "Qwen3 Technical Report",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d2d84d56f730f81d276a02b48d5d44db5bde0b4a"
-      },
-      {
-        "n": 5,
-        "id": "arXiv:2508.18672",
-        "title": "Optimal Sparsity of Mixture-of-Experts Language Models for Reasoning Tasks",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/528f19cbaafe1e3590b16d8d1cbbd45814de0bc3"
-      },
-      {
-        "n": 6,
-        "id": "arXiv:2507.17702",
-        "title": "Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/fe100060a35c19a6c538e0453cdf3662ec015199"
-      },
-      {
-        "n": 7,
-        "id": "arXiv:2501.12370",
-        "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2559ddde36d4a861ab54b881bbd15eb40918b159"
-      },
-      {
-        "n": 8,
         "id": "arXiv:2401.06066",
         "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/16d6e1ed1cf72212f6154644f3aa59d18bc95fda"
       },
       {
-        "n": 9,
+        "n": 2,
+        "id": "arXiv:2501.12370",
+        "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2559ddde36d4a861ab54b881bbd15eb40918b159"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2507.17702",
+        "title": "Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/fe100060a35c19a6c538e0453cdf3662ec015199"
+      },
+      {
+        "n": 5,
         "id": "arXiv:2505.20225",
         "title": "FLAME-MoE: A Transparent End-to-End Research Platform for Mixture-of-Experts Language Models",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/2efbc3ecebecb8007fad8ed5b275205b98472669"
       },
       {
-        "n": 10,
+        "n": 8,
+        "id": "arXiv:2508.18672",
+        "title": "Optimal Sparsity of Mixture-of-Experts Language Models for Reasoning Tasks",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/528f19cbaafe1e3590b16d8d1cbbd45814de0bc3"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2112.06905",
+        "title": "GLaM: Efficient Scaling of Language Models with Mixture-of-Experts",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/80d0116d77beeded0c23cf48946d9d10d4faee14"
+      },
+      {
+        "n": 11,
         "id": "arXiv:2405.03133",
         "title": "Lory: Fully Differentiable Mixture-of-Experts for Autoregressive Language Model Pre-training",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/4b879f069d023e03bf537309a99bdaeb39916ea5"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:1701.06538",
+        "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/510e26733aaff585d65701b9f1be7ca9d5afc586"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2101.03961",
+        "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/fdacf2a732f55befdc410ea927091cad3b791f13"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2006.16668",
+        "title": "GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/1882f194cb43828852cc052887671e55a80f945a"
       }
     ],
-    "words": 474,
+    "words": 638,
     "papers_cited": 10,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,
     "checks": {
-      "400-600 words": true,
+      "400-600 words": false,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }
