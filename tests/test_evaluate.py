@@ -51,6 +51,7 @@ async def test_every_answer_gets_all_four_scores(evaluate: ModuleType) -> None:
     assert pipe["citation_validity"] == 1.0 and pipe["citation_accuracy"] == 1.0 and pipe["faithfulness"] == 1.0
     assert base["citation_validity"] == 0.5 and base["invalid_ids"] == ["arXiv:9999.99999"]
     assert base["pairs_judged"] == 1  # the made-up paper can't be judged
+    assert base["pairs_unjudged"] == 0  # and isn't counted as a claim the judge failed to read
 
 
 async def test_scores_are_saved_and_summarised(evaluate: ModuleType, tmp_path: Path) -> None:
