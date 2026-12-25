@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q11",
-  "words": 503,
-  "papers_cited": 10,
-  "seconds": 17.8,
-  "cost_usd": 0.003552,
+  "words": 482,
+  "papers_cited": 9,
+  "seconds": 13.6,
+  "cost_usd": 0.003094,
   "citation_validity": 1.0,
   "coverage": 0.2,
   "missed_must_cite": [
@@ -14,27 +14,23 @@
     "arXiv:2305.14314"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.7,
-  "faithfulness": 0.7,
-  "pairs_judged": 10,
+  "citation_accuracy": 0.7777777777777778,
+  "faithfulness": 0.7777777777777778,
+  "pairs_judged": 9,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 7,
-      "id": "arXiv:2402.04401",
-      "claim": "**One PEFT Per User (OPPU)** stores user‑specific behavior patterns in personal adapter modules, enabling privacy‑preserving personalization without altering the shared base model ."
-    },
-    {
-      "n": 8,
-      "id": "arXiv:2404.06448",
-      "claim": "**FedPipe** automates federated fine‑tuning by selecting important weights, configuring low‑rank adapters within heterogeneous edge‑server constraints, and aggregating them securely ."
-    },
-    {
-      "n": 9,
+      "n": 5,
       "id": "arXiv:2407.00952",
-      "claim": "**SplitLoRA** combines split learning with LoRA, partitioning the model between client and server to lower communication costs while still training only a fraction of parameters ."
+      "claim": "SplitLoRA merges split learning with LoRA, partitioning the model between client and server while retaining low‑rank adapters on each side; experiments report target accuracy in substantially less time than existing LLM‑tuning systems ."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2410.19878",
+      "claim": "Survey literature contextualises these developments, highlighting that PEFT methods aim to minimise additional parameters and computational load while preserving downstream performance, and outlining open challenges such as scaling to multimodal tasks and improving robustness ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005739
+  "judge_cost_usd": 0.005939
 }

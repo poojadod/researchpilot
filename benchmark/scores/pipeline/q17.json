@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q17",
-  "words": 460,
-  "papers_cited": 20,
-  "seconds": 88.3,
-  "cost_usd": 0.021583,
+  "words": 481,
+  "papers_cited": 13,
+  "seconds": 26.7,
+  "cost_usd": 0.021385,
   "citation_validity": 1.0,
   "coverage": 0.5,
   "missed_must_cite": [
@@ -12,37 +12,12 @@
     "arXiv:2212.08073"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.75,
-  "faithfulness": 0.7894736842105263,
-  "pairs_judged": 20,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 13,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 2,
-      "id": "arXiv:2305.18290",
-      "claim": "Direct Preference Optimization derived the optimal policy in closed form, removing PPO and using only a classification loss while preserving preference alignment ."
-    },
-    {
-      "n": 4,
-      "id": "arXiv:2204.05862",
-      "claim": "RLHF applied to a helpful and harmless assistant revealed a roughly linear relation between KL penalty and reward gain ."
-    },
-    {
-      "n": 7,
-      "id": "arXiv:2307.04657",
-      "claim": "BeaverTails and PKU‑SafeRLHF provide safety datasets that separate helpfulness and harmlessness, covering 30 K and 265 K QA pairs respectively, with expert comparisons and multi‑level harm annotations to support safety‑oriented RLHF"
-    },
-    {
-      "n": 9,
-      "id": "arXiv:2406.15513",
-      "claim": "BeaverTails and PKU‑SafeRLHF provide safety datasets that separate helpfulness and harmlessness, covering 30 K and 265 K QA pairs respectively, with expert comparisons and multi‑level harm annotations to support safety‑oriented RLHF ."
-    },
-    {
-      "n": 11,
-      "id": "arXiv:1707.06347",
-      "claim": "Proximal Policy Optimization provides a simple, stable policy‑gradient algorithm that alternates sampling with surrogate updates, underpinning many RLHF systems ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.011498
+  "judge_cost_usd": 0.007913
 }

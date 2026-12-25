@@ -59,6 +59,10 @@ JUDGE_BATCH = 10
 JUDGE_TRIES = 2
 # Retries of the call itself, when Bedrock drops the connection or is busy (found in step 4.6).
 JUDGE_CALL_RETRIES = 3
+# Seconds one judge call may take. A normal call takes 10-20 s, but Bedrock sometimes never
+# answers, and LiteLLM's own default wait is far longer (a full benchmark's scoring hung
+# for over 10 minutes on one call), so a hung call is cut off and retried.
+JUDGE_CALL_TIMEOUT = 120
 # Sentences end at . ! or ? followed by a space; "[3]." stays with its sentence.
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
@@ -155,6 +159,7 @@ async def ask_judge(system: str, message: str) -> tuple[str, float]:
         max_tokens=JUDGE_REPLY_TOKENS,
         # A dropped connection or a busy answer from Bedrock is tried again, up to 3 times.
         num_retries=JUDGE_CALL_RETRIES,
+        timeout=JUDGE_CALL_TIMEOUT,
     )
     try:
         cost = litellm.completion_cost(completion_response=response, model=judge_model())

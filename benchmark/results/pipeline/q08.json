@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q08",
-  "seconds": 44.7,
-  "tokens_in": 80520,
-  "tokens_out": 8610,
-  "cost_usd": 0.017244,
+  "seconds": 34.5,
+  "tokens_in": 62536,
+  "tokens_out": 9018,
+  "cost_usd": 0.014791,
   "answer": {
-    "review": "Speculative decoding accelerates large‑language‑model inference by letting a fast draft model propose several tokens that are later verified in parallel by the full model, thereby reducing the number of serial decoding steps.  \n\nFoundational work introduced the core draft‑then‑verify paradigm: a small, efficient model generates a sequence of candidate tokens while the large model validates them, enabling the large model to run on multiple tokens concurrently without altering the output distribution [1].  Early extensions formalized this idea for seq2seq generation, reporting up to 5× speedup on translation and summarisation tasks [4] and demonstrating that a “big‑little” collaboration of a cheap small model and an occasional large‑model refinement can cut latency by roughly 2× with minimal quality loss [5].  Medusa further showed that adding multiple decoding heads to a frozen backbone produces parallel continuations, achieving over 2.2× speedup [2], while LayerSkip combined layer‑drop training with early‑exit checks and a self‑speculative scheme that shares activations between draft and verification stages, reaching up to 2.16× speedup on various benchmarks [3].  \n\nAlgorithmic analyses have clarified why these gains occur.  By modeling decoding as a Markov chain, researchers proved that the trade‑off between output quality and acceleration depends on the total‑variation distance between draft and target distributions [6].  Optimal‑transport theory revealed that the acceptance rate of multi‑draft speculative decoding is bounded by a transport problem, and that sampling without replacement can increase this rate relative to with‑replacement methods [7].  A dynamic length policy that halts drafting when draft‑model entropy rises—indicating low acceptance—was shown to improve speed by up to 22 % on long‑form reasoning benchmarks [8].  Finally, relaxing strict distributional equivalence yields Fuzzy Speculative Decoding, which trades a small, controlled drop in benchmark accuracy for additional tokens‑per‑second gains [9].  \n\nIntegrating speculative decoding into production pipelines has taken several forms.  Medusa’s tree‑based attention and fine‑tuning recipes allow lossless acceleration without a separate draft model [2]; CLaSp exploits in‑context layer skipping to construct a draft model on‑the‑fly, attaining 1.3–1.7× speedups on LLaMA‑3 series models without extra training [10].  Clover‑2 improves regressive lightweight speculative decoding by distilling an RNN draft to match attention‑decoder accuracy while keeping overhead low [13].  Dynamic‑Width Speculative Beam Decoding merges speculative drafting with beam search, dynamically adapting beam size and verifying multiple drafts in parallel to reach 1.5–1.9× speedups with higher output quality [12].  For Mixture‑of‑Experts architectures, STEP introduces adaptive expert prefetching and spatio‑temporal allocation, reducing memory traffic and achieving up to 3.12× speedups while preserving accuracy [15].  \n\nPerformance studies underline both the promise and the limits of speculative decoding.  SPEED‑Bench provides a diverse, production‑oriented suite that highlights data‑dependent speedup variations, batch‑size effects on draft length, and pitfalls of vocabulary pruning [16].  Dynamic Depth Decoding refines the tree‑drafting strategy of EAGLE‑2, delivering an average 3.16× speedup, i.e., 44 % more than its predecessor [17].  For very long contexts, SpecPV’s partial‑verification scheme cuts verification cost and attains up to 6× speedup with only minor quality degradation [18].  In MoE settings, EVICT trims draft trees based on fine‑grained drafter signals and verification cost, achieving up to 2.35× speedup over autoregressive decoding and improving on prior MoE‑specific baselines [19].  Together, these evaluations confirm that speculative decoding’s parallel draft‑verify workflow, when tuned to model architecture and workload characteristics, consistently reduces the number of sequential forward passes and thus speeds up inference in large language models.",
+    "review": "Speculative decoding speeds up large language model inference by using a fast draft model to generate multiple candidate tokens that are verified in parallel by the original model, reducing the strictly sequential nature of autoregressive generation.\n\nFoundational work shows the draft‑and‑verify paradigm can be applied without modifying model weights, achieving 2–3× acceleration on T5‑XXL while preserving exact outputs [1]. Medusa adds decoding heads to a frozen backbone, giving >2.2× speedup without quality loss [2]. LayerSkip uses layer‑wise dropout and early‑exit losses for self‑speculative decoding, attaining up to 2.16× speedup on several tasks [3]. Spec‑Dec introduces a specialized drafter and verification step, reporting ~5× speedup on machine‑translation and summarisation with comparable quality [4]. The Big Little Decoder coordinates a small autoregressive model with occasional non‑autoregressive refinement, delivering up to 2.12× speedup without architectural changes [5].\n\nAlgorithmic analyses clarify why gains are possible. A Markov‑chain formulation links output quality and acceleration to total‑variation distance between draft and target distributions, exposing trade‑offs [6]. Casting multi‑draft speculative decoding as an optimal‑transport problem shows that sampling without replacement improves acceptance rates compared with with‑replacement sampling [7]. The Self‑Verification Length Policy (SVIP) adapts draft length based on entropy, providing up to 17 % faster generation on long‑context benchmarks [8].\n\nEmpirical studies report concrete throughput gains. MagicDec identifies batch‑size‑dependent bottlenecks and uses a sparse KV cache, achieving up to 2.51× speedup for Llama3.1‑8B across batch sizes 32‑256 [11]. SparseSpec reuses the same model as draft and verifier with sparse attention and system‑level batching, reaching up to 2.13× higher throughput on reasoning workloads [12]. SwiftSpec restructures the pipeline asynchronously with parallel tree generation and fused kernels, reporting an average 1.75× speedup and serving Llama3‑70B at 348 tokens/s on eight GPUs [13]. A later SwiftSpec version disaggregates draft and target across homogeneous GPUs using low‑latency NCCL primitives, achieving 1.3× faster performance than NVIDIA’s benchmarks and 1.75× speedup over prior speculative systems [15]. SpecMoEOff applies speculative decoding to mixture‑of‑experts models, hiding offloading latency and improving decode throughput by up to 2.5× [14].\n\nLiterature also examines quality‑speed trade‑offs. Reward‑Guided Speculative Decoding uses a process‑reward model to invoke the target model selectively, cutting FLOPs by up to 4.4× and improving accuracy on challenging reasoning tasks [16]. DiffuSpec replaces the autoregressive drafter with a pretrained diffusion language model, achieving up to 3× wall‑clock speedup while maintaining quality [17]. Distributed Split Speculative Decoding partitions verification between edge and device, reducing uplink transmissions and preserving inference quality in edge‑device deployments [18]. XSpecMesh leverages multi‑head speculative decoding with a verification‑resampling loop to accelerate auto‑regressive mesh generation by 1.7× without sacrificing topological precision [19]. In hardware description languages, speculative decoding aligned with syntactic token boundaries accelerates Verilog code generation by up to 5.05× and improves pass@10 accuracy by 17.19 % on RTLLM [20].",
     "sources": [
       {
         "n": 1,
@@ -65,71 +65,78 @@
         "url": "https://www.semanticscholar.org/paper/1154ef4ba126a2adae3a8568f93fa72031dc693f"
       },
       {
-        "n": 9,
-        "id": "arXiv:2502.20704",
-        "title": "Fuzzy Speculative Decoding for a Tunable Accuracy-Runtime Tradeoff",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/c110e21884b7167b0ac07cdee9bd77e42ec68bdb"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2505.24196",
-        "title": "CLaSp: In-Context Layer Skip for Self-Speculative Decoding",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/11ade5f139e9174fd80956224be0ac874f4fdc7b"
+        "n": 11,
+        "id": "arXiv:2408.11049",
+        "title": "MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/28ea43cfad0ad2a367096581865114b6b94a9a6e"
       },
       {
         "n": 12,
-        "id": "DOI:10.1609/aaai.v39i23.34690",
-        "title": "Dynamic-Width Speculative Beam Decoding for LLM Inference",
+        "id": "arXiv:2512.01278",
+        "title": "Accelerating Large-Scale Reasoning Model Inference with Sparse Self-Speculative Decoding",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/6c0809d8e8592da06643b474f0fd9d0b41f2ee35"
+        "url": "https://www.semanticscholar.org/paper/421e93d24fcea796fa7d96245858d65c56e56ef0"
       },
       {
         "n": 13,
-        "id": "arXiv:2408.00264",
-        "title": "Clover-2: Accurate Inference for Regressive Lightweight Speculative Decoding",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/51acbb06b8fee259a091cd9ab651648972d58ac1"
+        "id": "arXiv:2506.11309",
+        "title": "SwiftSpec: Ultra-Low Latency LLM Decoding by Scaling Asynchronous Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/55a28c28a637ffc9367c138f79e71a33f9e0e6cb"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2508.21706",
+        "title": "Accelerating Mixture-of-Experts Inference by Hiding Offloading Latency with Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/72d2b5fe2b5b6ec3f468d40aa2ddb5054dd24084"
       },
       {
         "n": 15,
-        "id": "DOI:10.1109/isca66397.2026.00101",
-        "title": "STEP: Adaptive Spatio-Temporal Expert Prefetching for Low-Latency and Memory-Efficient MoE Inference",
+        "id": "DOI:10.1145/3779212.3790246",
+        "title": "SwiftSpec: Disaggregated Speculative Decoding and Fused Kernels for Low-Latency LLM Inference",
         "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/425c61cd261a06e425849f3f96364ce6a8ab8ed0"
+        "url": "https://www.semanticscholar.org/paper/70ca429dabbe4160e0eca016c3d506c6f3314291"
       },
       {
         "n": 16,
-        "id": "arXiv:2604.09557",
-        "title": "SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/243214a2a2fbd8546762b79047b89e21a4f41d15"
+        "id": "arXiv:2501.19324",
+        "title": "Reward-Guided Speculative Decoding for Efficient LLM Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7099d7a8ee2c95ecbe0e32f6b40ffa65857fcdfe"
       },
       {
         "n": 17,
-        "id": "arXiv:2409.00142",
-        "title": "Dynamic Depth Decoding: Faster Speculative Decoding for LLMs",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/88a8d366eaf6a63829ad1f4ca1a9ce161427ef83"
+        "id": "arXiv:2510.02358",
+        "title": "DiffuSpec: Unlocking Diffusion Language Models for Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7ab357e8e8fa692d25580ab115c8f51f581468ce"
       },
       {
         "n": 18,
-        "id": "arXiv:2512.02337",
-        "title": "SpecPV: Improving Self-Speculative Decoding for Long-Context Generation via Partial Verification",
+        "id": "arXiv:2507.12000",
+        "title": "DSSD: Efficient Edge-Device LLM Deployment and Collaborative Inference via Distributed Split Speculative Decoding",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/8f90d253d7196062d73d06782169a4ad2f04b82c"
+        "url": "https://www.semanticscholar.org/paper/0646bf8db2b75dd1d45e0f04104547710d02aa1b"
       },
       {
         "n": 19,
-        "id": "arXiv:2605.00342",
-        "title": "Making Every Verified Token Count: Adaptive Verification for MoE Speculative Decoding",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/d76f0a9287944f756eb3032a77711b33db573323"
+        "id": "arXiv:2507.23777",
+        "title": "XSpecMesh: Quality-Preserving Auto-Regressive Mesh Generation Acceleration via Multi-Head Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/1cf5ef5e8de0367dfef1c136b214c01593981c56"
+      },
+      {
+        "n": 20,
+        "id": "arXiv:2503.14153",
+        "title": "Speculative Decoding for Verilog: Speed and Quality, All in One",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a68df0ed66a8a143677b814f1cfb16eac21b3e71"
       }
     ],
-    "words": 526,
-    "papers_cited": 17,
+    "words": 436,
+    "papers_cited": 18,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -138,7 +145,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Speculative decoding accelerates large‑language‑model inference by letting a fast draft model propose several tokens that are later verified in parallel by the full model, thereby reducing the number of serial decoding steps.  \n\nFoundational work introduced the core draft‑then‑verify paradigm: a small, efficient model generates a sequence of candidate tokens while the large model validates them, enabling the large model to run on multiple tokens concurrently without altering the output distribution [1].  Early extensions formalized this idea for seq2seq generation, reporting up to 5× speedup on translation and summarisation tasks [4] and demonstrating that a “big‑little” collaboration of a cheap small model and an occasional large‑model refinement can cut latency by roughly 2× with minimal quality loss [5].  Medusa further showed that adding multiple decoding heads to a frozen backbone produces parallel continuations, achieving over 2.2× speedup [2], while LayerSkip combined layer‑drop training with early‑exit checks and a self‑speculative scheme that shares activations between draft and verification stages, reaching up to 2.16× speedup on various benchmarks [3].  \n\nAlgorithmic analyses have clarified why these gains occur.  By modeling decoding as a Markov chain, researchers proved that the trade‑off between output quality and acceleration depends on the total‑variation distance between draft and target distributions [6].  Optimal‑transport theory revealed that the acceptance rate of multi‑draft speculative decoding is bounded by a transport problem, and that sampling without replacement can increase this rate relative to with‑replacement methods [7].  A dynamic length policy that halts drafting when draft‑model entropy rises—indicating low acceptance—was shown to improve speed by up to 22 % on long‑form reasoning benchmarks [8].  Finally, relaxing strict distributional equivalence yields Fuzzy Speculative Decoding, which trades a small, controlled drop in benchmark accuracy for additional tokens‑per‑second gains [9].  \n\nIntegrating speculative decoding into production pipelines has taken several forms.  Medusa’s tree‑based attention and fine‑tuning recipes allow lossless acceleration without a separate draft model [2]; CLaSp exploits in‑context layer skipping to construct a draft model on‑the‑fly, attaining 1.3–1.7× speedups on LLaMA‑3 series models without extra training [10].  Clover‑2 improves regressive lightweight speculative decoding by distilling an RNN draft to match attention‑decoder accuracy while keeping overhead low [13].  Dynamic‑Width Speculative Beam Decoding merges speculative drafting with beam search, dynamically adapting beam size and verifying multiple drafts in parallel to reach 1.5–1.9× speedups with higher output quality [12].  For Mixture‑of‑Experts architectures, STEP introduces adaptive expert prefetching and spatio‑temporal allocation, reducing memory traffic and achieving up to 3.12× speedups while preserving accuracy [15].  \n\nPerformance studies underline both the promise and the limits of speculative decoding.  SPEED‑Bench provides a diverse, production‑oriented suite that highlights data‑dependent speedup variations, batch‑size effects on draft length, and pitfalls of vocabulary pruning [16].  Dynamic Depth Decoding refines the tree‑drafting strategy of EAGLE‑2, delivering an average 3.16× speedup, i.e., 44 % more than its predecessor [17].  For very long contexts, SpecPV’s partial‑verification scheme cuts verification cost and attains up to 6× speedup with only minor quality degradation [18].  In MoE settings, EVICT trims draft trees based on fine‑grained drafter signals and verification cost, achieving up to 2.35× speedup over autoregressive decoding and improving on prior MoE‑specific baselines [19].  Together, these evaluations confirm that speculative decoding’s parallel draft‑verify workflow, when tuned to model architecture and workload characteristics, consistently reduces the number of sequential forward passes and thus speeds up inference in large language models.",
+    "first_draft": "Speculative decoding speeds up large language model inference by using a fast draft model to generate multiple candidate tokens that are verified in parallel by the original model, thus reducing the strictly sequential nature of autoregressive generation.  \n\nThe foundational work shows that this draft‑and‑verify paradigm can be applied without modifying model weights. By running a lightweight approximation in parallel and accepting only tokens that match the target distribution, the method yields 2×‑3× acceleration on T5‑XXL while preserving exact outputs [1]. Medusa augments a frozen backbone with extra decoding heads that predict several tokens simultaneously, achieving over 2.2× speedup without quality loss [2]. LayerSkip trains with layer‑wise dropout and early‑exit losses, enabling a self‑speculative decode that shares activations between draft and verification stages and attains up to 2.16× speedup on several tasks [3]. Spec‑Dec formally introduces a specialized drafter and verification step, reporting around 5× speedup on machine‑translation and summarisation tasks with comparable quality to beam search [4]. The Big Little Decoder framework coordinates a small autoregressive model with occasional non‑autoregressive refinement by a larger model, delivering up to 2.12× speedup without any architectural changes [5].  \n\nAlgorithmic analyses clarify why such gains are possible. A Markov‑chain formulation relates output quality and acceleration to total‑variation distances between draft and target distributions, exposing intrinsic trade‑offs [6]. Optimizing multi‑draft speculative decoding is cast as an optimal‑transport problem, revealing that sampling without replacement improves the theoretical acceptance rate compared with with‑replacement sampling [7]. Self‑Verification Length Policy (SVIP) adapts draft length based on draft entropy, providing up to 17 % faster generation on long‑context benchmarks [8]. Direct alignment of a 115 M‑parameter drafter to chat‑capable targets using knowledge‑distillation and a TVD++ loss achieves 2.4× speedup relative to pure autoregressive decoding [9]. Fuzzy speculative decoding relaxes strict distributional equivalence, allowing controlled divergence that yields more than 5 tokens‑per‑second extra throughput while reducing benchmark accuracy by only about 2 % [10].  \n\nEmpirical studies demonstrate concrete throughput and latency improvements. MagicDec identifies bottlenecks that shift with batch size and sequence length, employing a sparse KV cache to enable speculative decoding that brings up to 2.51× speedup for Llama3.1‑8B across batch sizes 32‑256 [11]. SparseSpec reuses the same model as draft and verifier with a novel sparse attention mechanism and system‑level batching, reaching up to 2.13× higher throughput on reasoning workloads [12]. SwiftSpec restructures the pipeline asynchronously, introducing parallel tree generation and fused kernels; it reports an average 1.75× speedup and serves Llama3‑70B at 348 tokens / s on eight GPUs [13]. A later SwiftSpec version disaggregates draft and target across homogeneous GPUs using low‑latency NCCL primitives, achieving 1.3× faster performance than NVIDIA’s own benchmarks and 1.75× speedup over prior speculative systems [15]. SpecMoEOff applies speculative decoding to mixture‑of‑experts models, hiding offloading latency and improving decode throughput by up to 2.5× [14].  \n\nFinally, the literature examines how speed gains interact with generation quality and system overhead. Reward‑Guided Speculative Decoding introduces a process‑reward model that selectively invokes the target model, cutting FLOPs by up to 4.4× and delivering higher accuracy on difficult reasoning tasks [16]. DiffuSpec replaces an autoregressive drafter with a pretrained diffusion language model, using a causal‑consistency path search and adaptive draft‑length control to achieve up to 3× wall‑clock speedup while maintaining quality [17]. Distributed Split Speculative Decoding partitions verification between edge and device, replacing many uplink transmissions with a single downlink and preserving inference quality in edge‑device deployments [18]. XSpecMesh leverages multi‑head speculative decoding and a verification‑resampling loop to accelerate auto‑regressive mesh generation by 1.7× without sacrificing topological precision [19]. In the domain of hardware description languages, speculative decoding aligned with syntactic token boundaries accelerates Verilog code generation by up to 5.05× and improves pass@10 accuracy by 17.19 % on RTLLM, illustrating that speed and quality can be jointly enhanced for specialized programming languages [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -146,5 +153,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

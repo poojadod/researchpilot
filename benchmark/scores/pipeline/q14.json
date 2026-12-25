@@ -1,22 +1,30 @@
 {
   "system": "pipeline",
   "question": "q14",
-  "words": 493,
-  "papers_cited": 19,
-  "seconds": 43.4,
-  "cost_usd": 0.034537,
+  "words": 427,
+  "papers_cited": 20,
+  "seconds": 32.2,
+  "cost_usd": 0.027646,
   "citation_validity": 1.0,
-  "coverage": 0.3333333333333333,
+  "coverage": 0.0,
   "missed_must_cite": [
+    "arXiv:2307.16789",
     "arXiv:2302.04761",
     "arXiv:2305.15334"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.9333333333333333,
+  "faithfulness": 0.9333333333333333,
   "pairs_judged": 15,
+  "pairs_unjudged": 0,
   "no_abstract": 5,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 20,
+      "id": "DOI:10.18653/v1/2025.emnlp-main.714",
+      "claim": "ToolSafety supplies a comprehensive dataset aimed at improving safety in LLM‑based tool invocations ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.009282
+  "judge_cost_usd": 0.009139
 }

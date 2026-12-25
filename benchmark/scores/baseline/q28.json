@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q28",
-  "words": 560,
+  "words": 546,
   "papers_cited": 9,
-  "seconds": 11.2,
-  "cost_usd": 0.002152,
+  "seconds": 11.3,
+  "cost_usd": 0.001821,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -13,22 +13,23 @@
     "arXiv:1503.02531"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.7777777777777778,
-  "faithfulness": 0.7777777777777778,
-  "pairs_judged": 9,
-  "no_abstract": 0,
+  "citation_accuracy": 0.75,
+  "faithfulness": 0.75,
+  "pairs_judged": 8,
+  "pairs_unjudged": 0,
+  "no_abstract": 1,
   "unsupported": [
     {
-      "n": 1,
-      "id": "arXiv:2504.17480",
-      "claim": "Unified attacks on LLM watermarks show that watermark signals survive the distillation process, enabling detection of unauthorized KD but also exposing a vector for watermark forgery ."
+      "n": 7,
+      "id": "arXiv:2403.14171",
+      "claim": "The distilled student produces fluent rationales for its decisions, demonstrating that KD can transmit not only predictive accuracy but also interpretability ."
     },
     {
-      "n": 7,
+      "n": 9,
       "id": "arXiv:2401.17244",
-      "claim": "LLaMP integrates a retrieval‑augmented generation pipeline with hierarchical reasoning agents that dynamically fetch material‑science data, then uses the teacher’s responses as soft targets for a smaller model, demonstrating a “knowledge‑distillation‑as‑fine‑tuning” pathway ."
+      "claim": "The authors argue that the RAG‑enabled student serves as a practical pathway for continual KD of domain knowledge from evolving LLMs ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005383
+  "judge_cost_usd": 0.004805
 }

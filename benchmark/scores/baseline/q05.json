@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q05",
-  "words": 488,
-  "papers_cited": 7,
-  "seconds": 6.7,
-  "cost_usd": 0.001677,
+  "words": 588,
+  "papers_cited": 10,
+  "seconds": 11.2,
+  "cost_usd": 0.0035,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -13,11 +13,23 @@
     "arXiv:2210.08726"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 7,
+  "citation_accuracy": 0.8,
+  "faithfulness": 0.8,
+  "pairs_judged": 10,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 2,
+      "id": "arXiv:2312.10997",
+      "claim": "Subsequent surveys have mapped the evolution of this paradigm, distinguishing naïve pipelines that fetch once at the start from more advanced systems that integrate retrieval at the token level or modularly combine generators, retrievers, and augmentation techniques ."
+    },
+    {
+      "n": 11,
+      "id": "arXiv:2309.15217",
+      "claim": "Finally, reference‑free evaluation tools such as RAGAs assess RAG pipelines along dimensions of retrieval relevance, generation fidelity, and citation usage without requiring gold‑standard annotations ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.004359
+  "judge_cost_usd": 0.005892
 }

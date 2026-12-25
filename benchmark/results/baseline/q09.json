@@ -1,87 +1,81 @@
 {
   "system": "baseline",
   "question": "q09",
-  "seconds": 24.2,
-  "tokens_in": 13239,
-  "tokens_out": 2178,
-  "cost_usd": 0.003293,
+  "seconds": 8.6,
+  "tokens_in": 5739,
+  "tokens_out": 1564,
+  "cost_usd": 0.001799,
   "answer": {
-    "review": "Transformers dominate modern AI, yet their self‑attention and KV‑cache structures impose quadratic compute and linear memory costs that hinder real‑time inference. Recent work shows that making attention kernels “IO‑aware’’ and reducing KV‑cache footprint are the two most effective levers for accelerating deployment.\n\nThe FlashAttention suite rewrites the softmax‑scaled dot‑product by tiling the computation so that each block of queries, keys and values stays resident in on‑chip SRAM while only a few reads and writes occur to high‑bandwidth memory (HBM) [1]. By minimizing HBM traffic the algorithm achieves a lower IO complexity than the naïve implementation and is provably optimal for a range of SRAM sizes. Empirically it yields 15 % wall‑clock speedup on BERT‑large and up‑to‑3× faster training on GPT‑2. FlashAttention‑2 builds on the same memory‑aware foundation but observes that the original work suffers from low GPU occupancy and excessive shared‑memory traffic [2]. It redesigns work partitioning across thread blocks and warps, removes non‑matmul FLOPs, and parallelises even a single attention head. These changes double the speed relative to FlashAttention and raise hardware utilization to 50‑73 % of the theoretical peak on A100 GPUs. FlashAttention‑3 further exploits the Hopper architecture by overlapping computation and data movement via warp‑specialisation, interleaving block‑wise matmul and softmax, and applying block‑wise FP8 quantisation [3]. The resulting asynchrony delivers 1.5‑2× speedups on H100, while the low‑precision path reduces numerical error by 2.6× compared with a naïve FP8 baseline.\n\nMemory savings complement the compute gains. In large‑language‑model inference the KV cache stores past key/value tensors for every decoded token; its size grows linearly with context length and quickly saturates GPU memory [4]. A taxonomy of KV‑cache optimisations groups methods into eviction, compression, hybrid‑memory placement, and new attention formulations. Layer‑wise mixed‑precision quantisation, introduced in KVTuner, exploits the observation that keys are more sensitive than values and that different transformer layers tolerate different precisions [5]. By searching for optimal per‑layer bit‑widths (e.g., 3.25‑bit for Llama‑3.1) the approach retains model quality while boosting throughput by 21 % over prior KV‑8 quantisation.\n\nBeyond the cache, operator‑level fusion and adaptive precision also shrink data movement. A structure‑aware fusion framework consolidates multi‑head attention and feed‑forward kernels, tiles them in shared memory and streams the softmax, thereby cutting off‑chip traffic and achieving a 1.52× speedup on ViT‑Base versus PyTorch [6]. APOLLO extends this idea by analysing the numerical sensitivity of each transformer operator—including attention, normalisation and softmax—and assigning the most efficient precision individually [7]. The adaptive scheme delivers up‑to‑1.25× faster inference than uniform FP16 while keeping accuracy loss below 0.3 %.  \n\nHardware‑software co‑design can further remove algorithmic bottlenecks. By approximating the softmax max‑finding step, a data‑flow optimisation eliminates pipeline stalls and reduces on‑chip buffering pressure, leading to 2.83× (and in some cases 28×) speedups on edge‑oriented DSAs [8]. Finally, a broader system tutorial highlights that fast, memory‑efficient attention implementations, combined with model compression (quantisation, pruning) and fast decoding strategies, are essential for deploying foundation models on AI accelerators [9].\n\nTogether, these advances demonstrate that attention optimisations that reduce memory traffic (tiling, IO‑aware scheduling, asynchrony) and memory‑optimised KV‑cache handling (layer‑wise quantisation, eviction, compression) directly translate into lower latency and higher throughput for transformer inference across GPUs, accelerators and edge devices.",
+    "review": "Attention and memory costs dominate transformer inference because the self‑attention layer scales quadratically with sequence length and the model stores large activation maps. Recent work tackles these bottlenecks by either reducing the number of attention scores that must be computed or by compressing the memory footprint of intermediate tensors.\n\nA common strategy is to impose structured sparsity on the attention matrix.  The “Efficient Transformer Inference with Statically Structured Sparse Attention” paper introduces static masks that partition the matrix into dense blocks while skipping computations outside them; an entropy‑aware finetuning step encourages the model to concentrate its attention inside those blocks, yielding a 56.6 % reduction in energy consumption and a 58.9 % speed improvement with less than 1 % accuracy loss [1].  Building on the observation that many attention scores are redundant, “Efficient Transformer Inference Through Hybrid Dynamic Pruning” proposes integer‑based block and head pruning that removes unimportant regions of the matrix at runtime.  The associated HDPA accelerator achieves up to 481 × speedup over a CPU and 381 × over a GPU in the attention layer [2].\n\nBeyond sparsity, several works replace the exact soft‑max and multiplication operations with cheaper approximations.  The “Piecewise‑Linear Approximation of Self‑Attention and Its Accuracy‑Aware Training” paper approximates both multiplication and soft‑max using piecewise‑linear functions, allowing a hardware implementation that reduces the self‑attention circuit area by 64 % while preserving classification accuracy on CIFAR‑10 [3].  Similarly, “FLASepformer: Efficient Speech Separation with Gated Focused Linear Attention Transformer” adopts focused linear attention, which reduces the attention complexity from quadratic to linear; the resulting models run 1.49 × to 2.29 × faster and consume markedly less GPU memory [4].\n\nMemory optimizations often target the representation of activations and parameters.  “STPE: An Energy‑Efficient Edge‑Device Transformer Inference Processor” combines a multi‑mode indexing and sparsity scheme with a quantization and compression parallel method, achieving 84.15 TOPS/W—about 14.7 × higher than an H100 GPU—and improving hardware utilization on edge devices [5].  On FPGAs, “BAQET: BRAM‑aware Quantization for Efficient Transformer Inference via Stream‑based Architecture” uses simulated‑annealing to trade off accuracy for on‑chip BRAM usage, cutting BRAM demand by 20‑50 % and boosting power efficiency by up to 812 % compared with prior FPGA accelerators [6].\n\nToken‑level compression offers another avenue for reducing memory traffic.  “Efficient Prompt Compression with Evaluator Heads for Long‑Context Transformer Inference” identifies evaluator heads that can select the most salient tokens in a long prompt; by processing only these tokens in early layers, the method dramatically lowers inference cost while maintaining benchmark performance [7].  When inference is distributed across multiple devices, “ASTRA: Communication‑Efficient Acceleration for Multi‑Device Transformer Inference” transmits non‑local token embeddings as low‑bit vector‑quantized codes, preserving full‑precision attention locally.  ASTRA delivers up to 2.64 × speedup over single‑device runs and remains robust even under limited bandwidth or packet loss [8].\n\nTogether, these approaches illustrate a converging theme: pruning or approximating attention scores cuts the dominant quadratic work, while quantization, token selection, and compressed communication shrink the memory bandwidth required for activations.  By jointly addressing compute and memory, modern transformer inference pipelines can meet the latency and energy constraints of edge, server, and distributed deployments.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2205.14135",
-        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/87c5b281fa43e6f27191b20a8dd694eda1126336"
+        "id": "DOI:10.1109/dac56929.2023.10247993",
+        "title": "Efficient Transformer Inference with Statically Structured Sparse Attention",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/e28f4687b9ddf562807d12d9799add07aa191d51"
       },
       {
         "n": 2,
-        "id": "arXiv:2307.08691",
-        "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/823ca4778e1027f2f0b356df051d762dcecaaba0"
+        "id": "DOI:10.1109/tai.2025.3563144",
+        "title": "Efficient Transformer Inference Through Hybrid Dynamic Pruning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cc71f1b22864418402cb3f20288bd7a3631f67ed"
       },
       {
         "n": 3,
-        "id": "arXiv:2407.08608",
-        "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/5d1ca53a0b41f4f5c960cd9997556d7180d6b88d"
+        "id": "DOI:10.1109/isqed65160.2025.11014475",
+        "title": "Piecewise-Linear Approximation of Self-Attention and Its Accuracy-Aware Training for Area-Efficient Vision Transformer Inference Accelerator",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/16f256fbead5b4eb6ce99a759314f58795548c34"
       },
       {
         "n": 4,
-        "id": "arXiv:2603.20397",
-        "title": "KV Cache Optimization Strategies for Scalable and Efficient LLM Inference",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/2d85aeeb759e4616b1b726b8ef541c695f717b54"
+        "id": "arXiv:2508.19528",
+        "title": "FLASepformer: Efficient Speech Separation with Gated Focused Linear Attention Transformer",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7da115e0faa8fc7693e7595f846e6530f84eb378"
       },
       {
         "n": 5,
-        "id": "arXiv:2502.04420",
-        "title": "KVTuner: Sensitivity-Aware Layer-wise Mixed Precision KV Cache Quantization for Efficient and Nearly Lossless LLM Inference",
+        "id": "DOI:10.1109/iscas56072.2025.11043585",
+        "title": "STPE: An Energy-Efficient Edge-Device Transformer Inference Processor with Multi-Mode Data-Compression Scheme",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/14003bb8b5236f4abb12963745c04a6c6610cc5d"
+        "url": "https://www.semanticscholar.org/paper/730001e7259c6b1a6df4d40fe65d06354b44aa18"
       },
       {
         "n": 6,
-        "id": "DOI:10.1109/ijcnn69854.2026.11729434",
-        "title": "Structure-Aware Operator Fusion and Dynamic Materialization for Efficient Transformer Inference",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/a52863436fb3a109b0763a7e700938d6add296de"
+        "id": "DOI:10.1145/3706628.3708849",
+        "title": "BAQET: BRAM-aware Quantization for Efficient Transformer Inference via Stream-based Architecture on an FPGA",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/94ae9e5d2c575ec1cf0211e11e8d5c566a216d6e"
       },
       {
         "n": 7,
-        "id": "DOI:10.1109/icicr69256.2026.00090",
-        "title": "APOLLO: Operator-Level Adaptive Mixed-Precision Optimization for Efficient Large Model Inference",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/f67fa863aedee59ce7c9e6f7f7245bc66ab8c9a9"
+        "id": "arXiv:2501.12959",
+        "title": "Efficient Prompt Compression with Evaluator Heads for Long-Context Transformer Inference",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/21d89be6d581fcf2d8543feb47cb09f369ba0a92"
       },
       {
         "n": 8,
-        "id": "DOI:10.1109/socc62300.2024.10737793",
-        "title": "Exploring Approximation and Dataflow Co-Optimization for Scalable Transformer Inference Architecture on the Edge",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/5ce174c541c3a4e8e8a9fa0e2184b3c7552b8e07"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2407.09111",
-        "title": "Inference Optimization of Foundation Models on AI Accelerators",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/68719e9df3d4821a1afedf9c18b0148e51800f71"
+        "id": "arXiv:2505.19342",
+        "title": "ASTRA: Communication-Efficient Acceleration for Multi-Device Transformer Inference",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7bc54480cb28ac0f78d7ae51f5f6a67007c3b438"
       }
     ],
-    "words": 512,
-    "papers_cited": 9,
+    "words": 495,
+    "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 2,
+    "searches": 1,
     "checks": {
       "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

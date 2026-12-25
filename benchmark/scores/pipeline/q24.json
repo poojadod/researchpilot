@@ -1,35 +1,36 @@
 {
   "system": "pipeline",
   "question": "q24",
-  "words": 510,
-  "papers_cited": 17,
-  "seconds": 41.2,
-  "cost_usd": 0.01648,
+  "words": 536,
+  "papers_cited": 19,
+  "seconds": 56.1,
+  "cost_usd": 0.023955,
   "citation_validity": 1.0,
   "coverage": 1.0,
   "missed_must_cite": [],
   "invalid_ids": [],
-  "citation_accuracy": 0.8235294117647058,
-  "faithfulness": 0.8235294117647058,
-  "pairs_judged": 17,
+  "citation_accuracy": 0.8421052631578947,
+  "faithfulness": 0.8333333333333334,
+  "pairs_judged": 19,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 3,
-      "id": "DOI:10.1109/ijcnn.1993.716791",
-      "claim": "Hierarchical mixtures introduced a tree‑structured EM framework for joint learning of mixture coefficients and components, providing a probabilistic basis for expert selection."
+      "n": 8,
+      "id": "arXiv:2507.11181",
+      "claim": "A comprehensive review highlighted the benefits of sparse configurations for capacity and calibrated inference aggregation ."
     },
     {
-      "n": 4,
-      "id": "arXiv:2006.16668",
-      "claim": "Automatic sharding APIs and compiler extensions further reduced engineering effort, allowing 600‑billion‑parameter multilingual Transformers on thousands of TPUs with limited extra cost."
+      "n": 12,
+      "id": "DOI:10.1609/aaai.v38i15.29622",
+      "claim": "Efficient Deweather MoE replaced parallel expert FFNs with a single shared block modulated by learnable feature‑wise linear scales, adding an uncertainty‑aware router to allocate task‑specific features and saving over 74 % of parameters with comparable restoration quality ."
     },
     {
-      "n": 18,
-      "id": "arXiv:2502.05370",
-      "claim": "Fine‑grained expert offloading (FineMoE) extracts selection patterns to prefetch and cache experts, cutting latency by 47 % without sacrificing accuracy."
+      "n": 13,
+      "id": "arXiv:2203.01104",
+      "claim": "Parameter‑efficient MoE leveraged a matrix‑product‑operator decomposition to share a central tensor across experts, cutting total parameters by 27.2× relative to dense counterparts while preserving performance through a gradient‑mask strategy ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.011
+  "judge_cost_usd": 0.012229
 }

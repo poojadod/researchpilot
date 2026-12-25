@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q11",
-  "seconds": 47.0,
-  "tokens_in": 128048,
-  "tokens_out": 10734,
-  "cost_usd": 0.025648,
+  "seconds": 94.2,
+  "tokens_in": 182457,
+  "tokens_out": 11365,
+  "cost_usd": 0.034188,
   "answer": {
-    "review": "Parameter‑efficient fine‑tuning (PEFT) seeks to adapt large language models while updating only a small subset of weights.  \n\nThe early work that defined the field emphasized the cost of full fine‑tuning and introduced a spectrum of lightweight alternatives. LoRA freezes the pretrained transformer and injects low‑rank matrices, cutting trainable parameters by four orders of magnitude while matching full fine‑tuning quality on GPT‑3‑scale models [1]. Adapter modules keep the backbone fixed and add a compact bottleneck per task, achieving near‑full fine‑tuning performance on 26 text classification benchmarks with just a few percent of extra parameters [2]. QLoRA builds on this idea by fine‑tuning a 4‑bit quantized model through LoRA adapters, enabling 65 B‑parameter models to be trained on a single GPU without loss of 16‑bit performance [3]. BitFit demonstrates that updating only bias terms can be competitive with full fine‑tuning, suggesting that much of the adaptation signal resides in biases [4]. A systematic comparison further shows that few‑shot PEFT (e.g., IA³) outperforms in‑context learning in both accuracy and compute, while introducing only a tiny number of new parameters [5].  \n\nAdapter‑based PEFT has since diversified into a family of designs and system optimizations. LLM‑Adapters provides a unified framework that integrates series, parallel, prompt‑based, and re‑parameterization adapters across open‑source LLMs, showing that a 7 B model equipped with adapters can rival a 175 B model in zero‑shot reasoning [6]. LoRA‑Switch addresses the latency overhead of dynamic LoRA‑MoE adapters by merging token‑wise routed adapters inside an optimized CUDA kernel, preserving accuracy while cutting decoding time by more than 2× [7]. Structure‑Learnable adapters introduce differentiable gates and sparsity controls that automatically select insertion points and activation paths, improving parameter utilization and robustness across multitask NLU benchmarks [8].  \n\nPrompt‑ and prefix‑tuning treat task adaptation as learning continuous “soft” tokens rather than modifying model weights. Prefix‑Tuning learns a short sequence of virtual tokens that all downstream tokens attend to, requiring only 0.1 % of parameters while matching full fine‑tuning on generation tasks and excelling in low‑data regimes [11]. Prompt tuning scales favorably with model size; on T5 models exceeding billions of parameters it closes the gap to full model tuning and improves domain‑transfer robustness [12]. Visual Prompt Tuning extends the same principle to vision transformers, inserting less than 1 % trainable parameters in the input space and often surpassing full fine‑tuning on recognition tasks [13]. P‑Tuning v2 shows that properly optimized continuous prompts are universally effective for a wide range of NLU tasks, achieving fine‑tuning‑level results with only 0.1‑3 % tuned parameters [14][15].  \n\nRecent advances refine low‑rank and sparse updates to boost learning capacity and training stability. DoRA decomposes each weight into magnitude and direction, applying LoRA only to directional components, which enhances both accuracy and stability without extra inference cost [17]. LoRA+ observes that a shared learning rate for the two LoRA matrices hampers feature learning in wide models; assigning different rates yields 1‑2 % gains and up to 2× speed‑ups at the same compute budget [18]. InfLoRA designs a subspace for the injected low‑rank parameters that eliminates interference between sequential tasks, thereby balancing stability and plasticity in continual learning scenarios [19].  \n\nThese works collectively map the landscape of parameter‑efficient fine‑tuning, illustrating that freezing most of a large model while learning modest, structured adaptations—whether adapters, prompts, or low‑rank updates—can achieve performance comparable to full fine‑tuning with dramatically reduced memory, computation, and storage demands.",
+    "review": "Parameter‑efficient fine‑tuning (PEFT) adapts large language models by updating only a small subset of parameters while keeping most pretrained weights frozen.\n\nEarly work proposed several PEFT strategies. Low‑Rank Adaptation (LoRA) freezes the model and adds trainable rank‑decomposition matrices to each Transformer layer, cutting trainable parameters by orders of magnitude while matching or exceeding full fine‑tuning on GPT‑3, RoBERTa and DeBERTa [1]. Adapter modules keep the backbone fixed and insert a compact bottleneck, achieving near‑full‑model performance with a few percent extra parameters [2]. BitFit updates only bias terms, showing competitive results on BERT with modest data [3]. Comparisons with few‑shot in‑context learning found IA³ and T‑Few to give higher accuracy at far lower cost [4]. Compacter reduces the budget to 0.047 % using hyper‑complex low‑rank layers, remaining on par with full fine‑tuning on GLUE and surpassing it on SuperGLUE [5].\n\nAdapter‑centric methods have broadened to many architectures and tasks. LLaMA‑Adapter adds 1.2 M learnable prompts with a zero‑initialized attention gate to a frozen LLaMA‑7B, reaching instruction‑following performance comparable to full fine‑tuning within an hour [6]. A structure‑learnable adapter uses differentiable gates and sparsity control to select insertion points automatically, improving multi‑task efficiency [7]. Adapter‑X introduces a Sharing Mixture of Adapters (SMoA) that dynamically allocates tokens and shares blocks, outperforming full fine‑tuning on image and point‑cloud classification with far fewer parameters [8]. Efficient ensembles of adapters group datasets and use a first‑order LoRA approximation to estimate outcomes, raising average accuracy with modest FLOPs [9]. EEG‑GraphAdapter embeds a GNN‑based adapter in a frozen temporal backbone for EEG analysis, boosting F1 by up to 16.1 % with limited overhead [10].\n\nPrompt‑based PEFT focuses on learning soft prompts or prefixes that steer a frozen model. Prompt tuning learns continuous embeddings that, when prepended, close the gap to full tuning as model size grows, and improves robustness to domain shift [11]. Adaptive Prefix Tuning (APT) refines prefix vectors per layer via a gated mechanism, proving effective on SuperGLUE and NER [12]. PromptIntern internalizes recurrent prompts during fine‑tuning, cutting input tokens by over 90 % and inference cost by 88 % on NL2Code benchmarks [15]. Embedding‑to‑Prefix (E2P) projects user embeddings into a single soft token prefix, enabling personalization with minimal overhead and preserving performance on dialogue and headline generation [16].\n\nRecent work refines low‑rank adaptations for higher capacity and stability. DoRA separates pretrained weights into magnitude and direction, applying LoRA‑style updates only to directional components, which enhances learning without extra inference cost [17]. LoRA+ assigns distinct learning rates to low‑rank matrices, yielding 1–2 % accuracy gains and up to 2× speed‑up at equal budget [18]. LoRA‑GA aligns low‑rank initialization with full‑model gradients, achieving convergence comparable to full fine‑tuning and improvements on GLUE, MT‑bench, GSM8K and Human‑Eval [19]. Flat‑LoRA selects adaptations in flat regions of the loss landscape via a Bayesian expectation loss, improving both in‑domain and out‑of‑domain generalization across reasoning, coding and dialogue tasks [20]. A comparative study of LoRA, IA³ and ReFT in low‑resource text classification reports that all PEFT methods beat full fine‑tuning, while ReFT attains near‑LoRA performance with only about 3 % of trainable parameters, highlighting the efficiency‑accuracy trade‑off [21].",
     "sources": [
       {
         "n": 1,
@@ -24,80 +24,87 @@
       },
       {
         "n": 3,
-        "id": "arXiv:2305.14314",
-        "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/32ac52069e562d4f900afee70bdca63f53461481"
-      },
-      {
-        "n": 4,
         "id": "arXiv:2106.10199",
         "title": "BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models",
         "year": 2021,
         "url": "https://www.semanticscholar.org/paper/339b2b711fb5b228d097b03ebc3e62a521779235"
       },
       {
-        "n": 5,
+        "n": 4,
         "id": "arXiv:2205.05638",
         "title": "Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning",
         "year": 2022,
         "url": "https://www.semanticscholar.org/paper/7cdaa08890895e1ad92afb5fad429690ad7b1dac"
       },
       {
+        "n": 5,
+        "id": "arXiv:2106.04647",
+        "title": "Compacter: Efficient Low-Rank Hypercomplex Adapter Layers",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/656ed155c2d345c19d9bff4b50f2ae00db8407cc"
+      },
+      {
         "n": 6,
-        "id": "arXiv:2304.01933",
-        "title": "LLM-Adapters: An Adapter Family for Parameter-Efficient Fine-Tuning of Large Language Models",
+        "id": "arXiv:2303.16199",
+        "title": "LLaMA-Adapter: Efficient Fine-tuning of Language Models with Zero-init Attention",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/bdb68c5e2369633b20e733774ac66eb4600c34d1"
+        "url": "https://www.semanticscholar.org/paper/a757999ed260d7bc45484dc6b4456bf33fe6f679"
       },
       {
         "n": 7,
-        "id": "arXiv:2405.17741",
-        "title": "LoRA-Switch: Boosting the Efficiency of Dynamic LLM Adapters via System-Algorithm Co-design",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/0fa79e48b5292aa4fe425db53583222dc76fdf75"
-      },
-      {
-        "n": 8,
         "id": "arXiv:2509.03057",
         "title": "Structure-Learnable Adapter Fine-Tuning for Parameter-Efficient Large Language Models",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/91ff2a3b3940a9ff11c8f85eb9341cc01ab660c3"
       },
       {
-        "n": 11,
-        "id": "arXiv:2101.00190",
-        "title": "Prefix-Tuning: Optimizing Continuous Prompts for Generation",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/53d8b356551a2361020a948f64454a6d599af69f"
+        "n": 8,
+        "id": "arXiv:2406.03051",
+        "title": "Adapter-X: A Novel General Parameter-Efficient Fine-Tuning Framework for Vision",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/e6b4fa631d0c096269116c091a52e412259bfb78"
       },
       {
-        "n": 12,
+        "n": 9,
+        "id": "arXiv:2505.21930",
+        "title": "Efficient Ensemble for Fine-tuning Language Models on Multiple Datasets",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f91870faf08dabfabcd751ce6a1ed0387d2d4832"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2411.16155",
+        "title": "Graph Adapter of EEG Foundation Models for Parameter Efficient Fine Tuning",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5206f803f2a790b2c76cb8ef9de1fdac88b0c478"
+      },
+      {
+        "n": 11,
         "id": "arXiv:2104.08691",
         "title": "The Power of Scale for Parameter-Efficient Prompt Tuning",
         "year": 2021,
         "url": "https://www.semanticscholar.org/paper/ffdbd7f0b03b85747b001b4734d5ee31b5229aa4"
       },
       {
-        "n": 13,
-        "id": "arXiv:2203.12119",
-        "title": "Visual Prompt Tuning",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/adb272fbdea3631059cf88ab764bb6c2ce29f965"
-      },
-      {
-        "n": 14,
-        "id": "DOI:10.18653/v1/2022.acl-short.8",
-        "title": "P-Tuning: Prompt Tuning Can Be Comparable to Fine-tuning Across Scales and Tasks",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/ec936b808e0fab9281c050ad4010cddec92c8cbe"
+        "n": 12,
+        "id": "arXiv:2305.15212",
+        "title": "Towards Adaptive Prefix Tuning for Parameter-Efficient Language Model Fine-tuning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/5193003d574eff310742e6ce94612fc82851fee0"
       },
       {
         "n": 15,
-        "id": "arXiv:2110.07602",
-        "title": "P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/f3a332ff1b73acda482e5d83696b2c701f487819"
+        "id": "arXiv:2407.02211",
+        "title": "PromptIntern: Saving Inference Costs by Internalizing Recurrent Prompt during Large Language Model Fine-tuning",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/e7e35bf7e359535b75344e9ba7fb9c6224ffd77b"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2505.17051",
+        "title": "Embedding-to-Prefix: Parameter-Efficient Personalization for Pre-Trained Large Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/ac646c716cf44716731fe9ac6b3706f12d88e67e"
       },
       {
         "n": 17,
@@ -115,14 +122,28 @@
       },
       {
         "n": 19,
-        "id": "arXiv:2404.00228",
-        "title": "InfLoRA: Interference-Free Low-Rank Adaptation for Continual Learning",
+        "id": "arXiv:2407.05000",
+        "title": "LoRA-GA: Low-Rank Adaptation with Gradient Approximation",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/c6dd8a90d29345830b8958868f1295db174321c0"
+        "url": "https://www.semanticscholar.org/paper/ac5d0faa5b07c884e21f423b8c4f22b3c1c3a01a"
+      },
+      {
+        "n": 20,
+        "id": "arXiv:2409.14396",
+        "title": "Flat-LoRA: Low-Rank Adaptation over a Flat Loss Landscape",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5435d05882f189a1359e3395225959169a7888c4"
+      },
+      {
+        "n": 21,
+        "id": "DOI:10.3389/fdata.2025.1677331",
+        "title": "Parameter-efficient fine-tuning for low-resource text classification: a comparative study of LoRA, IA3, and ReFT",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/93169e570bfb0a333019d39f6e0cd7997b7fd7d8"
       }
     ],
-    "words": 537,
-    "papers_cited": 16,
+    "words": 491,
+    "papers_cited": 19,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -131,7 +152,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Parameter‑efficient fine‑tuning (PEFT) seeks to adapt large language models while updating only a small subset of weights.  \n\nThe early work that defined the field emphasized the cost of full fine‑tuning and introduced a spectrum of lightweight alternatives.  LoRA freezes the pretrained transformer and injects low‑rank matrices, cutting trainable parameters by four orders of magnitude while matching full fine‑tuning quality on GPT‑3‑scale models [1].  Adapter modules keep the backbone fixed and add a compact bottleneck per task, achieving near‑full fine‑tuning performance on 26 text classification benchmarks with just a few percent of extra parameters [2].  QLoRA builds on this idea by fine‑tuning a 4‑bit quantized model through LoRA adapters, enabling 65 B‑parameter models to be trained on a single GPU without loss of 16‑bit performance [3].  BitFit demonstrates that updating only bias terms can be competitive with full fine‑tuning, suggesting that much of the adaptation signal resides in biases [4].  A systematic comparison further shows that few‑shot PEFT (e.g., IA³) outperforms in‑context learning in both accuracy and compute, while introducing only a tiny number of new parameters [5].  \n\nAdapter‑based PEFT has since diversified into a family of designs and system optimizations.  LLM‑Adapters provides a unified framework that integrates series, parallel, prompt‑based, and re‑parameterization adapters across open‑source LLMs, showing that a 7 B model equipped with adapters can rival a 175 B model in zero‑shot reasoning [6].  LoRA‑Switch addresses the latency overhead of dynamic LoRA‑MoE adapters by merging token‑wise routed adapters inside an optimized CUDA kernel, preserving accuracy while cutting decoding time by more than 2× [7].  Structure‑Learnable adapters introduce differentiable gates and sparsity controls that automatically select insertion points and activation paths, improving parameter utilization and robustness across multitask NLU benchmarks [8].  QuIC adapters draw on quantum‑inspired orthogonal constraints to reduce memory footprint to 0.02 % of the base model and achieve compression over 40× relative to LoRA with modest performance trade‑offs [9].  Adapters Mixup combines multiple adapters with clean and adversarial examples through mixup, delivering a superior trade‑off between training efficiency and robustness to unseen attacks [10].  \n\nPrompt‑ and prefix‑tuning treat task adaptation as learning continuous “soft” tokens rather than modifying model weights.  Prefix‑Tuning learns a short sequence of virtual tokens that all downstream tokens attend to, requiring only 0.1 % of parameters while matching full fine‑tuning on generation tasks and excelling in low‑data regimes [11].  Prompt tuning scales favorably with model size; on T5 models exceeding billions of parameters it closes the gap to full model tuning and improves domain‑transfer robustness [12].  Visual Prompt Tuning extends the same principle to vision transformers, inserting less than 1 % trainable parameters in the input space and often surpassing full fine‑tuning on recognition tasks [13].  P‑Tuning v2 shows that properly optimized continuous prompts are universally effective for a wide range of NLU tasks, achieving fine‑tuning‑level results with only 0.1‑3 % tuned parameters [14][15].  PrefixMemory‑Tuning restructures the prefix module outside the attention head to mitigate the inherent trade‑off between prompt contribution and attention, consistently outperforming earlier prefix methods on modern LLM benchmarks [16].  \n\nRecent advances refine low‑rank and sparse updates to boost learning capacity and training stability.  DoRA decomposes each weight into magnitude and direction, applying LoRA only to directional components, which enhances both accuracy and stability without extra inference cost [17].  LoRA+ observes that a shared learning rate for the two LoRA matrices hampers feature learning in wide models; assigning different rates yields 1‑2 % gains and up to 2× speed‑ups at the same compute budget [18].  InfLoRA designs a subspace for the injected low‑rank parameters that eliminates interference between sequential tasks, thereby balancing stability and plasticity in continual learning scenarios [19].  LoRA‑GA introduces a gradient‑aligned initialization that aligns low‑rank updates with full‑model gradients, delivering convergence rates comparable to full fine‑tuning and modest performance improvements across GLUE, MT‑bench, GSM8K, and Human‑Eval [20].  Fed‑HeLLo extends heterogeneous LoRA allocation to federated settings, allocating trainable LoRA layers according to client resources and dynamic layer importance, which improves global fine‑tuning efficiency under diverse data distributions [21].  \n\nThese works collectively map the landscape of parameter‑efficient fine‑tuning, illustrating that freezing most of a large model while learning modest, structured adaptations—whether adapters, prompts, or low‑rank updates—can achieve performance comparable to full fine‑tuning with dramatically reduced memory, computation, and storage demands.",
+    "first_draft": "Parameter‑efficient fine‑tuning (PEFT) seeks to adapt large language models by updating only a small subset of parameters while keeping the bulk of the pretrained weights frozen.  \n\nEarly work introduced several distinct PEFT strategies. Low‑Rank Adaptation (LoRA) freezes the pretrained model and injects trainable rank‑decomposition matrices into each Transformer layer, reducing trainable parameters by orders of magnitude while matching or surpassing full fine‑tuning quality on models such as GPT‑3, RoBERTa and DeBERTa [1]. Adapter modules keep the original network fixed and add a compact task‑specific bottleneck, achieving near‑full‑model performance with only a few percent of additional parameters [2]. BitFit limits updates to bias terms, showing competitive results on BERT especially with modest data [3]. A comparison between few‑shot in‑context learning and PEFT demonstrated that methods such as IA³ and T‑Few attain higher accuracy at dramatically lower computational cost [4]. Compacter further reduces the parameter budget to 0.047 % using hypercomplex low‑rank layers while remaining on par with full fine‑tuning on GLUE and outperforming it on SuperGLUE [5].  \n\nAdapter‑centric methods have since expanded to diverse architectures and tasks. LLaMA‑Adapter adds 1.2 M learnable prompts with a zero‑initialized attention gate to a frozen LLaMA‑7B model, enabling instruction‑following performance comparable to fully fine‑tuned baselines within an hour of training [6]. A structure‑learnable adapter introduces differentiable gates and sparsity controls to automatically select insertion points and activation paths, improving parameter utilization across multi‑task settings [7]. Adapter‑X proposes a Sharing Mixture of Adapters (SMoA) that combines token‑level dynamic allocation, inter‑block sharing and block‑specific prompt generators, outperforming full fine‑tuning on 2D image and 3D point‑cloud classification with only a fraction of the parameters [8]. Efficient ensemble of adapters groups multiple datasets, using a first‑order approximation of LoRA to estimate fine‑tuning outcomes and achieving higher average accuracy with modest additional FLOPs [9]. EEG‑GraphAdapter embeds a GNN‑based adapter into a frozen temporal backbone for EEG analysis, improving F1‑score by up to 16.1 % while limiting computational overhead [10].  \n\nPrompt‑based PEFT methods focus on learning soft prompts or prefixes that steer a frozen model. Prompt tuning learns continuous prompt embeddings that, when prepended to inputs, close the performance gap to full model tuning as model size grows beyond billions of parameters, also yielding robustness to domain shift [11]. Adaptive Prefix Tuning (APT) refines prefix vectors per layer via a gated mechanism, showing effectiveness on SuperGLUE and NER tasks [12]. Prefix‑Propagation conditions prefixes on prior hidden states to overcome degradation on long documents, using 50 % fewer parameters than standard prefix tuning while improving calibration [14]. PromptIntern internalizes recurrent prompts during fine‑tuning, reducing input tokens by over 90 % and cutting inference cost by 88 % on NL2Code benchmarks [15]. Embedding‑to‑Prefix (E2P) projects pre‑computed user embeddings into a single soft token prefix, enabling personalization with minimal overhead and preserving performance on dialogue and headline generation tasks [16].  \n\nRecent advances refine low‑rank adaptations for greater capacity and stability. DoRA decomposes pretrained weights into magnitude and direction, applying LoRA‑style updates only to directional components, thereby enhancing learning capacity without extra inference cost [17]. LoRA+ addresses the suboptimality of using a single learning rate for both low‑rank matrices by assigning distinct rates, yielding 1–2 % accuracy gains and up to 2× speed‑up at the same computational budget [18]. LoRA‑GA aligns the initialization of low‑rank adapters with full‑model gradients, achieving convergence speeds comparable to full fine‑tuning and performance improvements on GLUE, MT‑bench, GSM8K and Human‑Eval [19]. Flat‑LoRA selects adaptations situated in flat regions of the full‑parameter loss landscape via a Bayesian expectation loss, improving both in‑domain and out‑of‑domain generalization across reasoning, coding and dialogue tasks [20]. A comparative study of LoRA, IA³ and ReFT in low‑resource text classification finds that while all PEFT methods surpass full fine‑tuning, ReFT attains near‑LoRA performance with only about 3 % of the trainable parameters, highlighting the trade‑off between efficiency and accuracy [21].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -139,5 +160,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

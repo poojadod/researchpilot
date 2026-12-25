@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q15",
-  "words": 508,
-  "papers_cited": 8,
-  "seconds": 29.9,
-  "cost_usd": 0.003037,
+  "words": 576,
+  "papers_cited": 9,
+  "seconds": 10.4,
+  "cost_usd": 0.003416,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -13,17 +13,12 @@
     "arXiv:2305.16291"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.875,
-  "faithfulness": 0.875,
-  "pairs_judged": 8,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 9,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 8,
-      "id": "arXiv:2508.00410",
-      "claim": "**Co‑Reward** trains agents to align their responses with a contrastive agreement objective, rewarding generations that other models deem consistent while penalising divergent outputs ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.004568
+  "judge_cost_usd": 0.005208
 }

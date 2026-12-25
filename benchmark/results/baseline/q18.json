@@ -1,33 +1,33 @@
 {
   "system": "baseline",
   "question": "q18",
-  "seconds": 13.1,
-  "tokens_in": 20767,
-  "tokens_out": 1781,
-  "cost_usd": 0.004184,
+  "seconds": 9.4,
+  "tokens_in": 13527,
+  "tokens_out": 1495,
+  "cost_usd": 0.002926,
   "answer": {
-    "review": "Direct Preference Optimization (DPO) and Reinforcement Learning from Human Feedback (RLHF) are the two dominant paradigms for steering large language models toward human preferences. The canonical RLHF pipeline is described in the InstructGPT work, which first trains an explicit reward model from pairwise human judgments and then applies Proximal Policy Optimization to maximize the learned reward while penalizing divergence from the original policy [1]. A later RLHF system for a helpful‑and‑harmless assistant follows the same two‑stage design, emphasizing an iterative online loop that updates the reward model and policy weekly [5]. Both approaches rely on a separate reward model that is explicitly learned, and they report improvements in truthfulness and toxicity reduction relative to purely supervised fine‑tuning [1, 5].\n\nDPO reframes the same objective as a closed‑form classification problem that eliminates the explicit reward model and the reinforcement‑learning loop. By re‑parameterizing the reward as the log‑ratio of the preferred and dispreferred responses, DPO derives an optimal policy that can be reached with a simple binary‑cross‑entropy loss [2]. The authors show that DPO matches or exceeds PPO‑based RLHF on sentiment control, summarisation, and single‑turn dialogue, while requiring far less compute and no hyper‑parameter search [2]. Because DPO does not sample from the model during fine‑tuning, it also avoids the instability often reported for PPO [1].\n\nA series of follow‑up studies explore the limits and extensions of DPO. Cal‑DPO introduces a calibration step that rescales the implicit reward to be comparable with ground‑truth rewards, yielding measurable alignment gains on standard benchmarks [3]. Disentangling Length from Quality identifies a length‑exploitation bias in DPO‑trained models, linking it to out‑of‑distribution bootstrapping, and proposes a regulariser that reduces verbosity without harming overall quality [4]. The offset‑DPO variant (ODPO) augments the binary loss with a learned margin that reflects the strength of a human preference, improving performance especially when the dataset of preference pairs is small [7]. Token‑level DPO (TDPO) pushes the granularity to individual tokens, applying a forward KL constraint per token and a Bradley‑Terry reward, which the authors report surpasses both DPO and PPO on win‑rate metrics for sentiment generation and dialogue [8].\n\nComparative analyses of RLHF and DPO‑based methods highlight trade‑offs in generalisation. An empirical study of the implicit reward model induced by DPO finds that, while it fits the training pairs as well as an explicit reward model, its out‑of‑distribution accuracy drops by up to 7 % on shifted validation sets, suggesting limited generalisation compared with a traditional reward model [9]. Conversely, scaling‑law experiments on reward‑model over‑optimization show that RLHF can suffer from Goodhart‑type degradation when the KL penalty is insufficient, and that the severity scales smoothly with the size of the reward model [6]. These observations imply that DPO’s simpler objective may be more robust to over‑optimisation, but may also inherit the implicit reward’s narrower extrapolation ability.\n\nOverall, the literature indicates that DPO offers a computationally lightweight and stable alternative to RLHF, achieving comparable alignment performance on many tasks. However, the implicit reward’s limited generalisation and susceptibility to length bias remain active research topics, prompting extensions such as Cal‑DPO, ODPO, and TDPO. RLHF retains the advantage of an explicit, potentially more expressive reward model that can be audited and calibrated, yet it demands more engineering effort, hyper‑parameter tuning, and can be prone to reward‑model over‑optimization. Future work is expected to blend the strengths of both paradigms, for example by using DPO‑style closed‑form updates together with periodic explicit reward‑model checks.",
+    "review": "Direct Preference Optimization (DPO) has emerged as a streamlined alternative to the classic Reinforcement Learning from Human Feedback (RLHF) pipeline.  Whereas RLHF first trains a separate reward model on human‑generated preference rankings and then optimizes a language model with a reinforcement‑learning algorithm such as PPO, DPO eliminates the reward‑model step and directly maximizes the pairwise likelihood of preferred responses under a classification objective [6].  This conceptual simplification reduces engineering complexity and avoids the instability often reported for PPO‑based training [6].\n\nEmpirical work shows that DPO can reach or surpass RLHF performance on standard alignment benchmarks while using the same amount of human preference data.  Calibrated DPO (Cal‑DPO) improves alignment by rescaling the implicit rewards so that their magnitude matches that of the ground‑truth reward, thereby correcting the “relative‑only’’ bias of the original contrastive objective [1].  A self‑guided variant (SGDPO) further refines gradient flow with a pilot term, reporting consistent gains on multiple datasets [2].  These studies suggest that DPO’s direct likelihood formulation already captures much of the signal that RLHF extracts via an explicit reward model.\n\nNonetheless, DPO inherits distinct failure modes.  Because it operates on pairwise comparisons without an auxiliary reward signal, DPO can over‑optimize for proxy cues such as response length.  Park et al. demonstrate that DPO, like RLHF, exploits verbosity biases, and they propose a regularisation term that mitigates length‑driven exploitation while preserving quality [4].  Bias‑adjusted DPO (BA‑DPO) extends this analysis to systematic annotator biases (e.g., gender, ethnicity) and shows that adding per‑annotator bias parameters removes a large fraction of unwanted attribute shifts without increasing KL divergence [3].\n\nA broader perspective comes from Unified Preference Optimization (UPO), which explicitly decomposes human preferences from designer‑specified auxiliary objectives.  UPO retains DPO’s maximum‑likelihood core but augments it with additional loss terms, demonstrating that DPO can be combined with the flexibility of RL‑based methods while avoiding extra reward‑model training [5].  This unification highlights that the principal advantage of RLHF—its ability to incorporate non‑preference objectives—can be achieved within a DPO‑style framework.\n\nComparisons on non‑text modalities also illustrate DPO’s versatility.  Diffusion‑DPO adapts the DPO objective to text‑to‑image diffusion models, achieving higher human‑perceived visual quality than a baseline RLHF‑style fine‑tuning of Stable Diffusion [9].  The success of DPO in this setting reinforces its claim of a simpler, model‑agnostic alignment recipe.\n\nRLHF‑specific innovations continue to address data efficiency and reward shaping.  RLAIF replaces human‐generated preferences with those obtained from an off‑the‑shelf LLM, achieving performance comparable to RLHF while dramatically lowering labeling cost [7].  Dense Reward for Free exploits internal attention maps of the reward model to densify the otherwise sparse RLHF signal, stabilising training and accelerating convergence [8].  Both techniques underline that the RLHF pipeline can be enriched, yet they also illustrate why researchers seek a more direct method like DPO.\n\nOverall, DPO matches RLHF in alignment quality on many tasks, provides a more compact training pipeline, and sidesteps several instability sources inherent to PPO‑based RL.  Its limitations—biases toward length or annotator artifacts—are being actively mitigated through calibrated objectives and bias‑adjusted formulations.  Conversely, RLHF retains a proven capacity to embed arbitrary, non‑preference objectives via reward‑model engineering, a flexibility that DPO‑based methods are beginning to emulate through unified or auxiliary loss designs.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2203.02155",
-        "title": "Training language models to follow instructions with human feedback",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/d766bffc357127e0dc86dd69561d5aeb520d6f4c"
-      },
-      {
-        "n": 2,
-        "id": "arXiv:2305.18290",
-        "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/0d1c76d45afa012ded7ab741194baf142117c495"
-      },
-      {
-        "n": 3,
         "id": "arXiv:2412.14516",
         "title": "Cal-DPO: Calibrated Direct Preference Optimization for Language Model Alignment",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/68e64ff720c2a6cc2a306aacbeb6f04320ad9805"
+      },
+      {
+        "n": 2,
+        "id": "arXiv:2505.12435",
+        "title": "SGDPO: Self-Guided Direct Preference Optimization for Language Model Alignment",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3ffa8d486ceacbbf139f0fe69e6f1f59e78b35d1"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2609.35044",
+        "title": "BA-DPO: Bias-Adjusted Direct Preference Optimization for Language Model Alignment",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/3ea156cd156cecfcbbc9b3d6ebaa7353025900cb"
       },
       {
         "n": 4,
@@ -38,41 +38,41 @@
       },
       {
         "n": 5,
-        "id": "arXiv:2204.05862",
-        "title": "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/0286b2736a114198b25fb5553c671c33aed5d477"
+        "id": "arXiv:2405.17956",
+        "title": "Unified Preference Optimization: Language Model Alignment Beyond the Preference Frontier",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/126900598c17b4149d4836652116d578507f5033"
       },
       {
         "n": 6,
-        "id": "arXiv:2210.10760",
-        "title": "Scaling Laws for Reward Model Overoptimization",
+        "id": "arXiv:2203.02155",
+        "title": "Training language models to follow instructions with human feedback",
         "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/fb3dc5e20e0a71134ca916f0d6d8d41f01225b4b"
+        "url": "https://www.semanticscholar.org/paper/d766bffc357127e0dc86dd69561d5aeb520d6f4c"
       },
       {
         "n": 7,
-        "id": "arXiv:2402.10571",
-        "title": "Direct Preference Optimization with an Offset",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/ed81c644692ec88f59e287366c8cba619948295a"
+        "id": "arXiv:2309.00267",
+        "title": "RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/600ff4c4ae9fc506c86673c5ecce4fa90803e987"
       },
       {
         "n": 8,
-        "id": "arXiv:2404.11999",
-        "title": "Token-level Direct Preference Optimization",
+        "id": "arXiv:2402.00782",
+        "title": "Dense Reward for Free in Reinforcement Learning from Human Feedback",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/8f2254fb38cfc8f79524fd1cd2609124808f2c8c"
+        "url": "https://www.semanticscholar.org/paper/9732c864d1d4161fcb106f2961d9a80dd4fffc9a"
       },
       {
         "n": 9,
-        "id": "arXiv:2409.03650",
-        "title": "On the Limited Generalization Capability of the Implicit Reward Model Induced by Direct Preference Optimization",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/711774dbe2d14045c4df37b57b324d18e0fe5572"
+        "id": "arXiv:2311.12908",
+        "title": "Diffusion Model Alignment Using Direct Preference Optimization",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/f5275c61736781d236abe6700b822f1ea62f982e"
       }
     ],
-    "words": 553,
+    "words": 516,
     "papers_cited": 9,
     "unknown_citations": [],
     "made_up_ids": [],
@@ -83,5 +83,6 @@
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

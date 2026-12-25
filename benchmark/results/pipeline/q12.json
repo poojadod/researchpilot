@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q12",
-  "seconds": 42.4,
-  "tokens_in": 109305,
-  "tokens_out": 9449,
-  "cost_usd": 0.022065,
+  "seconds": 47.4,
+  "tokens_in": 81802,
+  "tokens_out": 6214,
+  "cost_usd": 0.015999,
   "answer": {
-    "review": "Chain‑of‑thought (CoT) prompting improves reasoning by asking language models to generate explicit intermediate steps before producing a final answer.  \n\nFoundational work shows that providing a few exemplars containing a reasoning chain enables large language models to solve arithmetic, commonsense, and symbolic tasks more accurately than direct answering, and that the effect becomes striking with models of sufficient scale [1].  A zero‑shot variant that prefixes the query with “Let’s think step by step” yields large gains on diverse benchmarks without any hand‑crafted examples [2].  Replacing the greedy decoding used in standard CoT with a self‑consistency strategy—sampling many reasoning paths and selecting the most frequent answer—further raises performance on several STEM datasets [3].  The Tree‑of‑Thought framework generalizes CoT by allowing the model to explore multiple “thought” branches, backtrack, and look ahead, thereby enhancing problem‑solving on planning‑heavy tasks [4].  Least‑to‑most prompting tackles hard‑to‑easy generalization by recursively breaking a difficult problem into simpler subproblems, achieving high accuracy on compositional benchmarks where standard CoT struggles [5].  \n\nMechanistic studies clarify how CoT can be induced automatically and extended to multimodal settings.  Auto‑CoT generates reasoning chains for demonstrations by prompting the model itself with “Let’s think step by step,” then selects diverse, high‑quality chains to form a few‑shot prompt, matching or exceeding manually crafted CoT [6].  In multimodal contexts, DDCoT divides responsibility between visual recognition and textual reasoning, inserting a negative‑space prompt to keep a critical attitude and integrating visual model outputs into the chain [7].  Analyses of the hidden mental process underlying grade‑school math solving reveal that large models develop step‑by‑step reasoning rather than merely memorizing templates, shedding light on why CoT improves accuracy [9].  \n\nEmpirical evaluations confirm that CoT yields measurable gains on newer, harder benchmarks.  On MMLU‑Pro, which augments the original MMLU with more reasoning‑centric questions, models that employ CoT achieve higher scores than direct answering, highlighting the benchmark’s demand for chain‑based reasoning [11].  LongBench v2 demonstrates that longer, structured reasoning improves accuracy on ultra‑long‑context multitasks, with a model using extended CoT surpassing human baselines [12].  Fine‑tuning smaller models on the CoT Collection—over 1.8 million rationales—endows them with step‑by‑step capabilities that raise zero‑shot and few‑shot performance on hard benchmarks [13].  Quantization studies show that aggressive bit‑width reductions can hurt reasoning accuracy, especially for models relying on long CoT sequences, while lossless quantization preserves performance [14].  Parameter‑efficient tuning of compact LLaMA and Gemma models on CoT solutions improves Ukrainian exam scores and even outperforms larger proprietary systems on the same tasks [15].  \n\nTheoretical analyses extend CoT beyond static prompting.  Instance‑adaptive zero‑shot CoT selects prompts tailored to each question by examining information flow from question to prompt and rationale, consistently improving math, logic, and commonsense results [16].  VeriCoT extracts formal logical forms from CoT traces and checks their consistency, identifying flawed reasoning and providing signals for self‑reflection and fine‑tuning that boost validity and accuracy [17].  A recent revisit finds that, for the strongest current models, traditional few‑shot CoT exemplars no longer raise performance beyond what a well‑phrased instruction achieves, suggesting a shift in how exemplars influence reasoning [18].  To reduce the computational cost of self‑consistency, Slim‑SC prunes redundant reasoning chains based on inter‑chain similarity, preserving or improving accuracy while cutting latency and GPU memory [19].  Prefix consistency leverages the stability of regenerated CoT prefixes as a reliability signal, enabling accurate answer weighting with far fewer generated tokens than majority voting [20].  \n\nTogether, these studies demonstrate that CoT prompting enhances reasoning by making latent stepwise processes explicit, offering both practical performance gains and a fertile ground for further algorithmic and theoretical development.",
+    "review": "Chain‑of‑thought (CoT) prompting enhances language‑model reasoning by explicitly eliciting intermediate steps rather than relying on a single output.  \n\nFoundational work shows that providing a few exemplars with step‑by‑step reasoning enables large models to solve arithmetic, commonsense and symbolic problems more accurately [1].  Sampling many reasoning paths and selecting the most consistent answer further boosts performance beyond greedy decoding [2].  When tasks are harder than the exemplars, breaking a problem into simpler sub‑problems and solving them sequentially improves easy‑to‑hard generalisation [3].  Automatic generation of CoT demonstrations using “Let’s think step by step” removes the need for manual crafting while preserving gains [4].  A plan‑and‑solve framework that first outlines subtasks then executes them addresses missing‑step errors and rivals few‑shot CoT accuracy [5].  \n\nMechanistic studies reveal how CoT interacts with external knowledge and model fidelity.  Interleaving retrieval with each reasoning sentence lets the model query relevant texts as its chain evolves, raising both retrieval quality and answer correctness [6].  Faithfulness analyses indicate that models sometimes rely heavily on the generated chain, but larger models tend to produce less faithful reasoning despite higher performance [7].  Long‑form CoT trajectories emerge when inference compute and reward‑shaping are scaled, enabling back‑tracking and error correction [8].  Compression techniques such as LightThinker condense intermediate thoughts, cutting memory and time while keeping accuracy comparable [9].  A step‑by‑step planning approach predicts the next required operation before generating the actual text, improving both correctness and interpretability of math‑word‑problem solutions [10].  \n\nScaling experiments confirm that CoT benefits grow with model size, instruction‑finetuning, and broader task coverage.  Instruction‑finetuning on thousands of tasks, including CoT data, markedly raises zero‑shot, few‑shot and CoT performance across benchmarks such as MMLU and MGSM [11].  Theoretically, bounded‑depth transformers cannot solve basic arithmetic without super‑polynomial size, yet constant‑size autoregressive models succeed when they generate CoT derivations, explaining the empirical gains [12].  Multilingual investigations show that larger reasoning models improve English‑to‑target CoT (“En‑CoT”) but lag in native‑language CoT (“Target‑CoT”), especially for long multi‑step math tasks [13].  Robustness tests demonstrate that reasoning traces generally survive perturbations, with larger models recovering better and early interventions causing greater degradation [14].  Token‑complexity analyses prove that many reasoning problems require a linear number of CoT tokens, matching observed scaling behaviour in state‑of‑the‑art models [15].  \n\nSubsequent variants refine the basic CoT paradigm.  Universal Self‑Consistency lets the model itself select the most consistent answer among multiple free‑form outputs, extending self‑consistency to open‑ended tasks [16].  Cross‑lingual prompting aligns representations across languages and, together with a multilingual self‑consistent ensemble, raises zero‑shot CoT accuracy beyond prior methods [17].  Logic‑guided prompting (LoT) injects symbolic verification steps such as reductio ad absurdum to reduce hallucinations and strengthen multi‑step reasoning [18].  Instance‑adaptive zero‑shot CoT tailors prompts per example by analysing information flow from question to rationale, yielding consistent gains on math, logic and commonsense benchmarks [19].  Dynamic Self‑Consistency further leverages sampled reasoning paths to achieve efficient sampling without sacrificing performance [20].",
     "sources": [
       {
         "n": 1,
@@ -17,126 +17,140 @@
       },
       {
         "n": 2,
-        "id": "arXiv:2205.11916",
-        "title": "Large Language Models are Zero-Shot Reasoners",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/e7ad08848d5d7c5c47673ffe0da06af443643bda"
-      },
-      {
-        "n": 3,
         "id": "arXiv:2203.11171",
         "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
         "year": 2022,
         "url": "https://www.semanticscholar.org/paper/5f19ae1135a9500940978104ec15a5b8751bc7d2"
       },
       {
-        "n": 4,
-        "id": "arXiv:2305.10601",
-        "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/2f3822eb380b5e753a6d579f31dfc3ec4c4a0820"
-      },
-      {
-        "n": 5,
+        "n": 3,
         "id": "arXiv:2205.10625",
         "title": "Least-to-Most Prompting Enables Complex Reasoning in Large Language Models",
         "year": 2022,
         "url": "https://www.semanticscholar.org/paper/5437e8adab596d7294124c0e798708e050e25321"
       },
       {
-        "n": 6,
+        "n": 4,
         "id": "arXiv:2210.03493",
         "title": "Automatic Chain of Thought Prompting in Large Language Models",
         "year": 2022,
         "url": "https://www.semanticscholar.org/paper/90350aa626bed47b02d0c162462e5b0ca82be6b2"
       },
       {
-        "n": 7,
-        "id": "arXiv:2310.16436",
-        "title": "DDCoT: Duty-Distinct Chain-of-Thought Prompting for Multimodal Reasoning in Language Models",
+        "n": 5,
+        "id": "arXiv:2305.04091",
+        "title": "Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/f8b8f926bbfa327c86c40796131fe2695db81126"
+        "url": "https://www.semanticscholar.org/paper/62176de125738e3b95850d1227bac81fd646b78e"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2212.10509",
+        "title": "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/f208ea909fa7f54fea82def9a92fd81dfc758c39"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2307.13702",
+        "title": "Measuring Faithfulness in Chain-of-Thought Reasoning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/827afa7dd36e4afbb1a49c735bfbb2c69749756e"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2502.03373",
+        "title": "Demystifying Long Chain-of-Thought Reasoning in LLMs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/45e1c99a1c8935bf137c0b51a08a03ffb6821993"
       },
       {
         "n": 9,
-        "id": "arXiv:2407.20311",
-        "title": "Physics of Language Models: Part 2.1, Grade-School Math and the Hidden Reasoning Process",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/fec3d7e1272d640eddd55307127bebf4fa55ac33"
+        "id": "arXiv:2502.15589",
+        "title": "LightThinker: Thinking Step-by-Step Compression",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f68c15c1411572833bc31015c19384f1c92cecbe"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2306.00784",
+        "title": "Interpretable Math Word Problem Solution Generation via Step-by-step Planning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/7b2e65d6bf63217d32c651b514daf02a5a1661b9"
       },
       {
         "n": 11,
-        "id": "arXiv:2406.01574",
-        "title": "MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/1406bb4cb6801bc4767b661308118c888a9b09da"
+        "id": "arXiv:2210.11416",
+        "title": "Scaling Instruction-Finetuned Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/cdbd4f9b6ab2e2fd1ddf5400d5ed2c18960635d1"
       },
       {
         "n": 12,
-        "id": "arXiv:2412.15204",
-        "title": "LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/06796ca506bb28419a734f777f069ea2f42c1eb9"
+        "id": "arXiv:2305.15408",
+        "title": "Towards Revealing the Mystery behind Chain of Thought: a Theoretical Perspective",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/c2260403fd5cb2de73491323433e48b6ec36872c"
       },
       {
         "n": 13,
-        "id": "arXiv:2305.14045",
-        "title": "The CoT Collection: Improving Zero-shot and Few-shot Learning of Language Models via Chain-of-Thought Fine-Tuning",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/0744580e75a74357e466a57082c85cb42f548aa9"
+        "id": "arXiv:2508.14828",
+        "title": "Long Chain-of-Thought Reasoning Across Languages",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a8c156f15b5eb1fb8a117cfcf773423346b9840a"
       },
       {
         "n": 14,
-        "id": "arXiv:2504.04823",
-        "title": "Quantization Hurts Reasoning? An Empirical Study on Quantized Reasoning Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/614d0ee54c326548a48866ab3234852a06f40de9"
+        "id": "arXiv:2602.07470",
+        "title": "Are Reasoning LLMs Robust to Interventions on Their Chain-of-Thought?",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/18e9d3c0ae8287aa6c251844161ad3b9c954acee"
       },
       {
         "n": 15,
-        "id": "arXiv:2503.13988",
-        "title": "Empowering Smaller Models: Tuning LLaMA and Gemma with Chain-of-Thought for Ukrainian Exam Tasks",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/99a5974a72ea5d7adf2682fdd2c27c1f485c493f"
+        "id": "arXiv:2602.02909",
+        "title": "Reasoning about Reasoning: BAPO Bounds on Chain-of-Thought Token Complexity in LLMs",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/e914799832846a73809af8b788cd60d3ed002bb7"
       },
       {
         "n": 16,
+        "id": "arXiv:2311.17311",
+        "title": "Universal Self-Consistency for Large Language Model Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/5f66d1a667eec13b5d337c3fc5619bcef95092bd"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2310.14799",
+        "title": "Cross-lingual Prompting: Improving Zero-shot Chain-of-Thought Reasoning across Languages",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/4a99be7d5e0fbbdb28914bd5e96df26949ecb75e"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:2309.13339",
+        "title": "Enhancing Zero-Shot Chain-of-Thought Reasoning in Large Language Models through Logic",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/eed2a631d672a4130407f8d69a0ad9118a1e6e7d"
+      },
+      {
+        "n": 19,
         "id": "arXiv:2409.20441",
         "title": "Instance-adaptive Zero-shot Chain-of-Thought Prompting",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/d0da6b0d60d6400e24368d80c5412026a403997e"
       },
       {
-        "n": 17,
-        "id": "arXiv:2511.04662",
-        "title": "VeriCoT: Neuro-symbolic Chain-of-Thought Validation via Logical Consistency Checks",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/6d2282be863dce7834a11fb3e9cb83a879d0d142"
-      },
-      {
-        "n": 18,
-        "id": "arXiv:2506.14641",
-        "title": "Revisiting Chain-of-Thought Prompting: Zero-shot Can Be Stronger than Few-shot",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/63917b69c838c109f3e83c65f0ec8d04e01079ab"
-      },
-      {
-        "n": 19,
-        "id": "arXiv:2509.13990",
-        "title": "Slim-SC: Thought Pruning for Efficient Scaling with Self-Consistency",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/5e2ac18334af51aa36fa619316d687ef74778306"
-      },
-      {
         "n": 20,
-        "id": "arXiv:2605.07654",
-        "title": "Reliable Chain-of-Thought via Prefix Consistency",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/34e287484311913c7e1a378d915663b06d8237c3"
+        "id": "DOI:10.48550/arxiv.2408.17017",
+        "title": "Dynamic Self-Consistency: Leveraging Reasoning Paths for Efficient LLM Sampling",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/3bf29791bd995d17ef0b1e1b876260fa93f2a51b"
       }
     ],
-    "words": 567,
-    "papers_cited": 18,
+    "words": 457,
+    "papers_cited": 20,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -145,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Chain‑of‑thought (CoT) prompting improves reasoning by asking language models to generate explicit intermediate steps before producing a final answer.  \n\nFoundational work shows that providing a few exemplars containing a reasoning chain enables large language models to solve arithmetic, commonsense, and symbolic tasks more accurately than direct answering, and that the effect becomes striking with models of sufficient scale [1].  A zero‑shot variant that prefixes the query with “Let’s think step by step” yields large gains on diverse benchmarks without any hand‑crafted examples [2].  Replacing the greedy decoding used in standard CoT with a self‑consistency strategy—sampling many reasoning paths and selecting the most frequent answer—further raises performance on several STEM datasets [3].  The Tree‑of‑Thought framework generalizes CoT by allowing the model to explore multiple “thought” branches, backtrack, and look ahead, thereby enhancing problem‑solving on planning‑heavy tasks [4].  Least‑to‑most prompting tackles hard‑to‑easy generalization by recursively breaking a difficult problem into simpler subproblems, achieving high accuracy on compositional benchmarks where standard CoT struggles [5].  \n\nMechanistic studies clarify how CoT can be induced automatically and extended to multimodal settings.  Auto‑CoT generates reasoning chains for demonstrations by prompting the model itself with “Let’s think step by step,” then selects diverse, high‑quality chains to form a few‑shot prompt, matching or exceeding manually crafted CoT [6].  In multimodal contexts, DDCoT divides responsibility between visual recognition and textual reasoning, inserting a negative‑space prompt to keep a critical attitude and integrating visual model outputs into the chain [7].  Analyses of the hidden mental process underlying grade‑school math solving reveal that large models develop step‑by‑step reasoning rather than merely memorizing templates, shedding light on why CoT improves accuracy [9].  \n\nEmpirical evaluations confirm that CoT yields measurable gains on newer, harder benchmarks.  On MMLU‑Pro, which augments the original MMLU with more reasoning‑centric questions, models that employ CoT achieve higher scores than direct answering, highlighting the benchmark’s demand for chain‑based reasoning [11].  LongBench v2 demonstrates that longer, structured reasoning improves accuracy on ultra‑long‑context multitasks, with a model using extended CoT surpassing human baselines [12].  Fine‑tuning smaller models on the CoT Collection—over 1.8 million rationales—endows them with step‑by‑step capabilities that raise zero‑shot and few‑shot performance on hard benchmarks [13].  Quantization studies show that aggressive bit‑width reductions can hurt reasoning accuracy, especially for models relying on long CoT sequences, while lossless quantization preserves performance [14].  Parameter‑efficient tuning of compact LLaMA and Gemma models on CoT solutions improves Ukrainian exam scores and even outperforms larger proprietary systems on the same tasks [15].  \n\nTheoretical analyses extend CoT beyond static prompting.  Instance‑adaptive zero‑shot CoT selects prompts tailored to each question by examining information flow from question to prompt and rationale, consistently improving math, logic, and commonsense results [16].  VeriCoT extracts formal logical forms from CoT traces and checks their consistency, identifying flawed reasoning and providing signals for self‑reflection and fine‑tuning that boost validity and accuracy [17].  A recent revisit finds that, for the strongest current models, traditional few‑shot CoT exemplars no longer raise performance beyond what a well‑phrased instruction achieves, suggesting a shift in how exemplars influence reasoning [18].  To reduce the computational cost of self‑consistency, Slim‑SC prunes redundant reasoning chains based on inter‑chain similarity, preserving or improving accuracy while cutting latency and GPU memory [19].  Prefix consistency leverages the stability of regenerated CoT prefixes as a reliability signal, enabling accurate answer weighting with far fewer generated tokens than majority voting [20].  \n\nTogether, these studies demonstrate that CoT prompting enhances reasoning by making latent stepwise processes explicit, offering both practical performance gains and a fertile ground for further algorithmic and theoretical development.",
+    "first_draft": "Chain‑of‑thought (CoT) prompting enhances language‑model reasoning by explicitly eliciting intermediate steps rather than relying on a single output.  \n\nFoundational work shows that providing a few exemplars with step‑by‑step reasoning enables large models to solve arithmetic, commonsense and symbolic problems more accurately [1].  Sampling many reasoning paths and selecting the most consistent answer further boosts performance beyond greedy decoding [2].  When tasks are harder than the exemplars, breaking a problem into simpler sub‑problems and solving them sequentially improves easy‑to‑hard generalisation [3].  Automatic generation of CoT demonstrations using “Let’s think step by step” removes the need for manual crafting while preserving gains [4].  A plan‑and‑solve framework that first outlines subtasks then executes them addresses missing‑step errors and rivals few‑shot CoT accuracy [5].  \n\nMechanistic studies reveal how CoT interacts with external knowledge and model fidelity.  Interleaving retrieval with each reasoning sentence lets the model query relevant texts as its chain evolves, raising both retrieval quality and answer correctness [6].  Faithfulness analyses indicate that models sometimes rely heavily on the generated chain, but larger models tend to produce less faithful reasoning despite higher performance [7].  Long‑form CoT trajectories emerge when inference compute and reward‑shaping are scaled, enabling back‑tracking and error correction [8].  Compression techniques such as LightThinker condense intermediate thoughts, cutting memory and time while keeping accuracy comparable [9].  A step‑by‑step planning approach predicts the next required operation before generating the actual text, improving both correctness and interpretability of math‑word‑problem solutions [10].  \n\nScaling experiments confirm that CoT benefits grow with model size, instruction‑finetuning, and broader task coverage.  Instruction‑finetuning on thousands of tasks, including CoT data, markedly raises zero‑shot, few‑shot and CoT performance across benchmarks such as MMLU and MGSM [11].  Theoretically, bounded‑depth transformers cannot solve basic arithmetic without super‑polynomial size, yet constant‑size autoregressive models succeed when they generate CoT derivations, explaining the empirical gains [12].  Multilingual investigations show that larger reasoning models improve English‑to‑target CoT (“En‑CoT”) but lag in native‑language CoT (“Target‑CoT”), especially for long multi‑step math tasks [13].  Robustness tests demonstrate that reasoning traces generally survive perturbations, with larger models recovering better and early interventions causing greater degradation [14].  Token‑complexity analyses prove that many reasoning problems require a linear number of CoT tokens, matching observed scaling behaviour in state‑of‑the‑art models [15].  \n\nSubsequent variants refine the basic CoT paradigm.  Universal Self‑Consistency lets the model itself select the most consistent answer among multiple free‑form outputs, extending self‑consistency to open‑ended tasks [16].  Cross‑lingual prompting aligns representations across languages and, together with a multilingual self‑consistent ensemble, raises zero‑shot CoT accuracy beyond prior methods [17].  Logic‑guided prompting (LoT) injects symbolic verification steps such as reductio ad absurdum to reduce hallucinations and strengthen multi‑step reasoning [18].  Instance‑adaptive zero‑shot CoT tailors prompts per example by analysing information flow from question to rationale, yielding consistent gains on math, logic and commonsense benchmarks [19].  Dynamic Self‑Consistency further leverages sampled reasoning paths to achieve efficient sampling without sacrificing performance [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

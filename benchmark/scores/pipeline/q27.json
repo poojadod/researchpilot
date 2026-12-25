@@ -1,32 +1,33 @@
 {
   "system": "pipeline",
   "question": "q27",
-  "words": 464,
-  "papers_cited": 18,
-  "seconds": 66.8,
-  "cost_usd": 0.028856,
+  "words": 549,
+  "papers_cited": 17,
+  "seconds": 40.4,
+  "cost_usd": 0.025803,
   "citation_validity": 1.0,
   "coverage": 0.6666666666666666,
   "missed_must_cite": [
     "arXiv:2201.11903"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.8888888888888888,
-  "faithfulness": 0.8888888888888888,
-  "pairs_judged": 18,
+  "citation_accuracy": 0.8823529411764706,
+  "faithfulness": 0.8823529411764706,
+  "pairs_judged": 17,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 4,
-      "id": "arXiv:2111.02080",
-      "claim": "In‑context learning can be interpreted as implicit Bayesian inference, where a model infers a latent document‑level concept from coherent pretraining data and leverages a shared latent concept across prompt examples ."
+      "n": 12,
+      "id": "arXiv:2507.16003",
+      "claim": "The transformer block’s self‑attention combined with an MLP implicitly enacts a low‑rank weight update that mirrors explicit gradient‑based learning, providing a mechanistic explanation for rapid context‑driven adaptation ."
     },
     {
       "n": 19,
-      "id": "arXiv:2302.04931",
-      "claim": "Scaling up the number of demonstrations with efficient long‑context architectures further raises accuracy, with optimal performance emerging after tens of thousands of examples ."
+      "id": "DOI:10.1109/fie61694.2024.10893499",
+      "claim": "Gemini) and deliberate prompt engineering influence response quality, highlighting the broader relevance of prompt strategies across domains ."
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.009902
+  "judge_cost_usd": 0.009764
 }

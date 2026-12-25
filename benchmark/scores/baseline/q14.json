@@ -1,23 +1,39 @@
 {
   "system": "baseline",
   "question": "q14",
-  "words": 513,
-  "papers_cited": 9,
-  "seconds": 16.7,
-  "cost_usd": 0.002178,
+  "words": 529,
+  "papers_cited": 10,
+  "seconds": 31.1,
+  "cost_usd": 0.003209,
   "citation_validity": 1.0,
-  "coverage": 0.0,
+  "coverage": 0.3333333333333333,
   "missed_must_cite": [
     "arXiv:2307.16789",
-    "arXiv:2302.04761",
     "arXiv:2305.15334"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 9,
+  "citation_accuracy": 0.7272727272727273,
+  "faithfulness": 0.7272727272727273,
+  "pairs_judged": 11,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2502.12961",
+      "claim": "MeCo quantifies internal confidence signals and uses them as a proxy for “I don’t know”, triggering tool usage only when the model’s self‑assessment indicates low competence ."
+    },
+    {
+      "n": 4,
+      "id": "arXiv:2512.15834",
+      "claim": "**Speculative Tool Calls** introduces a system‑level optimization that speculates likely tool invocations ahead of time and caches them, achieving several hundred tokens‑per‑second speedups while preserving the correctness of tool‑augmented reasoning ."
+    },
+    {
+      "n": 10,
+      "id": "arXiv:2510.20036",
+      "claim": "At the algorithmic level, **Chain‑of‑Abstraction** trains models to first generate abstract reasoning chains and then fill them with concrete tool results, enabling parallel decoding and reducing inference latency by roughly 1.4× compared with naïve sequential tool calls ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005367
+  "judge_cost_usd": 0.00691
 }

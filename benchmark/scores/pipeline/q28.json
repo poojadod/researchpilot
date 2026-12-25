@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q28",
-  "words": 592,
-  "papers_cited": 20,
-  "seconds": 78.2,
-  "cost_usd": 0.018735,
+  "words": 512,
+  "papers_cited": 18,
+  "seconds": 28.0,
+  "cost_usd": 0.022655,
   "citation_validity": 1.0,
   "coverage": 0.3333333333333333,
   "missed_must_cite": [
@@ -12,11 +12,33 @@
     "arXiv:1503.02531"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
-  "pairs_judged": 20,
+  "citation_accuracy": 0.7777777777777778,
+  "faithfulness": 0.7777777777777778,
+  "pairs_judged": 18,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 5,
+      "id": "arXiv:2106.01023",
+      "claim": "A multi‑teacher approach (MT‑BERT) jointly fine‑tunes several teachers and transfers hidden‑state and soft‑label knowledge, improving student quality beyond single‑teacher limits ."
+    },
+    {
+      "n": 6,
+      "id": "arXiv:2306.10687",
+      "claim": "A recent taxonomy separates response‑based, feature‑based and relation‑based KD, outlining how each extracts different aspects of teacher knowledge ."
+    },
+    {
+      "n": 8,
+      "id": "arXiv:2602.11157",
+      "claim": "Response‑based distillation of refusal behavior can unintentionally raise jailbreak success rates unless “boundary” refusals are removed, illustrating safety‑related trade‑offs ."
+    },
+    {
+      "n": 9,
+      "id": "arXiv:2509.25100",
+      "claim": "ORPO‑Distill formulates cross‑architecture LLM distillation as a preference‑optimization task using an odds‑ratio objective and mixed‑policy student traces, outperforming standard black‑box baselines ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.011433
+  "judge_cost_usd": 0.011117
 }

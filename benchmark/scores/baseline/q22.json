@@ -1,34 +1,23 @@
 {
   "system": "baseline",
   "question": "q22",
-  "words": 489,
+  "words": 437,
   "papers_cited": 8,
-  "seconds": 12.8,
-  "cost_usd": 0.002323,
+  "seconds": 14.4,
+  "cost_usd": 0.004276,
   "citation_validity": 1.0,
-  "coverage": 0.0,
+  "coverage": 0.3333333333333333,
   "missed_must_cite": [
     "arXiv:2009.03300",
-    "arXiv:2206.04615",
     "arXiv:2211.09110"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.875,
-  "faithfulness": 0.875,
-  "pairs_judged": 16,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 5,
-      "id": "arXiv:2407.10362",
-      "claim": "Success on its “more difficult” tasks is posited to correspond to a useful research assistant for tasks such as protocol planning ."
-    },
-    {
-      "n": 6,
-      "id": "arXiv:2506.19468",
-      "claim": "The authors introduce Multilingual Consistency (MLC) as a complementary metric to accuracy, facilitating fine‑grained analysis of cross‑lingual transfer ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.008651
+  "judge_cost_usd": 0.006028
 }

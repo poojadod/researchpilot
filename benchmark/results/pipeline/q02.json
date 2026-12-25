@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q02",
-  "seconds": 49.6,
-  "tokens_in": 159732,
-  "tokens_out": 9174,
-  "cost_usd": 0.029464,
+  "seconds": 39.7,
+  "tokens_in": 67597,
+  "tokens_out": 8144,
+  "cost_usd": 0.015026,
   "answer": {
-    "review": "Dense neural retrievers have emerged as an alternative to traditional sparse methods such as BM25, prompting systematic investigation of their relative strengths and limitations.  \n\nFoundational work introduced dense representations for open‑domain passage retrieval and demonstrated that a simple dual‑encoder can replace TF‑IDF or BM25 while achieving higher top‑20 accuracy on multiple QA benchmarks [1]. Subsequent systems such as ColBERT showed that late‑interaction architectures enable pre‑computing document embeddings and still retain fine‑grained similarity, yielding retrieval speed orders of magnitude faster than earlier BERT‑based rerankers [2]. Training improvements were later highlighted by ANCE, which samples realistic hard negatives from an ANN index, narrowing the gap between dense and sparse baselines and nearly matching sparse‑retrieval‑plus‑BERT reranking in accuracy while offering roughly 100× speed‑up [3]. RocketQA further addressed dual‑encoder training challenges with cross‑batch negatives, denoised hard negatives, and data augmentation, reporting sizable gains on MSMARCO and Natural Questions [4]. Unsupervised pre‑training via coCondenser showed that corpus‑level contrastive learning can eliminate extensive data engineering and large‑batch requirements, attaining performance comparable to heavily engineered dense systems [5].  \n\nEffectiveness comparisons reveal both gaps and complementarities. SPAR introduced a lexical component that enables a dense retriever to imitate BM25’s phrase and rare‑entity matching, yielding superior results on QA, passage, and out‑of‑domain benchmarks [6]. A classifier‑based approach demonstrated that many queries can be answered by BM25 alone, allowing selective use of dense or hybrid strategies to preserve utility while reducing GPU calls [7]. Reasoning‑aware dense models (RaDeR) trained on mathematical problem‑solving data were reported to surpass BM25 when queries consist of chain‑of‑thought reasoning steps [8]. A systematic evaluation of lexical, dense, and hybrid pipelines for retrieval‑augmented generation found that dense sentence‑transformer encoders significantly improve nDCG and early precision over BM25, while hybrid reciprocal‑rank fusion adds recall without substantially increasing ranking accuracy [9]. Hybrid search schemes that combine neural and symbolic indices were shown to raise initial‑retrieval recall with only modest overhead [10].  \n\nEfficiency and scalability studies quantify the operational trade‑offs of dense versus sparse approaches. In biomedical QA, BM25 provided stable sub‑100 ms retrieval latency, whereas dense rerankers such as MedCPT dominated the computational cost, guiding a retrieval‑depth selection that balanced accuracy, recall, and response time [11]. Multi‑vector dense retrieval incurs higher memory and latency, but techniques like PLAID’s centroid representation and the EMVB framework reduce footprint by up to 1.8× and accelerate query processing by up to 2.8× without sacrificing accuracy [12]. Separating query and passage encoders—using a small transformer or an incremental RNN for queries—achieved latency reductions of 12× to 38× with only minor drops in MRR on MS MARCO [13]. AgentIR introduced a workload‑adaptive cascade that skips the dense channel for queries where BM25’s margin is sufficient, delivering up to 11× faster retrieval and higher concurrency while maintaining parity with lexical baselines [14]. Evaluations of chunking strategies highlighted that simpler methods often match the effectiveness of more complex ones, and that operational costs (throughput, latency, memory) vary strongly with embedding model, corpus size, and target metric [15].  \n\nHybrid and trade‑off strategies aim to combine the semantic coverage of dense vectors with the exact‑match efficiency of sparse ones. A graph‑based ANNS algorithm for dense‑sparse hybrid vectors aligns distance distributions to improve accuracy by 1%–9% and adopts an adaptive two‑stage computation that first evaluates dense distances before hybrid refinement, achieving roughly 2.1× speed‑up and 8.9×–11.7× higher throughput at equal accuracy compared to naïve hybrid implementations [16]. These findings collectively illustrate that dense retrievers can surpass BM25 on semantic and reasoning tasks, yet sparse methods retain advantages in phrase matching, latency, and resource consumption, motivating adaptive and hybrid designs that exploit the complementary properties of both paradigms.",
+    "review": "Dense neural retrievers have emerged as an alternative to traditional lexical methods such as BM25, prompting a growing body of work that directly contrasts their retrieval behavior.  \n\nFoundational research demonstrates that dense passage retrieval can surpass BM25 on open‑domain QA tasks: a dual‑encoder model trained on a modest set of question–passage pairs outperforms a strong Lucene‑BM25 baseline by 9 %–19 % in top‑20 passage accuracy [1]. Training‑side improvements further close the gap with sparse‑plus‑BERT reranking; the ANCE mechanism constructs realistic hard negatives from an ANN index, enabling a BERT‑Siamese dense retriever to “nearly match the accuracy of sparse‑retrieval‑and‑BERT‑reranking” while delivering roughly 100× speed‑up [2]. Optimized training pipelines such as RocketQA add cross‑batch negatives, denoised hard negatives, and data augmentation, yielding dense retrievers that “significantly outperforms previous state‑of‑the‑art models” on MSMARCO and Natural Questions [3]. A topic‑aware sampling strategy (TAS‑Balanced) trains a lightweight six‑layer dense model on a single GPU and reports “outperform[ing] BM25 by 44 %” on NDCG@10, as well as superior recall across cutoffs [4]. Unsupervised pre‑training with coCondenser produces dense embeddings that achieve “comparable performance to RocketQA” without heavy data engineering [5].  \n\nEffectiveness‑oriented benchmarks reveal situations where BM25 remains competitive or superior. In a financial QA suite containing mixed text‑and‑table documents, BM25 “outperforms state‑of‑the‑art dense retrieval” on those heterogeneous files [6]. A study of sparse‑dense fusion on corporate 10‑K filings shows that a “compact dense encoder” combined with BM25 improves Hit@10 by roughly 28 % over either component, yet adaptive per‑query weighting fails to yield reliable gains [7]. Korean‑only experiments report that “Korean BM25 can obtain the highest score” for morpheme‑based tokenization, while DPR (a dense retriever) merely “has more sub‑tokens” without clear superiority [8]. The HAKARI‑Bench framework enables same‑condition comparisons across five retrieval families, reproducing official rankings and thereby supporting systematic dense vs. sparse evaluations [9]. In Japanese legal document retrieval, an end‑to‑end dense‑only pipeline achieves a “5.74 % improvement in Recall@10 and an 11 % gain in nDCG@10 over the strongest baseline,” suggesting dense methods can exceed the best sparse alternatives in specialized domains [10].  \n\nScalability analyses highlight divergent efficiency profiles. Learning term‑discrimination values with shallow neural nets can make BM25 “up to 3 times faster” while preserving or improving nDCG and recall [11]. For speculative decoding, Dense Retrieval for Speculative Decoding (DReSD) reports “87 % higher acceptance rates, 65 % longer accepted tokens and 19 % faster generation speeds” compared with the dominant sparse REST approach [12]. Multi‑vector dense systems such as EMVB achieve “up to 2.8× faster” query processing and a 1.8× memory reduction without loss of accuracy [13]. Separating query encoding into a small transformer or RNN reduces latency by ≈12× (or ≈38×) with only modest drops in MRR@10, illustrating practical latency‑quality trade‑offs for dense pipelines [14]. A large‑scale scaling study finds that, as corpus size grows, BM25 “overtakes” dense methods around 10 million tokens and “anchors the low‑cost end of the Pareto frontier,” whereas dense retrieval remains efficient but less accurate at scale [15].  \n\nHybrid approaches seek to combine the complementary strengths of sparse and dense signals. On a medical cystic fibrosis benchmark, a hybrid model integrating classic bag‑of‑words vectors with SPECTER2 dense embeddings “yields significantly better results” than either method alone [16]. A graph‑based ANNS algorithm for dense‑sparse hybrid vectors improves accuracy by 1 %–9 % through distribution alignment and gains ≈2.1× speed‑up via an adaptive two‑stage computation, achieving 8.9×–11.7× higher throughput at equal accuracy compared with existing hybrid searches [17]. These studies collectively suggest that while dense neural retrievers can surpass BM25 in many settings, sparse methods retain advantages in certain domains, large‑scale scenarios, and when efficiently combined in hybrid systems.",
     "sources": [
       {
         "n": 1,
@@ -17,24 +17,24 @@
       },
       {
         "n": 2,
-        "id": "arXiv:2004.12832",
-        "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/60b8ad6177230ad5402af409a6edb5af441baeb4"
-      },
-      {
-        "n": 3,
         "id": "arXiv:2007.00808",
         "title": "Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval",
         "year": 2020,
         "url": "https://www.semanticscholar.org/paper/c9b8593db099869fe7254aa1fa53f3c9073b0176"
       },
       {
-        "n": 4,
+        "n": 3,
         "id": "arXiv:2010.08191",
         "title": "RocketQA: An Optimized Training Approach to Dense Passage Retrieval for Open-Domain Question Answering",
         "year": 2020,
         "url": "https://www.semanticscholar.org/paper/f2c1ab4e850ad89bd6b6b9908e12a4151d152070"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2104.06967",
+        "title": "Efficiently Teaching an Effective Dense Retriever with Balanced Topic Aware Sampling",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/4deed74a3eee7e629dce2b8ef1e437ca74b2e64a"
       },
       {
         "n": 5,
@@ -45,84 +45,91 @@
       },
       {
         "n": 6,
-        "id": "arXiv:2110.06918",
-        "title": "Salient Phrase Aware Dense Retrieval: Can a Dense Retriever Imitate a Sparse One?",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/3f90c820417b4a770bbf74cd0bd7da0ded91f63b"
+        "id": "arXiv:2604.01733",
+        "title": "From BM25 to Corrective RAG: Benchmarking Retrieval Strategies for Text-and-Table Documents",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/2d0b4b34f319de8da4296b1853d2f4903d71a75c"
       },
       {
         "n": 7,
-        "id": "arXiv:2109.10739",
-        "title": "Predicting Efficiency/Effectiveness Trade-offs for Dense vs. Sparse Retrieval Strategy Selection",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/521820e4f69e02fd3b0accb03235b3d8aa702b59"
+        "id": "arXiv:2608.00183",
+        "title": "Evidence-Unit Fairness and the Limits of Query-Adaptive Sparse-Dense Fusion in Financial Document Retrieval",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/e612faf10c3f8d204722b28807c8e6a1fdfebe3a"
       },
       {
         "n": 8,
-        "id": "arXiv:2505.18405",
-        "title": "RaDeR: Reasoning-aware Dense Retrieval Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/cf3563b8d71a75cc86a82f8f6c12714d423736cb"
+        "id": "DOI:10.1109/icaci58115.2023.10146145",
+        "title": "Performance Comparison of Passage Retrieval Models according to Korean Language Tokenization Methods",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ffb1331803ba9c128829552a5a954853e6edfc4d"
       },
       {
         "n": 9,
-        "id": "DOI:10.1109/punecon67554.2025.11379254",
-        "title": "Evaluating Lexical, Dense, and Hybrid Retrieval Pipelines for RAG",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/b1632c72effb47064cc7a9046bc0a83be07ad0d6"
+        "id": "arXiv:2606.22778",
+        "title": "HAKARI-Bench: A Lightweight Benchmark for Comparing Retrieval Architectures and Efficiency Settings under Unified Conditions",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/b242adbe5ff27af906a1fdc98cadf1259547de91"
       },
       {
         "n": 10,
-        "id": "arXiv:1806.10869",
-        "title": "Beyond Precision: A Study on Recall of Initial Retrieval with Neural Representations",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/1f4a0416760cfeab6b77d00eb8ab99895a763290"
+        "id": "DOI:10.48084/etasr.12111",
+        "title": "Optimizing Multi-Stage Language Models for Effective Japanese Legal Document Retrieval",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/dcc13addf5a8e017a498771962b5176b5793b079"
       },
       {
         "n": 11,
-        "id": "arXiv:2505.07917",
-        "title": "Efficient and Reproducible Biomedical Question Answering Using Retrieval Augmented Generation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/0f8446ae0441b3f4cd5e5db05d667ad67c572ec2"
+        "id": "arXiv:2004.11759",
+        "title": "Learning Term Discrimination",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/46d0c0b0866e8bd83c412c7e65b3d66acf2ddfa4"
       },
       {
         "n": 12,
+        "id": "arXiv:2502.15572",
+        "title": "DReSD: Dense Retrieval for Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/08da40e090b58f9d3de72adfffa7356377224487"
+      },
+      {
+        "n": 13,
         "id": "arXiv:2404.02805",
         "title": "Efficient Multi-Vector Dense Retrieval Using Bit Vectors",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/d82db52798136a5b319f68ec4f5194921a3b721b"
       },
       {
-        "n": 13,
+        "n": 14,
         "id": "DOI:10.18653/v1/2024.findings-naacl.4",
         "title": "Extremely efficient online query encoding for dense retrieval",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/cee38065b05b5b889a671123701dd574b37abdde"
       },
       {
-        "n": 14,
-        "id": "arXiv:2605.25092",
-        "title": "AgentIR: A Workload-Adaptive Cascade Retrieval Substrate for Long-Term Conversational Memory",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/bf5b9798f8d42bfeea81579e92d61e05826677bd"
-      },
-      {
         "n": 15,
-        "id": "arXiv:2608.16586",
-        "title": "When Is Complex Chunking Worth It? A Multi-Objective Evaluation of Chunking Methods at Scale",
+        "id": "arXiv:2607.26497",
+        "title": "BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms",
         "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/3aa22659563cda99ee58c87cf51960c08eb08470"
+        "url": "https://www.semanticscholar.org/paper/6e77f36fdbd5bcb53cc471ec75ba219ea72c1d86"
       },
       {
         "n": 16,
+        "id": "arXiv:2401.04055",
+        "title": "Sparse Meets Dense: A Hybrid Approach to Enhance Scientific Document Retrieval",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/dcd32daa4581ffaa0d97840c085b83a39bb05f98"
+      },
+      {
+        "n": 17,
         "id": "arXiv:2410.20381",
         "title": "Efficient and Effective Retrieval of Dense-Sparse Hybrid Vectors using Graph-based Approximate Nearest Neighbor Search",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/21e54a19b2e10b291ede7d7320fedbcb3ee5ce78"
       }
     ],
-    "words": 582,
-    "papers_cited": 16,
+    "words": 575,
+    "papers_cited": 17,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -131,7 +138,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Dense neural retrievers have emerged as an alternative to traditional sparse methods such as BM25, prompting systematic investigation of their relative strengths and limitations.  \n\nFoundational work introduced dense representations for open‑domain passage retrieval and demonstrated that a simple dual‑encoder can replace TF‑IDF or BM25 while achieving higher top‑20 accuracy on multiple QA benchmarks [1]. Subsequent systems such as ColBERT showed that late‑interaction architectures enable pre‑computing document embeddings and still retain fine‑grained similarity, yielding retrieval speed orders of magnitude faster than earlier BERT‑based rerankers [2]. Training improvements were later highlighted by ANCE, which samples realistic hard negatives from an ANN index, narrowing the gap between dense and sparse baselines and nearly matching sparse‑retrieval‑plus‑BERT reranking in accuracy while offering roughly 100× speed‑up [3]. RocketQA further addressed dual‑encoder training challenges with cross‑batch negatives, denoised hard negatives, and data augmentation, reporting sizable gains on MSMARCO and Natural Questions [4]. Unsupervised pre‑training via coCondenser showed that corpus‑level contrastive learning can eliminate extensive data engineering and large‑batch requirements, attaining performance comparable to heavily engineered dense systems [5].  \n\nEffectiveness comparisons reveal both gaps and complementarities. SPAR introduced a lexical component that enables a dense retriever to imitate BM25’s phrase and rare‑entity matching, yielding superior results on QA, passage, and out‑of‑domain benchmarks [6]. A classifier‑based approach demonstrated that many queries can be answered by BM25 alone, allowing selective use of dense or hybrid strategies to preserve utility while reducing GPU calls [7]. Reasoning‑aware dense models (RaDeR) trained on mathematical problem‑solving data were reported to surpass BM25 when queries consist of chain‑of‑thought reasoning steps [8]. A systematic evaluation of lexical, dense, and hybrid pipelines for retrieval‑augmented generation found that dense sentence‑transformer encoders significantly improve nDCG and early precision over BM25, while hybrid reciprocal‑rank fusion adds recall without substantially increasing ranking accuracy [9]. Hybrid search schemes that combine neural and symbolic indices were shown to raise initial‑retrieval recall with only modest overhead [10].  \n\nEfficiency and scalability studies quantify the operational trade‑offs of dense versus sparse approaches. In biomedical QA, BM25 provided stable sub‑100 ms retrieval latency, whereas dense rerankers such as MedCPT dominated the computational cost, guiding a retrieval‑depth selection that balanced accuracy, recall, and response time [11]. Multi‑vector dense retrieval incurs higher memory and latency, but techniques like PLAID’s centroid representation and the EMVB framework reduce footprint by up to 1.8× and accelerate query processing by up to 2.8× without sacrificing accuracy [12]. Separating query and passage encoders—using a small transformer or an incremental RNN for queries—achieved latency reductions of 12× to 38× with only minor drops in MRR on MS MARCO [13]. AgentIR introduced a workload‑adaptive cascade that skips the dense channel for queries where BM25’s margin is sufficient, delivering up to 11× faster retrieval and higher concurrency while maintaining parity with lexical baselines [14]. Evaluations of chunking strategies highlighted that simpler methods often match the effectiveness of more complex ones, and that operational costs (throughput, latency, memory) vary strongly with embedding model, corpus size, and target metric [15].  \n\nHybrid and trade‑off strategies aim to combine the semantic coverage of dense vectors with the exact‑match efficiency of sparse ones. A graph‑based ANNS algorithm for dense‑sparse hybrid vectors aligns distance distributions to improve accuracy by 1%–9% and adopts an adaptive two‑stage computation that first evaluates dense distances before hybrid refinement, achieving roughly 2.1× speed‑up and 8.9×–11.7× higher throughput at equal accuracy compared to naïve hybrid implementations [16]. These findings collectively illustrate that dense retrievers can surpass BM25 on semantic and reasoning tasks, yet sparse methods retain advantages in phrase matching, latency, and resource consumption, motivating adaptive and hybrid designs that exploit the complementary properties of both paradigms.",
+    "first_draft": "Dense neural retrievers have emerged as an alternative to traditional lexical methods such as BM25, prompting a growing body of work that directly contrasts their retrieval behavior.  \n\nFoundational research demonstrates that dense passage retrieval can surpass BM25 on open‑domain QA tasks: a dual‑encoder model trained on a modest set of question–passage pairs outperforms a strong Lucene‑BM25 baseline by 9 %–19 % in top‑20 passage accuracy [1]. Training‑side improvements further close the gap with sparse‑plus‑BERT reranking; the ANCE mechanism constructs realistic hard negatives from an ANN index, enabling a BERT‑Siamese dense retriever to “nearly match the accuracy of sparse‑retrieval‑and‑BERT‑reranking” while delivering roughly 100× speed‑up [2]. Optimized training pipelines such as RocketQA add cross‑batch negatives, denoised hard negatives, and data augmentation, yielding dense retrievers that “significantly outperforms previous state‑of‑the‑art models” on MSMARCO and Natural Questions [3]. A topic‑aware sampling strategy (TAS‑Balanced) trains a lightweight six‑layer dense model on a single GPU and reports “outperform[ing] BM25 by 44 %” on NDCG@10, as well as superior recall across cutoffs [4]. Unsupervised pre‑training with coCondenser produces dense embeddings that achieve “comparable performance to RocketQA” without heavy data engineering [5].  \n\nEffectiveness‑oriented benchmarks reveal situations where BM25 remains competitive or superior. In a financial QA suite containing mixed text‑and‑table documents, BM25 “outperforms state‑of‑the‑art dense retrieval” on those heterogeneous files [6]. A study of sparse‑dense fusion on corporate 10‑K filings shows that a “compact dense encoder” combined with BM25 improves Hit@10 by roughly 28 % over either component, yet adaptive per‑query weighting fails to yield reliable gains [7]. Korean‑only experiments report that “Korean BM25 can obtain the highest score” for morpheme‑based tokenization, while DPR (a dense retriever) merely “has more sub‑tokens” without clear superiority [8]. The HAKARI‑Bench framework enables same‑condition comparisons across five retrieval families, reproducing official rankings and thereby supporting systematic dense vs. sparse evaluations [9]. In Japanese legal document retrieval, an end‑to‑end dense‑only pipeline achieves a “5.74 % improvement in Recall@10 and an 11 % gain in nDCG@10 over the strongest baseline,” suggesting dense methods can exceed the best sparse alternatives in specialized domains [10].  \n\nScalability analyses highlight divergent efficiency profiles. Learning term‑discrimination values with shallow neural nets can make BM25 “up to 3 times faster” while preserving or improving nDCG and recall [11]. For speculative decoding, Dense Retrieval for Speculative Decoding (DReSD) reports “87 % higher acceptance rates, 65 % longer accepted tokens and 19 % faster generation speeds” compared with the dominant sparse REST approach [12]. Multi‑vector dense systems such as EMVB achieve “up to 2.8× faster” query processing and a 1.8× memory reduction without loss of accuracy [13]. Separating query encoding into a small transformer or RNN reduces latency by ≈12× (or ≈38×) with only modest drops in MRR@10, illustrating practical latency‑quality trade‑offs for dense pipelines [14]. A large‑scale scaling study finds that, as corpus size grows, BM25 “overtakes” dense methods around 10 million tokens and “anchors the low‑cost end of the Pareto frontier,” whereas dense retrieval remains efficient but less accurate at scale [15].  \n\nHybrid approaches seek to combine the complementary strengths of sparse and dense signals. On a medical cystic fibrosis benchmark, a hybrid model integrating classic bag‑of‑words vectors with SPECTER2 dense embeddings “yields significantly better results” than either method alone [16]. A graph‑based ANNS algorithm for dense‑sparse hybrid vectors improves accuracy by 1 %–9 % through distribution alignment and gains ≈2.1× speed‑up via an adaptive two‑stage computation, achieving 8.9×–11.7× higher throughput at equal accuracy compared with existing hybrid searches [17]. These studies collectively suggest that while dense neural retrievers can surpass BM25 in many settings, sparse methods retain advantages in certain domains, large‑scale scenarios, and when efficiently combined in hybrid systems.",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -139,5 +146,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

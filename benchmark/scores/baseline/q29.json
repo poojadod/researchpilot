@@ -1,11 +1,11 @@
 {
   "system": "baseline",
   "question": "q29",
-  "words": 540,
-  "papers_cited": 10,
-  "seconds": 24.3,
-  "cost_usd": 0.003522,
-  "citation_validity": 1.0,
+  "words": 553,
+  "papers_cited": 0,
+  "seconds": 13.3,
+  "cost_usd": 0.003207,
+  "citation_validity": null,
   "coverage": 0.0,
   "missed_must_cite": [
     "arXiv:2302.12173",
@@ -13,37 +13,12 @@
     "arXiv:2307.02483"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.5833333333333334,
-  "faithfulness": 0.7,
-  "pairs_judged": 12,
-  "no_abstract": 2,
-  "unsupported": [
-    {
-      "n": 9,
-      "id": "arXiv:2512.07761",
-      "claim": "These methods reveal that LLMs can be steered through iterative reasoning"
-    },
-    {
-      "n": 5,
-      "id": "DOI:10.1109/comnet64071.2024.10987374",
-      "claim": "MalPID contributes a curated dataset of malicious and benign prompts, enabling supervised detection models that achieve high precision on both direct and indirect injections ."
-    },
-    {
-      "n": 8,
-      "id": "arXiv:2502.13141",
-      "claim": "**Defensive strategies.** Detection‑centric approaches include embedding‑based classifiers (UniGuardian) that measure how structured perturbations shift output distributions, offering a training‑free, single‑forward detection pipeline suitable for real‑time use ."
-    },
-    {
-      "n": 1,
-      "id": "arXiv:2403.02691",
-      "claim": "Holistic safety frameworks combine these detection mechanisms with policy‑level interventions, such as dynamic prompt‑filtering and tool‑gate gates, to limit the impact of injected instructions ."
-    },
-    {
-      "n": 6,
-      "id": "DOI:10.3390/fi18070376",
-      "claim": "Holistic safety frameworks combine these detection mechanisms with policy‑level interventions, such as dynamic prompt‑filtering and tool‑gate gates, to limit the impact of injected instructions ."
-    }
-  ],
+  "citation_accuracy": null,
+  "faithfulness": null,
+  "pairs_judged": 0,
+  "pairs_unjudged": 0,
+  "no_abstract": 0,
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.006911
+  "judge_cost_usd": 0.0
 }

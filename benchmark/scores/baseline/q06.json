@@ -1,22 +1,30 @@
 {
   "system": "baseline",
   "question": "q06",
-  "words": 546,
+  "words": 631,
   "papers_cited": 8,
-  "seconds": 19.1,
-  "cost_usd": 0.003411,
+  "seconds": 12.4,
+  "cost_usd": 0.00193,
   "citation_validity": 1.0,
-  "coverage": 0.3333333333333333,
+  "coverage": 0.0,
   "missed_must_cite": [
     "arXiv:2303.12570",
-    "arXiv:2207.05987"
+    "arXiv:2207.05987",
+    "arXiv:2406.14497"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.875,
+  "faithfulness": 0.875,
   "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 1,
+      "id": "arXiv:2108.11601",
+      "claim": "Early work introduced this paradigm with REDCODER, a framework that first retrieves code or natural‑language summaries from a dense index and then supplies the retrieved items as additional input to a sequence‑to‑sequence model ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.00547
+  "judge_cost_usd": 0.005111
 }

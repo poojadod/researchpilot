@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q28",
-  "seconds": 78.2,
-  "tokens_in": 88946,
-  "tokens_out": 8989,
-  "cost_usd": 0.018735,
+  "seconds": 28.0,
+  "tokens_in": 117675,
+  "tokens_out": 8340,
+  "cost_usd": 0.022655,
   "answer": {
-    "review": "Distilling the knowledge of large language models (LLMs) into compact students is pursued through a range of training, loss‑design, data‑generation, and evaluation strategies.  \n\nFoundational work on neural distillation established that smaller models can inherit the capabilities of much larger teachers by mimicking their outputs and intermediate representations. DistilBERT compresses BERT by 40 % while retaining 97 % of language‑understanding performance using a triple loss that blends language modeling, distillation and cosine‑distance terms [1]. FitNets extends this idea to deeper‑but‑thinner students by providing hidden‑layer hints that are mapped to the teacher’s representations [2]. TinyBERT applies a two‑stage Transformer distillation at pre‑training and task‑specific stages, yielding a 4‑layer model that reaches over 96.8 % of BERT‑Base accuracy on GLUE while being 7.5 × smaller and 9.4 × faster [3]. Sequence‑level knowledge distillation demonstrates that sequence‑wise teacher guidance can remove the need for beam search and produce a student that runs ten times faster than its teacher [4]. On‑policy distillation further addresses distribution mismatch by training the student on its own generated sequences and receiving teacher feedback, enabling seamless integration with reinforcement‑learning fine‑tuning [5].  \n\nRecent methodological advances refine how similarity between teacher and student is measured and broaden the contexts in which distillation is applied. A 2024 survey frames KD as a key mechanism for transferring advanced abilities from proprietary LLMs to open‑source counterparts and highlights its role in model compression and self‑improvement [6]. Rethinking KL‑divergence shows that forward and reverse KL share the same ultimate objective but focus on different distribution regions early in training, leading to the Adaptive KL (AKL) that dynamically combines them for improved response diversity [7]. Dual‑space knowledge distillation unifies disparate output vocabularies by aligning teacher and student spaces, enabling cross‑vocabulary KD with a cross‑model attention mechanism [8]. Quantum knowledge distillation introduces variational quantum circuits as student models, achieving comparable accuracy to classical baselines with only 11 qubits [9]. An e‑commerce application expands the student’s training set with teacher‑labeled unlabeled data, observing that sufficient augmentation can let the student surpass its teacher while meeting low‑latency production requirements [10].  \n\nSynthetic data generation is frequently paired with KD to amplify the training signal for small models. DataDreamer supplies an open‑source library that streamlines LLM‑in‑the‑loop workflows, including synthetic data creation for distillation experiments [11]. In privacy‑sensitive domains, a DP‑based framework uses an LLM to generate high‑quality samples and a distillation‑trained discriminator to select data that respects a calibrated privacy budget [12]. Ace‑Attorney leverages a frozen LLM to produce legal‑question answering examples, then distills them into a student model with an order of magnitude fewer parameters, achieving LLM‑comparable performance with drastically reduced carbon emissions [13]. GOLD iteratively generates out‑of‑distribution data guided by an energy‑based OOD evaluator, improving the generalizability of distilled models across classification and seq2seq tasks [14]. For few‑shot multiple‑choice QA, LLM‑generated questions and teacher‑assigned scores are distilled into a compact encoder‑only model, raising accuracy from 28.9 % to 39.3 % on MMLU [15].  \n\nEvaluating distilled models reveals trade‑offs between capacity, specialization, and safety. Specializing sub‑10B models toward multi‑step math reasoning by concentrating capacity on a target task lifts their performance despite reduced generic ability [16]. DistillSeq transfers moderation knowledge to a small model and uses synthetically generated malicious queries to cut testing costs, substantially increasing attack success rates when evaluating LLM safety [17]. A review of distilled BERT variants underscores how techniques such as TinyBERT, DistilBERT, MobileBERT and MiniLM balance size and performance for resource‑constrained devices [18]. The SLM‑as‑Guardian approach trains a compact LLM on both harmful‑query detection and safeguard response generation, achieving parity or improvements over larger public models [19]. Finally, DistillGuard systematically assesses output‑level defenses against KD, finding most perturbation and poisoning strategies ineffective except for chain‑of‑thought removal, which markedly degrades mathematical reasoning in the student [20].",
+    "review": "Distilling the knowledge of large language models (LLMs) into compact students involves pre‑training objectives, teacher‑student architectures, synthetic data, and careful evaluation of trade‑offs.  \n\nFoundational work shows that compression can start already during pre‑training: DistilBERT reduces the size of a BERT model by 40 % while retaining 97 % of its language‑understanding capabilities, using a triple loss that combines language modeling, distillation and cosine‑distance terms [1]. TinyBERT adopts a two‑stage learning framework with Transformer distillation at both the pre‑training and task‑specific stages, enabling a 4‑layer student to achieve more than 96.8 % of its teacher’s GLUE performance while being 7.5× smaller [3]. Gemma 2 trains its 2 B and 9 B variants with knowledge distillation instead of next‑token prediction, delivering the best performance for their scale [2]. On‑policy distillation (Generalized Knowledge Distillation) trains the student on its own generated sequences while receiving teacher feedback, mitigating distribution mismatch [4]. A multi‑teacher approach (MT‑BERT) jointly fine‑tunes several teachers and transfers hidden‑state and soft‑label knowledge, improving student quality beyond single‑teacher limits [5].  \n\nDistillation techniques for LLMs diversify the kinds of teacher signals that can be harvested. A recent taxonomy separates response‑based, feature‑based and relation‑based KD, outlining how each extracts different aspects of teacher knowledge [6]. Decoupling prefix source and KL direction reveals four valid objectives that link supervised fine‑tuning, DAgger‑style on‑policy learning, offline reinforcement learning and OPD, and introducing KL mixing together with an entropy‑gated length curriculum balances accuracy, diversity and compute [7]. Response‑based distillation of refusal behavior can unintentionally raise jailbreak success rates unless “boundary” refusals are removed, illustrating safety‑related trade‑offs [8]. ORPO‑Distill formulates cross‑architecture LLM distillation as a preference‑optimization task using an odds‑ratio objective and mixed‑policy student traces, outperforming standard black‑box baselines [9]. Language‑specialized multi‑teacher on‑policy distillation decouples language‑specific RL teachers from a multilingual student via token‑level multi‑teacher loss, reducing cross‑lingual conflicts and surpassing individual teachers on ASR benchmarks [10].  \n\nSynthetic data generation further fuels distillation by supplying abundant, task‑relevant examples. A survey highlights how LLMs can produce artificial text and code to augment scarce labeled data, while noting risks of factual errors and bias [11]. PanDa improves prompt transfer by predicting transferability and applying knowledge distillation to avoid forgetting when adapting prompts across tasks [12]. Step‑Wise Reinforcement Learning iteratively creates multi‑step reasoning and tool‑use trajectories, filters them synthetically, and then fine‑tunes with RL, yielding sizable gains on a suite of reasoning benchmarks [13]. Prompt‑engineering techniques that employ similarity prompts can rebalance training datasets, offering a scalable way to generate higher‑quality synthetic data for downstream models [14].  \n\nEvaluation studies expose the trade‑offs inherent in distilling LLMs. The Agent Compression Benchmark assesses how quantization and pruning affect workflow generation, tool use, long‑context retrieval and real‑world application accuracy, finding modest drops (1‑3 %) for 4‑bit quantization but larger degradations (10‑15 %) for downstream tasks [16]. TokenSqueeze compresses reasoning paths by selecting self‑generated samples whose depth matches problem difficulty and refining linguistic expression, achieving a 50 % token reduction while preserving accuracy on a math benchmark [19]. DocPuzzle shows that distilled reasoning models fall considerably behind teachers on realistic long‑context QA, highlighting limits of pure distillation for complex reasoning [20]. Finally, NER experiments indicate that DistilBERT balances F1‑score and efficiency, illustrating how downstream performance must be weighed against computational savings [18].",
     "sources": [
       {
         "n": 1,
@@ -17,10 +17,10 @@
       },
       {
         "n": 2,
-        "id": "arXiv:1412.6550",
-        "title": "FitNets: Hints for Thin Deep Nets",
-        "year": 2014,
-        "url": "https://www.semanticscholar.org/paper/8604f376633af8b347e31d84c6150a93b11e34c2"
+        "id": "arXiv:2408.00118",
+        "title": "Gemma 2: Improving Open Language Models at a Practical Size",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ec2ce4e38af8bc82f1b8928ba51a84911bad0cc6"
       },
       {
         "n": 3,
@@ -31,126 +31,112 @@
       },
       {
         "n": 4,
-        "id": "arXiv:1606.07947",
-        "title": "Sequence-Level Knowledge Distillation",
-        "year": 2016,
-        "url": "https://www.semanticscholar.org/paper/57a10537978600fd33dcdd48922c791609a4851a"
-      },
-      {
-        "n": 5,
         "id": "arXiv:2306.13649",
         "title": "On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/a57ef1f5c3af185af79751855b8033b7fc6d89b3"
       },
       {
+        "n": 5,
+        "id": "arXiv:2106.01023",
+        "title": "One Teacher is Enough? Pre-trained Language Model Distillation from Multiple Teachers",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/066529517e46417825624f1416e200d15a6e3b64"
+      },
+      {
         "n": 6,
-        "id": "arXiv:2402.13116",
-        "title": "A Survey on Knowledge Distillation of Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/94db8a625418800c8ae7b48157a9cad1c8129051"
+        "id": "arXiv:2306.10687",
+        "title": "Categories of Response-Based, Feature-Based, and Relation-Based Knowledge Distillation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/be20d0da24aaaebbc4340497a2aadd5813e17a39"
       },
       {
         "n": 7,
-        "id": "arXiv:2404.02657",
-        "title": "Rethinking Kullback-Leibler Divergence in Knowledge Distillation for Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/59756f4e786d3212f793b8b709a3d37ebbc16d94"
+        "id": "arXiv:2605.16826",
+        "title": "Decoupling KL and Trajectories: A Unified Perspective for SFT, DAgger, Offline RL, and OPD in LLM Distillation",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/efce699679c5d81cd0ddc78b58216e483afc321c"
       },
       {
         "n": 8,
-        "id": "arXiv:2406.17328",
-        "title": "Dual-Space Knowledge Distillation for Large Language Models",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/84c567316b2eb804fb673871ae89748c3990a558"
+        "id": "arXiv:2602.11157",
+        "title": "Response-Based Knowledge Distillation for Multilingual Jailbreak Prevention Unwittingly Compromises Safety",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/91cb1183f5bd4a0365d536ecbaa4e1cce95fd6ff"
       },
       {
         "n": 9,
-        "id": "arXiv:2505.13205",
-        "title": "Quantum Knowledge Distillation for Large Language Models",
+        "id": "arXiv:2509.25100",
+        "title": "ORPO-Distill: Mixed-Policy Preference Optimization for Cross-Architecture LLM Distillation",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/879361e834f2895fd0dd006f31d1f19e5b37b203"
+        "url": "https://www.semanticscholar.org/paper/cab164df49f88e6630a839bc799696b961fc6a77"
       },
       {
         "n": 10,
-        "id": "arXiv:2505.07105",
-        "title": "Knowledge Distillation for Enhancing Walmart E-commerce Search Relevance Using Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/f2a3a9fb432f4a70cf7ad51f0cac5980b4e3634c"
+        "id": "arXiv:2608.03610",
+        "title": "Language-Specialized Multi-Teacher On-Policy Distillation for Multilingual LLM-Based ASR",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/39159c2624ada36807774012b8dec6c30965a327"
       },
       {
         "n": 11,
-        "id": "arXiv:2402.10379",
-        "title": "DataDreamer: A Tool for Synthetic Data Generation and Reproducible LLM Workflows",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/75c5e94d79ada9016788c95551166b16f49858cf"
+        "id": "arXiv:2503.14023",
+        "title": "Synthetic Data Generation Using Large Language Models: Advances in Text and Code",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/4731bb716a378a00928f5e826ce7e2de6b41efc4"
       },
       {
         "n": 12,
-        "id": "arXiv:2402.16515",
-        "title": "LLM-based Privacy Data Augmentation Guided by Knowledge Distillation with a Distribution Tutor for Medical Text Classification",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/66d063e01938d53544ec341172ea2c85da52159c"
+        "id": "arXiv:2208.10160",
+        "title": "PanDa: Prompt Transfer Meets Knowledge Distillation for Efficient Model Adaptation",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/28c87f5caf2a9f6d633061200d264d6d0b7b753d"
       },
       {
         "n": 13,
-        "id": "DOI:10.1007/s10506-025-09463-9",
-        "title": "Enhancing legal question answering with data generation and knowledge distillation from large language models",
+        "id": "arXiv:2504.04736",
+        "title": "Synthetic Data Generation & Multi-Step RL for Reasoning & Tool Use",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/8754ec1e63cba93915a19c4be0978b39a139c668"
+        "url": "https://www.semanticscholar.org/paper/429edc3fa282111bb1dce32e188d9b36900913a2"
       },
       {
         "n": 14,
-        "id": "arXiv:2403.19754",
-        "title": "GOLD: Generalized Knowledge Distillation via Out-of-Distribution-Guided Language Data Generation",
+        "id": "DOI:10.3390/electronics13122255",
+        "title": "Improving Training Dataset Balance with ChatGPT Prompt Engineering",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/5785dde53577bf8431215426f1470b87f4f0fc53"
-      },
-      {
-        "n": 15,
-        "id": "arXiv:2412.09807",
-        "title": "LLM Distillation for Efficient Few-Shot Multiple Choice Question Answering",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/83dc28d03a0f668895ef7f6010bd32834800fe44"
+        "url": "https://www.semanticscholar.org/paper/265ed5a2ebcce4c74491dd56025baa8f84b3aa6c"
       },
       {
         "n": 16,
-        "id": "arXiv:2301.12726",
-        "title": "Specializing Smaller Language Models towards Multi-Step Reasoning",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/fbd49b25bdab98c171af49962a41139c73dacbde"
-      },
-      {
-        "n": 17,
-        "id": "arXiv:2407.10106",
-        "title": "DistillSeq: A Framework for Safety Alignment Testing in Large Language Models using Knowledge Distillation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/7f6eeb94d6a42a4301f68b981bda48e16f9b7cf7"
+        "id": "arXiv:2505.19433",
+        "title": "Can Compressed LLMs Truly Act? An Empirical Evaluation of Agentic Capabilities in LLM Compression",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/0aa160093f13c6c6ca444d1e72660b494e10c309"
       },
       {
         "n": 18,
-        "id": "DOI:10.1109/iccke65377.2024.10874673",
-        "title": "Distilled BERT Model in Natural Language Processing",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/0b2b5479354edc3fb49780398c6d606bbb79f8cc"
+        "id": "DOI:10.1109/netcrypt65877.2025.11102600",
+        "title": "Resource-Efficient Named Entity Recognition: Evaluating Classical, BiLSTM-CRF, and Distilled Transformer Architectures",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/18a4cbd933cabbcab7a6fbfa1b95cc64b7fc8d4b"
       },
       {
         "n": 19,
-        "id": "arXiv:2405.19795",
-        "title": "SLM as Guardian: Pioneering AI Safety with Small Language Model",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f8ff20a083234ae5e8b560babb97a0bb771bec25"
+        "id": "arXiv:2511.13223",
+        "title": "TokenSqueeze: Performance-Preserving Compression for Reasoning LLMs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/733d146403976b8bbf625b67f5f95b793ebfb239"
       },
       {
         "n": 20,
-        "id": "arXiv:2603.07835",
-        "title": "DistillGuard: Evaluating Defenses Against LLM Knowledge Distillation",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/c6971f3b153417677fa5b74d38423f77e1b4c942"
+        "id": "arXiv:2502.17807",
+        "title": "DocPuzzle: A Process-Aware Benchmark for Evaluating Realistic Long-Context Reasoning Capabilities",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a46e846bfe7f5c8d4da8cd429dbbf88773cf0280"
       }
     ],
-    "words": 592,
-    "papers_cited": 20,
+    "words": 512,
+    "papers_cited": 18,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -159,7 +145,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Distilling the knowledge of large language models (LLMs) into compact students is pursued through a range of training, loss‑design, data‑generation, and evaluation strategies.  \n\nFoundational work on neural distillation established that smaller models can inherit the capabilities of much larger teachers by mimicking their outputs and intermediate representations. DistilBERT compresses BERT by 40 % while retaining 97 % of language‑understanding performance using a triple loss that blends language modeling, distillation and cosine‑distance terms [1]. FitNets extends this idea to deeper‑but‑thinner students by providing hidden‑layer hints that are mapped to the teacher’s representations [2]. TinyBERT applies a two‑stage Transformer distillation at pre‑training and task‑specific stages, yielding a 4‑layer model that reaches over 96.8 % of BERT‑Base accuracy on GLUE while being 7.5 × smaller and 9.4 × faster [3]. Sequence‑level knowledge distillation demonstrates that sequence‑wise teacher guidance can remove the need for beam search and produce a student that runs ten times faster than its teacher [4]. On‑policy distillation further addresses distribution mismatch by training the student on its own generated sequences and receiving teacher feedback, enabling seamless integration with reinforcement‑learning fine‑tuning [5].  \n\nRecent methodological advances refine how similarity between teacher and student is measured and broaden the contexts in which distillation is applied. A 2024 survey frames KD as a key mechanism for transferring advanced abilities from proprietary LLMs to open‑source counterparts and highlights its role in model compression and self‑improvement [6]. Rethinking KL‑divergence shows that forward and reverse KL share the same ultimate objective but focus on different distribution regions early in training, leading to the Adaptive KL (AKL) that dynamically combines them for improved response diversity [7]. Dual‑space knowledge distillation unifies disparate output vocabularies by aligning teacher and student spaces, enabling cross‑vocabulary KD with a cross‑model attention mechanism [8]. Quantum knowledge distillation introduces variational quantum circuits as student models, achieving comparable accuracy to classical baselines with only 11 qubits [9]. An e‑commerce application expands the student’s training set with teacher‑labeled unlabeled data, observing that sufficient augmentation can let the student surpass its teacher while meeting low‑latency production requirements [10].  \n\nSynthetic data generation is frequently paired with KD to amplify the training signal for small models. DataDreamer supplies an open‑source library that streamlines LLM‑in‑the‑loop workflows, including synthetic data creation for distillation experiments [11]. In privacy‑sensitive domains, a DP‑based framework uses an LLM to generate high‑quality samples and a distillation‑trained discriminator to select data that respects a calibrated privacy budget [12]. Ace‑Attorney leverages a frozen LLM to produce legal‑question answering examples, then distills them into a student model with an order of magnitude fewer parameters, achieving LLM‑comparable performance with drastically reduced carbon emissions [13]. GOLD iteratively generates out‑of‑distribution data guided by an energy‑based OOD evaluator, improving the generalizability of distilled models across classification and seq2seq tasks [14]. For few‑shot multiple‑choice QA, LLM‑generated questions and teacher‑assigned scores are distilled into a compact encoder‑only model, raising accuracy from 28.9 % to 39.3 % on MMLU [15].  \n\nEvaluating distilled models reveals trade‑offs between capacity, specialization, and safety. Specializing sub‑10B models toward multi‑step math reasoning by concentrating capacity on a target task lifts their performance despite reduced generic ability [16]. DistillSeq transfers moderation knowledge to a small model and uses synthetically generated malicious queries to cut testing costs, substantially increasing attack success rates when evaluating LLM safety [17]. A review of distilled BERT variants underscores how techniques such as TinyBERT, DistilBERT, MobileBERT and MiniLM balance size and performance for resource‑constrained devices [18]. The SLM‑as‑Guardian approach trains a compact LLM on both harmful‑query detection and safeguard response generation, achieving parity or improvements over larger public models [19]. Finally, DistillGuard systematically assesses output‑level defenses against KD, finding most perturbation and poisoning strategies ineffective except for chain‑of‑thought removal, which markedly degrades mathematical reasoning in the student [20].",
+    "first_draft": "Distilling the knowledge of large language models (LLMs) into compact students involves pre‑training objectives, teacher‑student architectures, synthetic data, and careful evaluation of trade‑offs.  \n\nFoundational work shows that compression can start already during pre‑training: DistilBERT reduces the size of a BERT model by 40 % while retaining 97 % of its language‑understanding capabilities, using a triple loss that combines language modeling, distillation and cosine‑distance terms [1]. TinyBERT adopts a two‑stage learning framework with Transformer distillation at both the pre‑training and task‑specific stages, enabling a 4‑layer student to achieve more than 96.8 % of its teacher’s GLUE performance while being 7.5× smaller [3]. Gemma 2 trains its 2 B and 9 B variants with knowledge distillation instead of next‑token prediction, delivering the best performance for their scale [2]. On‑policy distillation (Generalized Knowledge Distillation) trains the student on its own generated sequences while receiving teacher feedback, mitigating distribution mismatch [4]. A multi‑teacher approach (MT‑BERT) jointly fine‑tunes several teachers and transfers hidden‑state and soft‑label knowledge, improving student quality beyond single‑teacher limits [5].  \n\nDistillation techniques for LLMs diversify the kinds of teacher signals that can be harvested. A recent taxonomy separates response‑based, feature‑based and relation‑based KD, outlining how each extracts different aspects of teacher knowledge [6]. Decoupling prefix source and KL direction reveals four valid objectives that link supervised fine‑tuning, DAgger‑style on‑policy learning, offline reinforcement learning and OPD, and introducing KL mixing together with an entropy‑gated length curriculum balances accuracy, diversity and compute [7]. Response‑based distillation of refusal behavior can unintentionally raise jailbreak success rates unless “boundary” refusals are removed, illustrating safety‑related trade‑offs [8]. ORPO‑Distill formulates cross‑architecture LLM distillation as a preference‑optimization task using an odds‑ratio objective and mixed‑policy student traces, outperforming standard black‑box baselines [9]. Language‑specialized multi‑teacher on‑policy distillation decouples language‑specific RL teachers from a multilingual student via token‑level multi‑teacher loss, reducing cross‑lingual conflicts and surpassing individual teachers on ASR benchmarks [10].  \n\nSynthetic data generation further fuels distillation by supplying abundant, task‑relevant examples. A survey highlights how LLMs can produce artificial text and code to augment scarce labeled data, while noting risks of factual errors and bias [11]. PanDa improves prompt transfer by predicting transferability and applying knowledge distillation to avoid forgetting when adapting prompts across tasks [12]. Step‑Wise Reinforcement Learning iteratively creates multi‑step reasoning and tool‑use trajectories, filters them synthetically, and then fine‑tunes with RL, yielding sizable gains on a suite of reasoning benchmarks [13]. Prompt‑engineering techniques that employ similarity prompts can rebalance training datasets, offering a scalable way to generate higher‑quality synthetic data for downstream models [14].  \n\nEvaluation studies expose the trade‑offs inherent in distilling LLMs. The Agent Compression Benchmark assesses how quantization and pruning affect workflow generation, tool use, long‑context retrieval and real‑world application accuracy, finding modest drops (1‑3 %) for 4‑bit quantization but larger degradations (10‑15 %) for downstream tasks [16]. TokenSqueeze compresses reasoning paths by selecting self‑generated samples whose depth matches problem difficulty and refining linguistic expression, achieving a 50 % token reduction while preserving accuracy on a math benchmark [19]. DocPuzzle shows that distilled reasoning models fall considerably behind teachers on realistic long‑context QA, highlighting limits of pure distillation for complex reasoning [20]. Finally, NER experiments indicate that DistilBERT balances F1‑score and efficiency, illustrating how downstream performance must be weighed against computational savings [18].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -167,5 +153,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

@@ -1,33 +1,33 @@
 {
   "system": "baseline",
   "question": "q30",
-  "seconds": 22.3,
-  "tokens_in": 19643,
-  "tokens_out": 1828,
-  "cost_usd": 0.004043,
+  "seconds": 19.0,
+  "tokens_in": 15392,
+  "tokens_out": 1972,
+  "cost_usd": 0.003492,
   "answer": {
-    "review": "Vision‑language models (VLMs) integrate visual and textual modalities by learning a shared representation space, a design that has evolved from contrastive pre‑training to tightly coupled encoder‑decoder architectures. Early work such as CLIP‑Adapter demonstrates that feature adapters can fine‑tune either the visual or language branch of a contrastively pre‑trained model, improving downstream classification without altering the original weights [1]. Prompt‑based adaptation soon followed: Context Optimization (CoOp) replaces hand‑crafted text prompts with learnable vectors, enabling few‑shot transfer by conditioning the language encoder on visual features [2]. Building on this, Conditional Context Optimization (CoCoOp) generates instance‑wise prompts via a lightweight network, mitigating the over‑fitting of static prompts and improving generalization to unseen classes [3].\n\nInstruction tuning broadens VLM capabilities beyond classification. InstructBLIP systematically converts 26 diverse vision‑language datasets into an instruction‑following format and introduces an instruction‑aware Query Transformer that extracts task‑specific visual features. Trained on a curated mixture of tasks, the model attains state‑of‑the‑art zero‑shot performance on held‑out benchmarks [4]. A closely related line aligns frozen visual encoders with large language models (LLMs). MiniGPT‑4 aligns a frozen ViT with Vicuna using a single projection layer, showing that proper feature alignment yields GPT‑4‑like multimodal abilities such as detailed image description and even story generation [5]. DeepSeek‑VL2 extends this paradigm with a Mixture‑of‑Experts backbone and a dynamic tiling vision encoder that processes high‑resolution images of varied aspect ratios, achieving competitive results on visual question answering, OCR, and grounding tasks [6]. Qwen‑VL further enriches alignment by training on image‑caption‑box tuples, which endows the model with grounding and text‑reading capacities [7]. Its successor, Qwen2‑VL, introduces a Naïve Dynamic Resolution mechanism that converts images of arbitrary size into a variable number of visual tokens, and integrates Multimodal Rotary Position Embedding (M‑RoPE) to fuse spatial‑temporal signals across text, images, and video [8].\n\nBeyond perception, vision‑language‑action (VLA) models incorporate motor commands directly into the language stream. RT‑2 co‑fine‑tunes a state‑of‑the‑art vision‑language model on robot trajectory data by encoding actions as text tokens, allowing a single model to map observations to actions while retaining web‑scale semantic reasoning [9]. This approach demonstrates emergent abilities such as zero‑shot manipulation of novel objects and multi‑step reasoning via chain‑of‑thought prompts.\n\nHandling temporally extended inputs poses additional challenges. Video‑LLaVA unifies image and video tokenization by projecting both modalities into the same language‑model space before the LLM, enabling a single model to learn from mixed image‑video data. This unified representation improves performance on both video benchmarks (e.g., MSRVTT) and a suite of image tasks, illustrating the benefit of early cross‑modal alignment [10].\n\nCollectively, these works reveal a trajectory from loosely coupled contrastive alignment toward tightly integrated encoder‑decoder systems that share tokens, prompts, and even action representations. Dynamic resolution, prompt conditioning, and instruction tuning are key mechanisms that improve flexibility, scalability, and downstream utility, while unified token spaces enable seamless processing of heterogeneous multimodal streams.",
+    "review": "Vision‑language models (VLMs) fuse visual and textual modalities by mapping images to token sequences that can be processed together with language tokens. Early work highlighted a “dual‑stream” design, in which a vision encoder produces embeddings that are projected into the same space as language model hidden states, and a simple projection layer is learned to align the two streams [1]. This token‑level injection enables the model to treat visual features as additional “words”, allowing the language model to attend across modalities without changing its internal architecture.\n\nA dominant paradigm for scaling such systems is to combine a frozen visual backbone with a large pretrained language model (LLM). MiniGPT‑4 demonstrated that aligning a frozen vision encoder to a frozen LLM (Vicuna) through a single linear projection yields capabilities comparable to proprietary systems, including detailed captioning and story generation [3]. The authors observed that training on short caption pairs caused repetitions, which they alleviated by fine‑tuning on a curated detailed description dataset, underscoring the importance of high‑quality instruction data.\n\nInstruction tuning further refines multimodal reasoning. InstructBLIP collected 26 public vision‑language datasets, reformatted them as instruction‑response pairs, and introduced a query‑transformer that extracts instruction‑aware features before feeding them to the language model [4]. When evaluated zero‑shot on 13 held‑out benchmarks, the model surpassed larger baselines such as Flamingo, indicating that systematic instruction tuning can close the gap between generic pre‑training and task‑specific performance.\n\nRecent efforts have extended VLMs to handle interleaved multimodal streams and longer contexts. Qwen‑VL equipped a visual receptor, a three‑stage training pipeline, and multimodal grounding data, achieving strong results on image captioning, visual question answering, and grounding tasks [5]. Building on this, Qwen2‑VL introduced a “Naive Dynamic Resolution” mechanism that adaptively tokenizes images at varying resolutions, together with Multimodal Rotary Position Embedding (M‑RoPE) to fuse spatial‑temporal cues across text, images, and video [6]. Scaling experiments showed that larger model sizes (up to 72 B) and more data improve performance on benchmarks such as MMMU, approaching commercial systems.\n\nOpen‑source scaling studies have highlighted the relationship between model size, data volume, and test‑time configurations. InternVL 2.5 kept the core architecture of InternVL 2.0 while systematically increasing vision encoder depth, language model parameters, and dataset scale, demonstrating consistent gains across a wide range of multimodal benchmarks, including document understanding and multimodal hallucination detection [7]. The authors emphasize that test‑time scaling (e.g., chain‑of‑thought prompting) can further boost results without additional training.\n\nBeyond perception, vision‑language models are being merged with action prediction for embodied AI. RT‑2 treated robot actions as textual tokens and co‑fine‑tuned a vision‑language backbone on both internet‑scale vision‑language tasks and robotic trajectory data, enabling emergent reasoning such as “pick the smallest object” [2]. Similarly, ChatVLA identified “spurious forgetting” when jointly training visual‑text alignment and control, and introduced phased alignment training together with a mixture‑of‑experts architecture to retain visual‑language knowledge while learning robot manipulation [8]. These approaches illustrate a unifying trend: embedding vision‑language representations within a single token stream facilitates transfer of semantic knowledge to downstream embodied tasks.\n\nOverall, the literature converges on three architectural themes: (1) aligning visual embeddings to language token spaces via learned projections, (2) enriching the joint space with instruction‑aware fine‑tuning to improve reasoning, and (3) extending the token stream to support longer, dynamic, or multimodal sequences for perception‑action integration. Continued exploration of scaling laws, dynamic resolution, and multimodal grounding promises to broaden the applicability of VLMs from purely perceptual tasks to fully interactive agents.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2110.04544",
-        "title": "CLIP-Adapter: Better Vision-Language Models with Feature Adapters",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/c04067f03fba2df0c14ea51a170f213eb2983708"
-      },
-      {
-        "n": 2,
         "id": "arXiv:2109.01134",
         "title": "Learning to Prompt for Vision-Language Models",
         "year": 2021,
         "url": "https://www.semanticscholar.org/paper/96ea07447d2f9adefe03852a878517a2a6d45b96"
       },
       {
+        "n": 2,
+        "id": "arXiv:2307.15818",
+        "title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/38939304bb760473141c2aca0305e44fbe04e6e8"
+      },
+      {
         "n": 3,
-        "id": "arXiv:2203.05557",
-        "title": "Conditional Prompt Learning for Vision-Language Models",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/b879450f50a6113f44a5baf0bcd5b4331eeb7bbc"
+        "id": "arXiv:2304.10592",
+        "title": "MiniGPT-4: Enhancing Vision-Language Understanding with Advanced Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ca6a2bc279be5a3349a22bfd6866ed633d18734b"
       },
       {
         "n": 4,
@@ -38,49 +38,35 @@
       },
       {
         "n": 5,
-        "id": "arXiv:2304.10592",
-        "title": "MiniGPT-4: Enhancing Vision-Language Understanding with Advanced Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/ca6a2bc279be5a3349a22bfd6866ed633d18734b"
-      },
-      {
-        "n": 6,
-        "id": "arXiv:2412.10302",
-        "title": "DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f19db28a8fdcdc2eaa44c777c40714e2622bf0ff"
-      },
-      {
-        "n": 7,
         "id": "arXiv:2308.12966",
         "title": "Qwen-VL: A Versatile Vision-Language Model for Understanding, Localization, Text Reading, and Beyond",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/fc6a2f7478f68adefd69e2071f27e38aa1647f2f"
       },
       {
-        "n": 8,
+        "n": 6,
         "id": "arXiv:2409.12191",
         "title": "Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/a22b23b65cdbc0335b872ed7c7a7206c710f8997"
       },
       {
-        "n": 9,
-        "id": "arXiv:2307.15818",
-        "title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/38939304bb760473141c2aca0305e44fbe04e6e8"
+        "n": 7,
+        "id": "arXiv:2412.05271",
+        "title": "Expanding Performance Boundaries of Open-Source Multimodal Models with Model, Data, and Test-Time Scaling",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5f49ec9560ca9e03eff32a607f6caabc08f98926"
       },
       {
-        "n": 10,
-        "id": "arXiv:2311.10122",
-        "title": "Video-LLaVA: Learning United Visual Representation by Alignment Before Projection",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/107fb6eec2febbae12db29bf3e311aaf5680027c"
+        "n": 8,
+        "id": "arXiv:2502.14420",
+        "title": "ChatVLA: Unified Multimodal Understanding and Robot Control with Vision-Language-Action Model",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/5976a31d1b0f3edb4032803168e33cb7fdacb5a4"
       }
     ],
-    "words": 457,
-    "papers_cited": 10,
+    "words": 558,
+    "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,
@@ -90,5 +76,6 @@
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

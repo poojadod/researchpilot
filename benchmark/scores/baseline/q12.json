@@ -1,21 +1,26 @@
 {
   "system": "baseline",
   "question": "q12",
-  "words": 486,
+  "words": 607,
   "papers_cited": 8,
-  "seconds": 10.5,
-  "cost_usd": 0.003375,
+  "seconds": 15.1,
+  "cost_usd": 0.003866,
   "citation_validity": 1.0,
-  "coverage": 0.75,
-  "missed_must_cite": [
-    "arXiv:2305.10601"
-  ],
+  "coverage": 1.0,
+  "missed_must_cite": [],
   "invalid_ids": [],
-  "citation_accuracy": 1.0,
-  "faithfulness": 1.0,
+  "citation_accuracy": 0.875,
+  "faithfulness": 0.875,
   "pairs_judged": 8,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [],
+  "unsupported": [
+    {
+      "n": 6,
+      "id": "arXiv:2305.04091",
+      "claim": "Plan‑and‑Solve prompting extends the idea to zero‑shot settings: it first asks the model to produce a high‑level plan that partitions the problem, then solves each sub‑task sequentially ."
+    }
+  ],
   "judge_problem": null,
-  "judge_cost_usd": 0.005163
+  "judge_cost_usd": 0.004349
 }

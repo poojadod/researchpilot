@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q13",
-  "seconds": 59.1,
-  "tokens_in": 110910,
-  "tokens_out": 11578,
-  "cost_usd": 0.023583,
+  "seconds": 85.2,
+  "tokens_in": 70625,
+  "tokens_out": 8657,
+  "cost_usd": 0.015788,
   "answer": {
-    "review": "Language models can turn reasoning problems into executable programs, offload heavy computation to external runtimes, and use the resulting feedback to improve both accuracy and confidence.  \n\nFoundational work showed that few‑shot prompting and chain‑of‑thought decomposition already enable large language models (LLMs) to tackle arithmetic and symbolic tasks, but logical errors remain when the model solves the final step itself [1]. Program‑aided Language Models (PAL) address this by having the LLM generate Python code as intermediate steps and delegating execution to an interpreter, which yields higher accuracy on benchmarks such as GSM8K [1]. A later study highlighted that PAL’s procedural bias limits performance on problems requiring declarative reasoning, and that pairing an LLM with a symbolic equation solver restores competitiveness on GSM8K and surpasses PAL on a harder algebra dataset [2]. Cross‑lingual extensions (CrossPAL) align generated programs across languages through a double‑step prompting mechanism, enabling multi‑step reasoning in non‑English contexts [4]. Calibration analyses further revealed that PAL’s tighter generation distribution leads to better self‑knowledge than text‑only chain‑of‑thought prompting on most evaluated datasets [5].  \n\nProgram synthesis research demonstrates that LLMs can directly write short Python functions from natural‑language specifications, with performance scaling roughly log‑linearly with model size and improving after fine‑tuning [6]. Human feedback in the loop can halve the initial error rate, underscoring the value of interactive correction [6]. Evolutionary loops that alternate between LLM‑driven code sampling and hindsight finetuning (SOAR) boost success on the ARC‑AGI benchmark, showing that self‑improving synthesis can exceed static attempts [7]. Agentic workflows such as QualityFlow incorporate separate generation, testing, and self‑debugging agents, using a learned “quality checker” to decide when to submit, clarify, or revert steps and achieving state‑of‑the‑art results on MBPP and HumanEval variants [8]. For structured query generation, SQL‑o1 combines Monte‑Carlo Tree Search with a self‑reward heuristic, improving execution accuracy on complex Text‑to‑SQL benchmarks and exhibiting strong few‑shot transfer across open‑source LLMs [9]. The CodeARC benchmark frames inductive synthesis as an interactive dialogue with a hidden target function; fine‑tuning on synthesis traces yields a sizable relative gain, illustrating how trace‑based learning can enhance LLM reasoning over examples [10].  \n\nTool integration studies show that execution feedback can be harvested even from incomplete code. SelfPiCo iteratively predicts missing definitions, injects dummy values, and refines predictions through a loop with Code Llama, raising line‑execution coverage on open‑source and Stack Overflow snippets [11]. Agent‑Diff introduces a state‑diff contract that defines success as the expected change in an environment’s state and evaluates LLM agents on sandboxed replicas of real enterprise APIs, enabling controlled yet realistic measurement of tool‑use performance [12]. MCPAgentBench builds on this by providing authentic tasks and simulated Model Context Protocol tools, inserting distractor tools to probe selection accuracy and reporting large gaps among current LLMs on multi‑step invocations [13]. ExeRScope supplies a suite of heuristics for deeper analysis of code‑execution reasoning, correlating program constructs, complexity, recursion depth, and variable types with LLM success across four Python benchmarks [15].  \n\nPrompting and training strategies clarify why code‑centric formulations help reasoning. Recasting structured commonsense tasks as code‑generation problems lets code‑pretrained LLMs (e.g., Codex) outperform natural‑language models even in few‑shot settings [16]. A satisfiability‑aided approach (SatLM) asks the LLM to emit a declarative specification that an off‑the‑shelf theorem prover solves, guaranteeing correctness and beating imperative program‑aided methods on arithmetic, LSAT, and BoardgameQA datasets [17]. In the clinical domain, EHRAgent combines domain knowledge injection with autonomous code creation and execution, iteratively correcting errors from runtime messages to raise success rates on multi‑tabular EHR queries [18]. Analyses of program‑of‑thought prompting reveal that only code of moderate structural and logical complexity is beneficial, prompting the design of filtered instruction sets that improve mathematical reasoning [19]. Finally, the Hint of Pseudo Code (HoPC) technique supplies zero‑shot pseudo‑code hints that guide decomposition and semantic reasoning without requiring an external interpreter, extending the benefits of code‑based prompting to settings where execution is unavailable [20].",
+    "review": "Language models can turn reasoning problems into executable programs, run those programs, and use the outcomes to guide or verify their answers.  \n\nFoundational work introduced the paradigm of generating code as a reasoning scaffold. Program‑Aided Language Models (PAL) let an LLM translate a natural‑language query into a runnable Python script and hand off the final calculation to an interpreter, improving accuracy on mathematical and algorithmic tasks [1]. A later study showed that pairing an LLM with a symbolic equation solver yields comparable performance on standard math benchmarks while outperforming PAL on more declarative algebra problems [2]. Because chain‑of‑thought (CoT) and PAL have complementary strengths, a model‑selection mechanism can dynamically choose between natural‑language and program‑based reasoning, attaining gains across eight datasets and reducing compute when combined with self‑consistency [3]. Cross‑lingual extensions demonstrated that the same program‑generation approach can be aligned across languages, cutting interaction steps and reaching state‑of‑the‑art multilingual performance [4]. Calibration analyses further reported that PAL’s structured outputs tend to be better calibrated than pure CoT, especially when generation diversity is limited [5].  \n\nGenerating code for reasoning has been explored beyond mathematics. In robotics, LLMs trained on code can synthesize policy programs that process perception outputs and issue control commands, enabling spatial‑geometric reasoning from ambiguous language instructions [6]. CODEGEN models achieve competitive zero‑shot Python generation and benefit from a multi‑turn synthesis strategy that decomposes a target program into sub‑prompts, markedly improving synthesis success on a curated benchmark [7]. Refine4LLM integrates formal refinement calculus with LLM prompting to guide code creation, automatically verify that the generated code satisfies high‑level specifications, and iteratively improve robustness [8]. For database interaction, SQL‑o1 employs a Monte‑Carlo tree search over partial SQL programs, using self‑reward heuristics to explore and prune candidate queries, which raises execution accuracy on complex text‑to‑SQL tasks [9]. LogicPro leverages large collections of algorithmic solutions to synthesize difficult logical‑reasoning texts together with intermediate variable traces, producing datasets that boost performance on benchmarks such as BBH, DROP, and GSM8K when used for fine‑tuning [10].  \n\nExecution‑time feedback further enhances program‑based reasoning. The Large Language Model Debugger (LDB) breaks generated programs into basic blocks, records intermediate variable values during runtime, and lets the LLM focus on correcting individual blocks, leading to consistent improvements on HumanEval, MBPP, and TransCoder evaluations [11]. GPT‑4’s Code Interpreter demonstrates that explicit code‑based self‑verification—prompting the model to generate code, run it, and amend the answer when a verification flag is false—raises zero‑shot math accuracy from 53.9 % to 84.3 % on the MATH dataset [12]. MARIO introduces a reproducible pipeline that fine‑tunes a 7B LLM with Python‑interpreter‑enabled data, yielding large gains on GSM8K and MATH without altering the base architecture [13]. LLM‑powered symbolic execution (AutoBug) decomposes analysis tasks into path‑level subtasks that the model can reason about directly, improving accuracy and scalability of program analysis for smaller, consumer‑grade models [14]. Incorporating execution traces into automatic program repair prompts provides modest gains in limited settings and highlights that trace complexity can diminish effectiveness, while tailored prompting can sometimes surpass fine‑tuning on small repair datasets [15].  \n\nTraining strategies that embed code and tool use also empower reasoning. CodeT5 adopts an identifier‑aware pre‑training objective that distinguishes code tokens, enabling strong performance on both code understanding and generation tasks such as defect detection and NL↔PL translation [16]. ToolRL studies reward design for reinforcement learning of tool selection, showing that fine‑grained, temporally aware rewards enable LLMs to surpass supervised fine‑tuning baselines on diverse tool‑use benchmarks [17]. MiMo‑7B combines extensive pre‑training with a post‑training curriculum that rewards correct code generation on a curated mathematics‑programming set, producing a model that outperforms larger competitors on math, code, and general reasoning evaluations [18]. AvaTaR automates prompt optimization for LLM agents by contrastive reasoning over positive and negative examples, yielding consistent improvements on multimodal retrieval and QA tasks that require tool interaction [19]. AST‑T5 leverages abstract‑syntax‑tree‑aware segmentation and span‑corruption objectives to preserve code structure during pre‑training, leading to higher exact‑match scores on code‑to‑code tasks compared with sequence‑only baselines [20].  \n\nTogether, these works illustrate a trajectory from using programs as intermediate reasoning artefacts, through sophisticated code generation and execution pipelines, to training regimes that internalize tool use, thereby enabling language models to solve complex reasoning problems with the precision of executable code.",
     "sources": [
       {
         "n": 1,
@@ -21,6 +21,13 @@
         "title": "Solving Math Word Problems by Combining Language Models With Symbolic Solvers",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/57100e39d0413ee585b381ba9ab366e8a6cf2866"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2305.14333",
+        "title": "Automatic Model Selection with Large Language Models for Reasoning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/6e0def929c2ca3109f87bc0d09c4ab5dbf8e7ba3"
       },
       {
         "n": 4,
@@ -38,24 +45,24 @@
       },
       {
         "n": 6,
-        "id": "arXiv:2108.07732",
-        "title": "Program Synthesis with Large Language Models",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/a38e0f993e4805ba8a9beae4c275c91ffcec01df"
+        "id": "arXiv:2209.07753",
+        "title": "Code as Policies: Language Model Programs for Embodied Control",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/91deaf9d324c8feafc189da0da03e60a60287bca"
       },
       {
         "n": 7,
-        "id": "arXiv:2507.14172",
-        "title": "Self-Improving Language Models for Evolutionary Program Synthesis: A Case Study on ARC-AGI",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/4c34c20de2ff9036c8245b2639eeae3124ce7c79"
+        "id": "arXiv:2203.13474",
+        "title": "CodeGen: An Open Large Language Model for Code with Multi-Turn Program Synthesis",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/38115e80d805fb0fb8f090dc88ced4b24be07878"
       },
       {
         "n": 8,
-        "id": "arXiv:2501.17167",
-        "title": "QualityFlow: An Agentic Workflow for Program Synthesis Controlled by LLM Quality Checks",
+        "id": "DOI:10.1145/3704905",
+        "title": "Automated Program Refinement: Guide and Verify Code Large Language Model with Refinement Calculus",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/4f8bd6316cff1263ba4136d7c1d94a1012c19be7"
+        "url": "https://www.semanticscholar.org/paper/9494709653bb905d6e48ce21e9e5bbb77f5a9185"
       },
       {
         "n": 9,
@@ -66,77 +73,84 @@
       },
       {
         "n": 10,
-        "id": "arXiv:2503.23145",
-        "title": "CodeARC: Benchmarking Reasoning Capabilities of LLM Agents for Inductive Program Synthesis",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/89cff9492b2fea767eadffd297baafdb61b8ca2a"
+        "id": "arXiv:2409.12929",
+        "title": "LogicPro: Improving Complex Logical Reasoning via Program-Guided Learning",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/343ce0e86d3047520e7d3945c5dfa4e67a42a728"
       },
       {
         "n": 11,
-        "id": "arXiv:2407.16974",
-        "title": "SelfPiCo: Self-Guided Partial Code Execution with LLMs",
+        "id": "arXiv:2402.16906",
+        "title": "Debug like a Human: A Large Language Model Debugger via Verifying Runtime Execution Step by Step",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/6c87972f5d839f0cba36756f059494f15f9eaa68"
+        "url": "https://www.semanticscholar.org/paper/c6c584ea3983627329eebff7c78951938b227351"
       },
       {
         "n": 12,
-        "id": "arXiv:2602.11224",
-        "title": "Agent-Diff: Benchmarking LLM Agents on Enterprise API Tasks via Code Execution with State-Diff-Based Evaluation",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/731b58ca48706646b949b822e2a1d471da62f56b"
+        "id": "arXiv:2308.07921",
+        "title": "Solving Challenging Math Word Problems Using GPT-4 Code Interpreter with Code-based Self-Verification",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/1dbd58bd8768ba0dada2e7c84aa2fe0b9f418ebc"
       },
       {
         "n": 13,
-        "id": "arXiv:2512.24565",
-        "title": "MCPAgentBench: A Real-world Task Benchmark for Evaluating LLM Agent MCP Tool Use",
+        "id": "arXiv:2401.08190",
+        "title": "MARIO: MAth Reasoning with code Interpreter Output - A Reproducible Pipeline",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/675629ff78cef09665a1135fece66195ed80a640"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2505.13452",
+        "title": "Large Language Model Powered Symbolic Execution",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/f880f0433dc8bc2d9c8cb2b66cf003e772091b99"
+        "url": "https://www.semanticscholar.org/paper/4d0b16a942da32b37f9f125c073de09dc919095d"
       },
       {
         "n": 15,
-        "id": "arXiv:2501.18482",
-        "title": "A Tool for In-depth Analysis of Code Execution Reasoning of Large Language Models",
+        "id": "arXiv:2505.04441",
+        "title": "Towards Effectively Leveraging Execution Traces for Program Repair with Code LLMs",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2f7e98c8c0d87fdaccd0a44f9920bbfc0bed2d19"
+        "url": "https://www.semanticscholar.org/paper/c69d05bfe5b0d631860d18a70bc62393e2112dad"
       },
       {
         "n": 16,
-        "id": "arXiv:2210.07128",
-        "title": "Language Models of Code are Few-Shot Commonsense Learners",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/39e40821b7207125e54e6ed7112e55cd38c6f0c3"
+        "id": "arXiv:2109.00859",
+        "title": "CodeT5: Identifier-aware Unified Pre-trained Encoder-Decoder Models for Code Understanding and Generation",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/a30f912f8c5e2a2bfb06351d4578e1ba3fa37896"
       },
       {
         "n": 17,
-        "id": "arXiv:2305.09656",
-        "title": "Satisfiability-Aided Language Models Using Declarative Prompting",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/f27f6d1d521d189e78f5623098ced0deea613d33"
+        "id": "arXiv:2504.13958",
+        "title": "ToolRL: Reward is All Tool Learning Needs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e42054d042e2e5b3efe6e96cd6dd1c76ab3ca358"
       },
       {
         "n": 18,
-        "id": "arXiv:2401.07128",
-        "title": "EHRAgent: Code Empowers Large Language Models for Few-shot Complex Tabular Reasoning on Electronic Health Records",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/3721eb984e7e00a94dd9fc84e0183b2ab5991033"
+        "id": "arXiv:2505.07608",
+        "title": "MiMo: Unlocking the Reasoning Potential of Language Model - From Pretraining to Posttraining",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/97e0a3548a6f0818262b4f86e4180f256e2f0128"
       },
       {
         "n": 19,
-        "id": "arXiv:2308.15452",
-        "title": "When Do Program-of-Thoughts Work for Reasoning?",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/412fe1f135cb20c952962133ca1e534a71bfd27f"
+        "id": "arXiv:2406.11200",
+        "title": "AvaTaR: Optimizing LLM Agents for Tool Usage via Contrastive Reasoning",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/3dc1d321296f0f831863e5eb6f9a2ef93f70bf09"
       },
       {
         "n": 20,
-        "id": "arXiv:2305.11461",
-        "title": "Hint of Pseudo Code (HoPC): Zero-Shot Step by Step Pseudo Code Reasoning Prompting",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/b7ba6ec7668e7e8ec81776a8f787fb268e51ac13"
+        "id": "arXiv:2401.03003",
+        "title": "AST-T5: Structure-Aware Pretraining for Code Generation and Understanding",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/fbd1b4f09b19bd23c16b54525347c6643bb06322"
       }
     ],
-    "words": 619,
-    "papers_cited": 18,
+    "words": 677,
+    "papers_cited": 20,
     "unknown_citations": [],
     "checks": {
       "400-600 words": false,
@@ -145,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Language models can turn reasoning problems into executable programs, offload heavy computation to external runtimes, and use the resulting feedback to improve both accuracy and confidence.  \n\nFoundational work showed that few‑shot prompting and chain‑of‑thought decomposition already enable large language models (LLMs) to tackle arithmetic and symbolic tasks, but logical errors remain when the model solves the final step itself [1].  Program‑aided Language Models (PAL) address this by having the LLM generate Python code as intermediate steps and delegating execution to an interpreter, which yields higher accuracy on benchmarks such as GSM8K [1].  A later study highlighted that PAL’s procedural bias limits performance on problems requiring declarative reasoning, and that pairing an LLM with a symbolic equation solver restores competitiveness on GSM8K and surpasses PAL by 20 % on a harder algebra dataset [2].  Cross‑lingual extensions (CrossPAL) align generated programs across languages through a double‑step prompting mechanism, enabling multi‑step reasoning in non‑English contexts [4].  Calibration analyses further revealed that PAL’s tighter generation distribution leads to better self‑knowledge than text‑only chain‑of‑thought prompting on most evaluated datasets [5].  \n\nProgram synthesis research demonstrates that LLMs can directly write short Python functions from natural‑language specifications, with performance scaling roughly log‑linearly with model size and improving by about 10 percentage points after fine‑tuning [6].  Human feedback in the loop can halve the initial error rate, underscoring the value of interactive correction [6].  Evolutionary loops that alternate between LLM‑driven code sampling and hindsight finetuning (SOAR) boost success on the ARC‑AGI benchmark, showing that self‑improving synthesis can exceed static attempts [7].  Agentic workflows such as QualityFlow incorporate separate generation, testing, and self‑debugging agents, using a learned “quality checker” to decide when to submit, clarify, or revert steps and achieving state‑of‑the‑art results on MBPP and HumanEval variants [8].  For structured query generation, SQL‑o1 combines Monte‑Carlo Tree Search with a self‑reward heuristic, improving execution accuracy on complex Text‑to‑SQL benchmarks by over ten points and exhibiting strong few‑shot transfer across open‑source LLMs [9].  Finally, the CodeARC benchmark frames inductive synthesis as an interactive dialogue with a hidden target function; fine‑tuning on synthesis traces yields up to a 31 % relative gain, illustrating how trace‑based learning can enhance LLM reasoning over examples [10].  \n\nTool integration studies show that execution feedback can be harvested even from incomplete code.  SelfPiCo iteratively predicts missing definitions, injects dummy values, and refines predictions through a loop with Code Llama, raising line‑execution coverage to above 80 % on open‑source and Stack Overflow snippets [11].  Agent‑Diff introduces a state‑diff contract that defines success as the expected change in an environment’s state, and evaluates LLM agents on sandboxed replicas of real enterprise APIs, enabling controlled yet realistic measurement of tool‑use performance [12].  MCPAgentBench builds on this by providing authentic tasks and simulated Model Context Protocol tools, inserting distractor tools to probe selection accuracy and reporting large gaps among current LLMs on multi‑step invocations [13].  ExeRScope supplies a suite of heuristics for deeper analysis of code‑execution reasoning, correlating program constructs, complexity, recursion depth, and variable types with LLM success across four Python benchmarks [15].  \n\nPrompting and training strategies clarify why code‑centric formulations help reasoning.  Recasting structured commonsense tasks as code‑generation problems lets code‑pretrained LMs (e.g., Codex) outperform natural‑language models even in few‑shot settings [16].  A satisfiability‑aided approach (SatLM) asks the LLM to emit a declarative specification that an off‑the‑shelf theorem prover solves, guaranteeing correctness and beating imperative program‑aided methods on arithmetic, LSAT, and BoardgameQA datasets [17].  In the clinical domain, EHRAgent combines domain knowledge injection with autonomous code creation and execution, iteratively correcting errors from runtime messages to raise success rates on multi‑tabular EHR queries by up to 29.6 % over strong baselines [18].  Analyses of program‑of‑thought prompting reveal that only code of moderate structural and logical complexity is beneficial, prompting the design of filtered instruction sets that improve mathematical reasoning [19].  Finally, the Hint of Pseudo Code (HoPC) technique supplies zero‑shot pseudo‑code hints that guide decomposition and semantic reasoning without requiring an external interpreter, extending the benefits of code‑based prompting to settings where execution is unavailable [20].",
+    "first_draft": "Language models can turn reasoning problems into executable programs, run those programs, and use the outcomes to guide or verify their answers.  \n\nFoundational work introduced the paradigm of generating code as a reasoning scaffold.  Program‑Aided Language Models (PAL) let an LLM translate a natural‑language query into a runnable Python script and hand off the final calculation to an interpreter, improving accuracy on mathematical and algorithmic tasks [1].  A later study showed that pairing an LLM with a symbolic equation solver yields comparable performance on standard math benchmarks while outperforming PAL on more declarative algebra problems [2].  Because chain‑of‑thought (CoT) and PAL have complementary strengths, a model‑selection mechanism can dynamically choose between natural‑language and program‑based reasoning, attaining gains across eight datasets and reducing compute when combined with self‑consistency [3].  Cross‑lingual extensions demonstrated that the same program‑generation approach can be aligned across languages, cutting interaction steps and reaching state‑of‑the‑art multilingual performance [4].  Calibration analyses further reported that PAL’s structured outputs tend to be better calibrated than pure CoT, especially when generation diversity is limited [5].  \n\nGenerating code for reasoning has been explored beyond mathematics.  In robotics, LLMs trained on code can synthesize policy programs that process perception outputs and issue control commands, enabling spatial‑geometric reasoning and precise motor values from ambiguous language instructions [6].  CODEGEN models achieve competitive zero‑shot Python generation and benefit from a multi‑turn synthesis strategy that decomposes a target program into sub‑prompts, markedly improving synthesis success on a curated benchmark [7].  Refine4LLM integrates formal refinement calculus with LLM prompting to guide code creation, automatically verify that the generated code satisfies high‑level specifications, and iteratively improve robustness [8].  For database interaction, SQL‑o1 employs a Monte‑Carlo tree search over partial SQL programs, using self‑reward heuristics to explore and prune candidate queries, which raises execution accuracy on complex text‑to‑SQL tasks [9].  LogicPro leverages large collections of algorithmic solutions to synthesize difficult logical‑reasoning texts together with intermediate variable traces, producing datasets that boost performance on benchmarks such as BBH, DROP, and GSM8K when used for fine‑tuning [10].  \n\nExecution‑time feedback further enhances program‑based reasoning.  The Large Language Model Debugger (LDB) breaks generated programs into basic blocks, records intermediate variable values during runtime, and lets the LLM focus on correcting individual blocks, leading to consistent improvements on HumanEval, MBPP, and TransCoder evaluations [11].  GPT‑4’s Code Interpreter demonstrates that explicit code‑based self‑verification—prompting the model to generate code, run it, and amend the answer when a verification flag is false—raises zero‑shot math accuracy from 53.9 % to 84.3 % on the MATH dataset [12].  MARIO introduces a reproducible pipeline that fine‑tunes a 7B LLM with Python‑interpreter‑enabled data, yielding large gains on GSM8K and MATH without altering the base architecture [13].  LLM‑powered symbolic execution (AutoBug) decomposes analysis tasks into path‑level subtasks that the model can reason about directly, improving accuracy and scalability of program analysis for smaller, consumer‑grade models [14].  Incorporating execution traces into automatic program repair prompts provides modest gains in limited settings and highlights that trace complexity can diminish effectiveness, while tailored prompting can sometimes surpass fine‑tuning on small repair datasets [15].  \n\nTraining strategies that embed code and tool use also empower reasoning.  CodeT5 adopts an identifier‑aware pre‑training objective that distinguishes code tokens, enabling strong performance on both code understanding and generation tasks such as defect detection and NL↔PL translation [16].  ToolRL studies reward design for reinforcement learning of tool selection, showing that fine‑grained, temporally aware rewards enable LLMs to surpass supervised fine‑tuning baselines on diverse tool‑use benchmarks [17].  MiMo‑7B combines extensive pre‑training with a post‑training curriculum that rewards correct code generation on a curated mathematics‑programming set, producing a model that outperforms larger competitors on math, code, and general reasoning evaluations [18].  AvaTaR automates prompt optimization for LLM agents by contrastive reasoning over positive and negative examples, yielding consistent improvements on multimodal retrieval and QA tasks that require tool interaction [19].  AST‑T5 leverages abstract‑syntax‑tree‑aware segmentation and span‑corruption objectives to preserve code structure during pre‑training, leading to higher exact‑match scores on code‑to‑code tasks compared with sequence‑only baselines [20].  \n\nTogether, these works illustrate a trajectory from using programs as intermediate reasoning artefacts, through sophisticated code generation and execution pipelines, to training regimes that internalize tool use, thereby enabling language models to solve complex reasoning problems with the precision of executable code.",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

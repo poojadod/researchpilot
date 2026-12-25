@@ -1,88 +1,123 @@
 {
   "system": "pipeline",
   "question": "q09",
-  "seconds": 90.9,
-  "tokens_in": 119465,
-  "tokens_out": 10237,
-  "cost_usd": 0.024062,
+  "seconds": 37.9,
+  "tokens_in": 57373,
+  "tokens_out": 5638,
+  "cost_usd": 0.011989,
   "answer": {
-    "review": "Transformer inference can be accelerated by re‑structuring attention computation and compressing the memories that drive it.  \n\nFoundational works introduce pruning and sparsity techniques that directly reduce work per layer.  Constraint‑aware token pruning removes unnecessary tokens while preserving accuracy, achieving large FLOP reductions and real‑time speedups on CPUs [1].  Statically structured sparse attention splits the attention matrix into dense regions and skips the rest, cutting energy consumption and improving performance with <1 % accuracy loss [2].  Extending sparsity beyond the classic 2:4 pattern, V:N:M sparsity enables flexible speed‑accuracy trade‑offs, delivering lossless accuracy for vision Transformers and comparable performance for LLMs [4].  \n\nLinear‑attention variants replace the quadratic softmax operation with formulations that scale linearly in sequence length, lowering both compute and memory traffic.  Gated Linear Attention (GLA) implements a hardware‑efficient algorithm that outperforms existing fast‑attention kernels on short sequences while maintaining competitive modeling quality [5].  Simple linear attention combined with a sliding‑window component (BASED) balances recall against state size, offering substantially higher throughput than FlashAttention‑2 on 1 024‑token generation while matching strong sub‑quadratic baselines [6].  \n\nMemory‑centric optimizations compress the key‑value (KV) cache that dominates LLM inference memory footprints.  WKVQuant applies post‑training quantization to both weights and KV cache, delivering memory savings comparable to full weight‑activation quantization while keeping performance close to weight‑only schemes [10].  RotateKV employs outlier‑aware rotations and attention‑sink‑aware quantization to enable robust 2‑bit KV cache quantization with minimal perplexity degradation, a multi‑fold reduction in peak memory, and a noticeable decoding speedup [12].  \n\nHardware‑aware kernel designs further reduce latency by aligning algorithmic changes with system‑level efficiencies.  Sync‑Point Drop (SPD) selectively omits synchronization on attention outputs in tensor‑parallel pipelines, cutting overall inference latency by about 20 % for a 70 B model across eight GPUs with negligible accuracy regression [15].  GTCO automatically fuses batch‑matrix‑multiply and softmax operators into custom CUDA kernels for transformer‑based vision models, delivering up to 1.73× faster end‑to‑end execution than TensorRT [16].  \n\nTogether, these attention‑centric and memory‑centric strategies illustrate how pruning, sparsity, linearization, quantization, and hardware‑conscious kernel generation collectively shrink computational and memory demands, thereby making transformer inference markedly faster.",
+    "review": "Attention and memory optimizations accelerate transformer inference by reducing the quadratic cost of self‑attention, shrinking the key‑value (KV) cache, and streamlining data movement during decoding.  \n\nFoundational work introduced algorithmic shortcuts that replace or restructure full attention. Informer achieves \\(O(L\\log L)\\) time and memory with a ProbSparse self‑attention and a generative‑style decoder that predicts an entire sequence in one forward pass, drastically improving inference speed for long‑range forecasting [1]. Reformer swaps dot‑product attention for locality‑sensitive hashing, also attaining \\(O(L\\log L)\\) complexity, and uses reversible residual layers to store activations only once, yielding faster and more memory‑efficient processing of long sequences [2]. FNet shows that an unparameterized Fourier Transform can replace attention, training 80 % faster on GPUs and 70 % faster on TPUs while retaining most of BERT’s accuracy, thus offering a lightweight inference path [4]. Ring Attention distributes blockwise self‑attention and feed‑forward across devices, overlapping communication with computation to handle contexts millions of tokens long without extra overhead [5].  \n\nSparse‑attention algorithms further cut computation by focusing on salient token pairs. Native Sparse Attention (NSA) combines coarse‑grained token compression with fine‑grained selection, achieving substantial speedups on 64 k‑token sequences during decoding and back‑propagation [6]. MInference identifies three repeatable sparsity patterns in long‑context matrices, builds dynamic sparse indices, and runs optimized GPU kernels to reduce pre‑fill latency by up to 10 × while preserving accuracy [7]. XAttention exploits the sum of antidiagonal values as a proxy for block importance, pruning non‑essential blocks and delivering up to 13.5 × faster attention computation with comparable performance [8]. SpargeAttention introduces a two‑stage online filter that first predicts the attention map and then applies a softmax‑aware filter, providing universal, training‑free acceleration across language, image, and video models [9].  \n\nMemory‑management techniques compress the KV cache to alleviate the dominant memory bottleneck. KIVI quantizes keys per‑channel and values per‑token to 2 bits, cutting peak memory by 2.6 ×, enabling batch sizes four times larger and yielding 2.35–3.47 × higher throughput [11]. KVQuant extends quantization to 3 bits with per‑channel key handling, pre‑RoPE quantization, non‑uniform datatypes, and dense‑sparse per‑vector treatment, achieving <0.1 perplexity loss and up to ~1.7 × speedups for LLaMA‑7B [12]. PyramidKV observes pyramidal information funneling and dynamically allocates more KV slots to lower layers and fewer to higher layers, retaining only 12 % of the cache while matching full‑cache performance on LongBench [13]. Ada‑KV formulates a loss upper bound for cache eviction and allocates compression budgets adaptively per head, improving quality over prior uniform‑budget methods across numerous benchmarks [14].  \n\nSystem‑level integration ties these algorithmic gains to hardware realities. A unified GPU‑oriented solution processes self‑attention in a fine‑grained manner, applies word‑accumulation to MLP layers, and uses a chunk‑based memory allocator, reducing average latency by 28 % (63.8 % for attention) and shrinking intermediate memory by 7.8 × [17]. Hybrid JIT‑CUDA graph execution partitions static transformer components into reusable CUDA graphs while compiling dynamic kernels just‑in‑time, cutting time‑to‑first‑token by up to 66 % and lowering P99 latency for short‑sequence LLM decoding [19]. Together, these attention refinements, KV cache compressions, and runtime co‑optimizations transform the quadratic bottleneck of vanilla transformers into a tractable workload suitable for real‑time inference.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2306.14393",
-        "title": "Constraint-aware and Ranking-distilled Token Pruning for Efficient Transformer Inference",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/10266bb0b3ffc13b51b1afdb7d1e2117a55b49fe"
+        "id": "arXiv:2012.07436",
+        "title": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/5b9d8bcc46b766b47389c912a8e026f81b91b0d8"
       },
       {
         "n": 2,
-        "id": "DOI:10.1109/dac56929.2023.10247993",
-        "title": "Efficient Transformer Inference with Statically Structured Sparse Attention",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/e28f4687b9ddf562807d12d9799add07aa191d51"
+        "id": "arXiv:2001.04451",
+        "title": "Reformer: The Efficient Transformer",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/055fd6a9f7293269f1b22c1470e63bd02d8d9500"
       },
       {
         "n": 4,
-        "id": "arXiv:2410.16135",
-        "title": "Beyond 2:4: exploring V:N:M sparsity for efficient transformer inference on GPUs",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/37bc18849598e6606511fdc178d5bdd374f42a9a"
+        "id": "arXiv:2105.03824",
+        "title": "FNet: Mixing Tokens with Fourier Transforms",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/d2c8de98c9fd9b601710ae5d6d18a9d11a242025"
       },
       {
         "n": 5,
-        "id": "arXiv:2312.06635",
-        "title": "Gated Linear Attention Transformers with Hardware-Efficient Training",
+        "id": "arXiv:2310.01889",
+        "title": "Ring Attention with Blockwise Transformers for Near-Infinite Context",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/62b18cc55dcc7ffe52c28e1086aee893b7bc4334"
+        "url": "https://www.semanticscholar.org/paper/02ad9f3fefe33cb9ca546591bec65dbdf7766c80"
       },
       {
         "n": 6,
-        "id": "arXiv:2402.18668",
-        "title": "Simple linear attention language models balance the recall-throughput tradeoff",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/1759d78e00b811b2b4b35b49e22f7ec11694f5ad"
+        "id": "arXiv:2502.11089",
+        "title": "Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/23c2e21b6a5789724715f2986fdc586a517ffe57"
       },
       {
-        "n": 10,
-        "id": "arXiv:2402.12065",
-        "title": "WKVQuant: Quantizing Weight and Key/Value Cache for Large Language Models Gains More",
+        "n": 7,
+        "id": "arXiv:2407.02490",
+        "title": "MInference 1.0: Accelerating Pre-filling for Long-Context LLMs via Dynamic Sparse Attention",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f608011b0f50a14bb2949c186a7c632a099aa75b"
+        "url": "https://www.semanticscholar.org/paper/9803d83bbb28d02fb01f00e0e05aa3c192a87255"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2503.16428",
+        "title": "XAttention: Block Sparse Attention with Antidiagonal Scoring",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/b4ab74dfafb9a84b2452fe6945e063c79e005d7e"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2502.18137",
+        "title": "SpargeAttention: Accurate and Training-free Sparse Attention Accelerating Any Model Inference",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/e6068903ecdf6ecdd3c17f3bde38e3d1dd5ffebd"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2402.02750",
+        "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/a3e000e0d7f64c1d094c2a8bf6f43992cbabe91b"
       },
       {
         "n": 12,
-        "id": "arXiv:2501.16383",
-        "title": "RotateKV: Accurate and Robust 2-Bit KV Cache Quantization for LLMs via Outlier-Aware Adaptive Rotations",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/b5774726e1943659b2047a25e4c89b526816d928"
-      },
-      {
-        "n": 15,
-        "id": "arXiv:2502.20727",
-        "title": "SPD: Sync-Point Drop for efficient tensor parallelism of Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d47170ed5ddaa2edf16e3b58a214e1c196b37d4d"
-      },
-      {
-        "n": 16,
-        "id": "DOI:10.1109/tcad.2023.3317169",
-        "title": "GTCO: Graph and Tensor Co-Design for Transformer-Based Image Recognition on Tensor Cores",
+        "id": "arXiv:2401.18079",
+        "title": "KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/e6d09796ed4281875ee35cf1e8cf6f9842adfccf"
+        "url": "https://www.semanticscholar.org/paper/b085968c4362fb286ad6c5ef71a5db9630da0498"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2406.02069",
+        "title": "PyramidKV: Dynamic KV Cache Compression based on Pyramidal Information Funneling",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/812356c723c082f88fb722531beaf45e344ffa1e"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2407.11550",
+        "title": "Ada-KV: Optimizing KV Cache Eviction by Adaptive Budget Allocation for Efficient LLM Inference",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/c4da87efe7ff962b327d8aad409cecab7a51e79a"
+      },
+      {
+        "n": 17,
+        "id": "DOI:10.1145/3617689",
+        "title": "Improving Computation and Memory Efficiency for Real-world Transformer Inference on GPUs",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/7d95aae54152e157c35dfc0de01caa9ce4b85440"
+      },
+      {
+        "n": 19,
+        "id": "arXiv:2604.23467",
+        "title": "Hybrid JIT-CUDA Graph Optimization for Low-Latency Large Language Model Inference",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/fcc02de016861e3fc841917bc408e80a6bea16fe"
       }
     ],
-    "words": 330,
-    "papers_cited": 9,
+    "words": 493,
+    "papers_cited": 14,
     "unknown_citations": [],
     "checks": {
-      "400-600 words": false,
+      "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] is a paper we found": true,
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Transformer inference can be accelerated by re‑structuring attention computation and compressing the memories that drive it.  \n\nFoundational works introduce a spectrum of pruning and sparsity techniques that directly reduce the amount of work performed per layer.  Constraint‑aware token pruning removes unnecessary tokens while preserving accuracy, achieving an 8.1× reduction in FLOPs and up to 7.4× real‑time speedup on CPUs [1].  Statically structured sparse attention splits the attention matrix into dense regions and skips the rest, cutting energy consumption by 56.6 % and improving performance by 58.9 % with <1 % accuracy loss [2].  Hybrid dynamic pruning combines head, block, and approximation sparsity at runtime and is supported by a dedicated accelerator that reports <481× speedup in attention‑layer computation on CPUs and <381× on GPUs, together with higher throughput and MAC efficiency [3].  Extending sparsity beyond the classic 2:4 pattern, V:N:M sparsity enables a broader set of speed‑accuracy trade‑offs, yielding lossless accuracy for vision Transformers at 64:2:5 sparsity and comparable performance for LLMs, thereby providing more flexible acceleration [4].\n\nLinear‑attention variants replace the quadratic softmax operation with formulations that scale linearly in sequence length, which directly lowers both compute and memory traffic.  Gated Linear Attention (GLA) implements a hardware‑efficient algorithm that outperforms existing fast‑attention kernels on short sequences and maintains competitive modeling quality, especially for length generalization [5].  Simple linear attention combined with a sliding‑window component (BASED) balances recall against state size, offering up to 24× higher throughput than FlashAttention‑2 on 1 024‑token generation while matching strong sub‑quadratic baselines [6].  SLAB substitutes LayerNorm with a re‑parameterized BatchNorm and introduces a simplified linear attention module, achieving 2.4 ms lower latency on ImageNet‑1K with negligible accuracy change [7].  Rapid Attention Distillation (RADLADS) converts softmax models to linear‑attention decoders using only 0.005 % of the original token budget, preserving inference quality across 7 B–72 B scales [8].  LoLA augments linear attention with a three‑level cache (local, sparse global, recurrent) that improves associative recall while using a 4.6× smaller cache than an 8 B LLM on 4 K context [9].\n\nMemory‑centric optimizations compress the key‑value (KV) cache that dominates LLM inference memory footprints.  WKVQuant applies post‑training quantization to both weights and KV cache, delivering memory savings comparable to full weight‑activation quantization while keeping performance close to weight‑only schemes [10].  KVTuner performs layer‑wise mixed‑precision KV quantization, attaining nearly lossless 3.25‑bit precision for Llama‑3.1‑8B and improving throughput by 21.25 % over prior KV‑quant methods [11].  RotateKV employs outlier‑aware rotations and attention‑sink‑aware quantization to enable robust 2‑bit KV cache quantization with <0.3 PPL degradation, a 3.97× reduction in peak memory, and a 2.32× decoding speedup [12].  SKVQ rearranges KV channels for group‑level dynamic quantization, preserving high‑precision recent windows and achieving 2‑bit key/1.5‑bit value compression that allows 1 M‑token contexts on an 80 GB GPU with up to 7× faster decoding [13].  AQUA‑KV leverages cross‑layer dependencies via compact adapters, delivering near‑lossless inference at 2–2.5 bits per value with <1 % perplexity error and calibration in under six hours even for 70 B models [14].\n\nHardware‑aware kernel designs further reduce latency by aligning algorithmic changes with system‑level efficiencies.  Sync‑Point Drop (SPD) selectively omits synchronization on attention outputs in tensor‑parallel pipelines, cutting overall inference latency by about 20 % for a 70 B model across eight GPUs with <1 % accuracy regression [15].  GTCO automatically fuses batch‑matrix‑multiply and softmax operators into custom CUDA kernels for transformer‑based vision models, delivering up to 1.73× faster end‑to‑end execution than TensorRT [16].  AnchorTP introduces elastic tensor parallelism that preserves KV caches across GPUs and streams data with a bandwidth‑aware planner, reducing time‑to‑first‑success by up to 11× and time‑to‑peak by 59 % after a GPU failure [17].  AsymGroup builds asymmetric 2D tensor‑parallel groups based on device capabilities, lowering inference latency by up to 26.3 % and communication overhead by 33.4 % without sacrificing accuracy [18].  SliceMoE routes slices of token embeddings rather than whole tokens, enabling finer‑grained expert utilization and achieving up to 1.7× faster inference compared with dense baselines while improving perplexity [19].  \n\nTogether, these attention‑centric and memory‑centric strategies illustrate how pruning, sparsity, linearization, quantization, and hardware‑conscious kernel generation collectively shrink computational and memory demands, thereby making transformer inference markedly faster.",
+    "first_draft": "Attention and memory optimizations accelerate transformer inference by reducing the quadratic cost of self‑attention, shrinking the key‑value (KV) cache, and streamlining data movement during decoding.  \n\nFoundational work introduced algorithmic shortcuts that replace or restructure full attention. Informer achieves \\(O(L\\log L)\\) time and memory with a ProbSparse self‑attention and a generative‑style decoder that predicts an entire sequence in one forward pass, drastically improving inference speed for long‑range forecasting [1]. Reformer swaps dot‑product attention for locality‑sensitive hashing, also attaining \\(O(L\\log L)\\) complexity, and uses reversible residual layers to store activations only once, yielding faster and more memory‑efficient processing of long sequences [2]. FNet shows that an unparameterized Fourier Transform can replace attention, training 80 % faster on GPUs and 70 % faster on TPUs while retaining most of BERT’s accuracy, thus offering a lightweight inference path [4]. Ring Attention distributes blockwise self‑attention and feed‑forward across devices, overlapping communication with computation to handle contexts millions of tokens long without extra overhead [5].  \n\nSparse‑attention algorithms further cut computation by focusing on salient token pairs. Native Sparse Attention (NSA) combines coarse‑grained token compression with fine‑grained selection, achieving substantial speedups on 64 k‑token sequences during decoding and back‑propagation [6]. MInference identifies three repeatable sparsity patterns in long‑context matrices, builds dynamic sparse indices, and runs optimized GPU kernels to reduce pre‑fill latency by up to 10 × while preserving accuracy [7]. XAttention exploits the sum of antidiagonal values as a proxy for block importance, pruning non‑essential blocks and delivering up to 13.5 × faster attention computation with comparable performance [8]. SpargeAttention introduces a two‑stage online filter that first predicts the attention map and then applies a softmax‑aware filter, providing universal, training‑free acceleration across language, image, and video models [9].  \n\nMemory‑management techniques compress the KV cache to alleviate the dominant memory bottleneck. KIVI quantizes keys per‑channel and values per‑token to 2 bits, cutting peak memory by 2.6 ×, enabling batch sizes four times larger and yielding 2.35–3.47 × higher throughput [11]. KVQuant extends quantization to 3 bits with per‑channel key handling, pre‑RoPE quantization, non‑uniform datatypes, and dense‑sparse per‑vector treatment, achieving <0.1 perplexity loss and up to ~1.7 × speedups for LLaMA‑7B [12]. PyramidKV observes pyramidal information funneling and dynamically allocates more KV slots to lower layers and fewer to higher layers, retaining only 12 % of the cache while matching full‑cache performance on LongBench [13]. Ada‑KV formulates a loss upper bound for cache eviction and allocates compression budgets adaptively per head, improving quality over prior uniform‑budget methods across numerous benchmarks [14].  \n\nSystem‑level integration ties these algorithmic gains to hardware realities. A unified GPU‑oriented solution processes self‑attention in a fine‑grained manner, applies word‑accumulation to MLP layers, and uses a chunk‑based memory allocator, reducing average latency by 28 % (63.8 % for attention) and shrinking intermediate memory by 7.8 × [17]. Hybrid JIT‑CUDA graph execution partitions static transformer components into reusable CUDA graphs while compiling dynamic kernels just‑in‑time, cutting time‑to‑first‑token by up to 66 % and lowering P99 latency for short‑sequence LLM decoding [19]. Together, these attention refinements, KV cache compressions, and runtime co‑optimizations transform the quadratic bottleneck of vanilla transformers into a tractable workload suitable for real‑time inference.",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -90,5 +125,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

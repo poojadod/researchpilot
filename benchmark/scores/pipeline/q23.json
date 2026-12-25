@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q23",
-  "words": 532,
-  "papers_cited": 18,
-  "seconds": 57.8,
-  "cost_usd": 0.015681,
+  "words": 593,
+  "papers_cited": 20,
+  "seconds": 35.9,
+  "cost_usd": 0.015426,
   "citation_validity": 1.0,
   "coverage": 0.25,
   "missed_must_cite": [
@@ -13,17 +13,18 @@
     "arXiv:2309.12307"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.9444444444444444,
-  "faithfulness": 0.9444444444444444,
-  "pairs_judged": 18,
+  "citation_accuracy": 0.95,
+  "faithfulness": 1.0,
+  "pairs_judged": 20,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
   "unsupported": [
     {
-      "n": 1,
-      "id": "arXiv:2307.03172",
-      "claim": "Foundational analyses reveal both strengths and limits of current models; empirical probing shows that relevance placed at the start or end of a prompt yields higher accuracy than relevance buried in the middle, indicating a “lost‑in‑the‑middle” degradation even for models advertised as long‑context capable ."
+      "n": 18,
+      "id": "arXiv:2302.00083",
+      "claim": "In‑Context RALM and REPLUG both prepend retrieved documents to frozen LMs, demonstrating that simple grounding markedly improves language modeling and few‑shot reasoning without architectural changes"
     }
   ],
   "judge_problem": null,
-  "judge_cost_usd": 0.011612
+  "judge_cost_usd": 0.012372
 }

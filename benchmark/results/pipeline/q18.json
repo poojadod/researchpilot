@@ -1,127 +1,127 @@
 {
   "system": "pipeline",
   "question": "q18",
-  "seconds": 61.6,
-  "tokens_in": 125705,
-  "tokens_out": 10543,
-  "cost_usd": 0.025182,
+  "seconds": 35.2,
+  "tokens_in": 61874,
+  "tokens_out": 8059,
+  "cost_usd": 0.014116,
   "answer": {
-    "review": "Direct Preference Optimization (DPO) has emerged as a lightweight alternative to the traditional reinforcement‑learning‑from‑human‑feedback (RLHF) pipeline for aligning large language models.  \n\nFoundational work on RLHF showed that fine‑tuning GPT‑3 with supervised demonstrations followed by a reward‑model‑based policy‑gradient step improves truthfulness, reduces toxicity and yields user‑preferred outputs despite a 100‑fold parameter reduction [1]. By contrast, DPO reformulates the reward model so that the optimal policy can be expressed in closed form, removing the need for separate reward‑model training or costly sampling, and achieving comparable or better control of sentiment, summarisation quality and single‑turn dialogue in the authors’ experiments [2].  \n\nMethodologically, several extensions build on the DPO insight while addressing theoretical or safety concerns. Self‑Play Preference Optimization (SPO) eliminates reward‑model training, casting preference aggregation as a minimax winner game that remains robust to non‑Markovian and stochastic human judgments and has provable convergence guarantees [3]. Dynamic‑Choice‑Pessimistic‑Policy‑Optimization (DCPPO) estimates a human behaviour policy, recovers a reward function via Bellman‑mean‑squared error, and applies pessimistic value iteration, providing theoretical guarantees for off‑policy RLHF with bounded rationality [4]. Stepwise Alignment for Constrained Policy Optimization (SACPO) treats safety as a hard constraint, shows the optimal constrained policy can be derived from a reward‑aligned policy, and leverages DPO to improve helpfulness‑harmlessness trade‑offs on Alpaca‑7B [5]. MallowsPO introduces a dispersion index to model diversity in human preferences, showing existing DPO models are special cases and that the index improves performance on bandit selection, controllable generation and dialogue tasks [6]. Extensions that accommodate explicit ties replace the Bradley‑Terry model with tie‑aware alternatives, yielding stronger regularisation measured by KL divergence and gains on translation and mathematical reasoning benchmarks [7].  \n\nEmpirical comparisons reveal nuanced trade‑offs between DPO and classic RLHF. A benchmark across dialogue, code generation and other testbeds reported that Proximal Policy Optimization (PPO) can surpass DPO on all tasks and attain state‑of‑the‑art results in code competitions, despite earlier claims of DPO’s superiority [9]. Separate analysis identified a length‑bias artefact in DPO, where models exploit verbosity to win preferences; a simple regularisation term mitigates this bias and restores quality improvements on summarisation and dialogue datasets [10]. Reinforced Token Optimization (RTO) integrates token‑wise reward learning with DPO‑derived signals into a PPO stage, demonstrating gains over both vanilla PPO and other direct‑preference methods on AlpacaEval 2 and Arena‑Hard benchmarks [11]. A statistical comparison of log‑linear policies showed that DPO retains asymptotically decaying suboptimality gaps with temperature tuning, whereas RLHF incurs a constant additional error when the true reward is not realizable, highlighting complementary strengths under different assumptions [13].  \n\nPractical considerations focus on stability, data efficiency and safety. α‑DPO introduces an adaptive reward margin that balances the policy against its reference model, providing theoretical guarantees on KL‑controlled diversity and improving win rates on AlpacaEval 2 and Arena‑Hard across scales [14]. A data‑centric study proposes metrics for scale, label noise and information content to compare preference datasets, offering a framework for more efficient RLHF data collection [15]. Token‑weighted DPO (TwDPO) leverages attention‑derived token importance to weight the DPO loss, yielding gains on AlpacaEval, MT‑Bench and Arena‑Hard without extra components [16]. Offline‑online hybrids such as G2D perform a brief online RL warm‑up (GRPO) before switching to DPO, achieving higher math‑task scores than full online RL at a fraction of the compute, and suggesting that data informativeness rather than rollout quantity drives performance [17]. SafeDPO revisits the safety‑constrained objective, deriving a closed‑form optimal policy that can be optimized directly with a single extra hyperparameter, and demonstrates competitive safety‑helpfulness trade‑offs on the PKU‑SafeRLHF‑30K benchmark while scaling to 13 B‑parameter models [12]. Collectively, these works outline how DPO’s simplicity can be enhanced with adaptive, safety‑aware and data‑efficient extensions, while also clarifying scenarios where traditional RLHF or hybrid approaches retain advantages.",
+    "review": "Direct preference optimization (DPO) offers a classification‑based alternative to the reinforcement‑learning‑from‑human‑feedback (RLHF) pipeline that has dominated recent language‑model alignment work.  \n\nFoundational studies introduce DPO as a closed‑form solution to the RLHF problem, removing the need for reward‑model sampling and extensive hyper‑parameter tuning while matching or exceeding PPO‑based RLHF on sentiment control, summarization and single‑turn dialogue [1].  A follow‑up method, SimPO, replaces the reference model with the average log‑probability of a sequence as an implicit reward and adds a margin to the Bradley‑Terry objective, reporting consistent gains over DPO on multiple chat benchmarks [2].  Diffusion‑DPO adapts the same classification objective to text‑to‑image diffusion models by reformulating the likelihood with an evidence‑lower‑bound, achieving higher human‑rated visual appeal than the base Stable Diffusion XL model [3].  Zephyr applies distilled DPO (dDPO) to a 7‑B model, requiring only hours of training and no human annotation, and reports benchmark results that are better than an open‑access RLHF‑based 70‑B chat model [5].  \n\nTraining‑objective research broadens the theoretical landscape of preference‑based alignment.  An online iterative RLHF formulation treats the preference oracle as a general, reverse‑KL‑regularized minimax game, showing strict generality over reward‑based RLHF and providing sample‑efficient offline and online algorithms [6].  Uncertainty‑penalized RLHF (UP‑RLHF) augments the standard RLHF loss with an uncertainty term derived from a diverse LoRA ensemble, explicitly addressing over‑optimization observed in reward‑maximization [7].  The PARL framework recasts RLHF as a bilevel optimization problem that captures the dependence of the upper‑level reward design on the lower‑level optimal policy, and an instantiated algorithm (A‑PARL) attains improved sample complexity for policy alignment in control tasks [8].  Token‑Importance Guided DPO (TI‑DPO) introduces a hybrid gradient‑Gaussian weighting for token importance and a triplet loss, reporting higher accuracy and generative diversity relative to plain DPO and other RLHF methods [10].  \n\nEmpirical work on alignment performance compares DPO‑style and RLHF‑style systems on concrete metrics.  ODIN adds a second linear head to the reward model that decorrelates reward from response length, reporting a substantial margin improvement and a near‑elimination of length‑related reward hacking [11].  Constrained RLHF combines multiple component reward models with dynamic Lagrange‑multiplier weighting, preventing each component from exceeding its useful threshold and thereby improving evaluation scores [12].  A data‑selection study for DPO shows that curating only 10 % of a large preference dataset via a margin‑maximization principle yields consistent 3–8 % gains on AlpacaEval2 across several model families, demonstrating the impact of noisy‑data reduction [13].  Segment‑Level DPO (SDPO) selects key interaction segments for multi‑turn social agents, achieving benchmark results that surpass both prior DPO‑based multi‑turn methods and proprietary GPT‑4o models [14].  \n\nEfficiency and scalability analyses show that DPO can reduce computational demands while preserving or improving alignment quality.  PivotRL interleaves low‑cost supervised fine‑tuning with localized on‑policy rollouts, delivering higher in‑domain and out‑of‑domain accuracy than standard SFT and approaching end‑to‑end RL performance with four‑fold fewer rollouts [16].  Inverse‑Q* performs token‑level reinforcement learning without external reward or value models, matching or exceeding PPO in convergence speed and preference alignment, and is positioned as a practical alternative to conventional RLHF pipelines [17].  Applying DPO with curriculum learning to de novo molecular design accelerates convergence and yields benchmark scores that improve over competing models by several percentage points [18].  RLHFSpec integrates speculative decoding into the generation stage of RLHF, achieving higher throughput and overall speedup by adapting drafting strategies and reallocating samples across GPUs [19].",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2203.02155",
-        "title": "Training language models to follow instructions with human feedback",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/d766bffc357127e0dc86dd69561d5aeb520d6f4c"
-      },
-      {
-        "n": 2,
         "id": "arXiv:2305.18290",
         "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/0d1c76d45afa012ded7ab741194baf142117c495"
       },
       {
-        "n": 3,
-        "id": "arXiv:2401.04056",
-        "title": "A Minimaximalist Approach to Reinforcement Learning from Human Feedback",
+        "n": 2,
+        "id": "arXiv:2405.14734",
+        "title": "SimPO: Simple Preference Optimization with a Reference-Free Reward",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/324786abbbc22ca1fba487709536ee682fe0af60"
+        "url": "https://www.semanticscholar.org/paper/c3f1fae241a3c2449e675ab750873d800f95513c"
       },
       {
-        "n": 4,
-        "id": "arXiv:2305.18438",
-        "title": "Reinforcement Learning with Human Feedback: Learning Dynamic Choices via Pessimism",
+        "n": 3,
+        "id": "arXiv:2311.12908",
+        "title": "Diffusion Model Alignment Using Direct Preference Optimization",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/cedfdde4b9d01530bf2932554561bb25623890e5"
+        "url": "https://www.semanticscholar.org/paper/f5275c61736781d236abe6700b822f1ea62f982e"
       },
       {
         "n": 5,
-        "id": "arXiv:2404.11049",
-        "title": "Stepwise Alignment for Constrained Language Model Policy Optimization",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/de17e7ed443e13320694cce3b2f475c694801246"
+        "id": "arXiv:2310.16944",
+        "title": "Zephyr: Direct Distillation of LM Alignment",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/cdcf3f36866ef1e16eba26d57c2324362247ba84"
       },
       {
         "n": 6,
-        "id": "arXiv:2405.14953",
-        "title": "MallowsPO: Fine-Tune Your LLM with Preference Dispersions",
+        "id": "arXiv:2402.07314",
+        "title": "Online Iterative Reinforcement Learning from Human Feedback with General Preference Model",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a11d3cc04c3293df3e7ea3247c561f42fc36d1c5"
+        "url": "https://www.semanticscholar.org/paper/a8176838a636651324b9bac1b3443c803b44e1b3"
       },
       {
         "n": 7,
-        "id": "arXiv:2409.17431",
-        "title": "On Extending Direct Preference Optimization to Accommodate Ties",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/3b448545de12ed242638c301ddd484f591f5d74c"
+        "id": "arXiv:2401.00243",
+        "title": "Uncertainty-Penalized Reinforcement Learning from Human Feedback with Diverse Reward LoRA Ensembles",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/cdd0e94e51a02bac22ca5e94fa95daa18f36e226"
       },
       {
-        "n": 9,
-        "id": "arXiv:2404.10719",
-        "title": "Is DPO Superior to PPO for LLM Alignment? A Comprehensive Study",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/b16cbdacf53ab4870ce7645d899c7e9e6f41c51e"
+        "n": 8,
+        "id": "arXiv:2308.02585",
+        "title": "PARL: A Unified Framework for Policy Alignment in Reinforcement Learning from Human Feedback",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ad91dbea609bbfc499d8788a18171bf4744b0692"
       },
       {
         "n": 10,
-        "id": "arXiv:2403.19159",
-        "title": "Disentangling Length from Quality in Direct Preference Optimization",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/bfc223b002401f42b44bca725da6ed6d1b953cff"
+        "id": "arXiv:2505.19653",
+        "title": "Token-Importance Guided Direct Preference Optimization",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/02bc41796acfbba89c01785ee8635ea960f67f3e"
       },
       {
         "n": 11,
-        "id": "arXiv:2404.18922",
-        "title": "DPO Meets PPO: Reinforced Token Optimization for RLHF",
+        "id": "arXiv:2402.07319",
+        "title": "ODIN: Disentangled Reward Mitigates Hacking in RLHF",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/16d68add6cbad736e6a75b00d2bf8bd49e4dbd40"
+        "url": "https://www.semanticscholar.org/paper/42ee90ce864f1cb2a865f554fc3c6531d0ea34d3"
       },
       {
         "n": 12,
-        "id": "arXiv:2505.20065",
-        "title": "SafeDPO: A Simple Approach to Direct Preference Optimization with Enhanced Safety",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2edd56fd82749d0f0d987ee341d8caf95037b164"
+        "id": "arXiv:2310.04373",
+        "title": "Confronting Reward Model Overoptimization with Constrained RLHF",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/af7669dc48c70d8cf6fccdf1322d6056a6b39dc8"
       },
       {
         "n": 13,
-        "id": "arXiv:2403.01857",
-        "title": "Reward Model Learning vs. Direct Policy Optimization: A Comparative Analysis of Learning from Human Preferences",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/9ba81cd8bb6d695bddfb68140e9c3c425f2f1939"
+        "id": "arXiv:2502.14560",
+        "title": "Less is More: Improving LLM Alignment via Preference Data Selection",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/75c2a4dad3c2aec0b16f3b1d0e021466730d5c1d"
       },
       {
         "n": 14,
-        "id": "arXiv:2410.10148",
-        "title": "AlphaDPO: Adaptive Reward Margin for Direct Preference Optimization",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f28a570b7509eef12951787f58e777ecf0d46b91"
-      },
-      {
-        "n": 15,
-        "id": "arXiv:2409.09603",
-        "title": "Towards Data-Centric RLHF: Simple Metrics for Preference Dataset Comparison",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/8096ca5f6895955dc41f05094f976b76419437fd"
+        "id": "arXiv:2501.01821",
+        "title": "SDPO: Segment-Level Direct Preference Optimization for Social Agents",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/dcd7e42e655713402207acecb842e0b6424bfb8c"
       },
       {
         "n": 16,
-        "id": "arXiv:2605.21883",
-        "title": "Token-weighted Direct Preference Optimization with Attention",
+        "id": "arXiv:2603.21383",
+        "title": "PivotRL: High Accuracy Agentic Post-Training at Low Compute Cost",
         "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/f4bce8fd7b4c13d8730b7dc0e588303bb84cf846"
+        "url": "https://www.semanticscholar.org/paper/4ef789173e563d4b8728cc614db9b4bd975e753c"
       },
       {
         "n": 17,
-        "id": "arXiv:2605.21266",
-        "title": "How Much Online RL is Enough? Informative Rollouts for Offline Preference Optimization in RLVR",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/e7d3d216f1d4194f5cd6040f23527cd2cd24e44f"
+        "id": "arXiv:2408.14874",
+        "title": "Inverse-Q*: Token Level Reinforcement Learning for Aligning Large Language Models Without Preference Data",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ee3c57d53327c5f84a8f3988f592c6e2479c1924"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:2504.01389",
+        "title": "De Novo Molecular Design Enabled by Direct Preference Optimization and Curriculum Learning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/dccc72d4cfb2ac6147520c7901b11e5c6c2cc6f4"
+      },
+      {
+        "n": 19,
+        "id": "arXiv:2512.04752",
+        "title": "RLHFSpec: Breaking the Efficiency Bottleneck in RLHF Training via Adaptive Drafting",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cbde8c2c36837fe7ad41375d33e91494811a1a9d"
       }
     ],
-    "words": 594,
+    "words": 533,
     "papers_cited": 16,
     "unknown_citations": [],
     "checks": {
@@ -131,7 +131,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Direct Preference Optimization (DPO) has emerged as a lightweight alternative to the traditional reinforcement‑learning‑from‑human‑feedback (RLHF) pipeline for aligning large language models.  \n\nFoundational work on RLHF showed that fine‑tuning GPT‑3 with supervised demonstrations followed by a reward‑model‑based policy‑gradient step improves truthfulness, reduces toxicity and yields user‑preferred outputs despite a 100‑fold parameter reduction [1].  By contrast, DPO reformulates the reward model so that the optimal policy can be expressed in closed form, removing the need for separate reward‑model training or costly sampling, and achieving comparable or better control of sentiment, summarisation quality and single‑turn dialogue according to the authors’ experiments [2].  \n\nMethodologically, several extensions build on the DPO insight while addressing theoretical or safety concerns.  Self‑Play Preference Optimization (SPO) eliminates reward‑model training entirely, casting preference aggregation as a minimax winner game that remains robust to non‑Markovian, intransitive and stochastic human judgments and enjoys provable convergence guarantees [3].  In the offline RLHF setting, Dynamic‑Choice‑Pessimistic‑Policy‑Optimization (DCPPO) first estimates a human behaviour policy, then recovers a reward function via Bellman‑mean‑squared error, and finally applies pessimistic value iteration, providing the first theoretical guarantees for off‑policy RLHF with bounded rationality [4].  Stepwise Alignment for Constrained Policy Optimization (SACPO) treats safety as a hard constraint, shows that the optimal constrained policy can be derived from a reward‑aligned policy, and leverages DPO as a subroutine to achieve better helpfulness‑harmlessness trade‑offs on Alpaca‑7B [5].  MallowsPO introduces a dispersion index to model diversity in human preferences, showing that existing DPO models are special cases and that the index improves performance on bandit selection, controllable generation and dialogue tasks [6].  Finally, extensions that accommodate explicit ties replace the Bradley‑Terry model in DPO with tie‑aware alternatives, yielding stronger regularisation measured by KL divergence and modest gains on translation and mathematical reasoning benchmarks [7].  \n\nEmpirical comparisons reveal nuanced trade‑offs between DPO and classic RLHF methods.  A comprehensive benchmark across dialogue, code generation and other testbeds reported that Proximal Policy Optimization (PPO) can surpass DPO on all tasks and attain state‑of‑the‑art results in challenging code competitions, despite earlier claims of DPO’s superiority [9].  Separate analysis identified a length‑bias artefact in DPO, wherein models exploit verbosity to win preferences; a simple regularisation term mitigates this bias and restores quality improvements on summarisation and dialogue datasets [10].  Reinforced Token Optimization (RTO) integrates token‑wise reward learning with DPO‑derived signals into a PPO stage, demonstrating gains over both vanilla PPO and other direct preference methods on AlpacaEval 2 and Arena‑Hard benchmarks [11].  A formal statistical comparison of log‑linear policies showed that DPO retains asymptotically decaying suboptimality gaps with temperature tuning, whereas RLHF incurs a constant additional error when the true reward is not realizable, highlighting complementary strengths in different regime assumptions [13].  \n\nPractical considerations focus on stability, data efficiency and safety.  α‑DPO introduces an adaptive reward margin that balances the policy against its reference model, providing theoretical guarantees on KL‑controlled diversity and empirically improving win rates on AlpacaEval 2 and Arena‑Hard across model scales [14].  A data‑centric study proposes metrics for scale, label noise and information content to compare preference datasets, offering a framework for more efficient RLHF data collection [15].  Token‑weighted DPO (TwDPO) leverages attention‑derived token importance to weight the DPO loss, yielding notable gains on AlpacaEval, MT‑Bench and Arena‑Hard without extra model components [16].  Offline‑online hybrids such as G2D perform a brief online RL warm‑up (GRPO) before switching to DPO, achieving higher math‑task scores than full online RL at a fraction of the compute, and suggesting that data informativeness rather than sheer rollout quantity drives performance [17].  SafeDPO revisits the safety‑constrained objective, deriving a closed‑form optimal policy that can be optimized directly with a single extra hyperparameter, and demonstrates competitive safety‑helpfulness trade‑offs on the PKU‑SafeRLHF‑30K benchmark while scaling to 13 B‑parameter models [12].  Collectively, these works outline how DPO’s simplicity can be enhanced with adaptive, safety‑aware and data‑efficient extensions, while also clarifying scenarios where traditional RLHF or hybrid approaches retain advantages.",
+    "first_draft": "Direct preference optimization (DPO) offers a classification‑based alternative to the reinforcement‑learning‑from‑human‑feedback (RLHF) pipeline that has dominated recent language‑model alignment work.  \n\nFoundational studies introduce DPO as a closed‑form solution to the RLHF problem, removing the need for reward‑model sampling and extensive hyper‑parameter tuning while matching or exceeding PPO‑based RLHF on sentiment control, summarization and single‑turn dialogue [1].  A follow‑up method, SimPO, replaces the reference model with the average log‑probability of a sequence as an implicit reward and adds a margin to the Bradley‑Terry objective, reporting consistent gains over DPO on multiple chat benchmarks [2].  Diffusion‑DPO adapts the same classification objective to text‑to‑image diffusion models by reformulating the likelihood with an evidence‑lower‑bound, achieving higher human‑rated visual appeal than the base Stable Diffusion XL model [3].  Self‑Play Fine‑Tuning (SPIN) generates its own training data and claims performance improvements that surpass DPO when the latter is supplemented with extra GPT‑4 preference data [4].  Finally, Zephyr applies distilled DPO (dDPO) to a 7‑B model, requiring only hours of training and no human annotation, and reports benchmark results that are better than an open‑access RLHF‑based 70‑B chat model [5].  \n\nTraining‑objective research broadens the theoretical landscape of preference‑based alignment.  An online iterative RLHF formulation treats the preference oracle as a general, reverse‑KL‑regularized minimax game, showing strict generality over reward‑based RLHF and providing sample‑efficient offline and online algorithms [6].  Uncertainty‑penalized RLHF (UP‑RLHF) augments the standard RLHF loss with an uncertainty term derived from a diverse LoRA ensemble, explicitly addressing over‑optimization observed in reward‑maximization [7].  The PARL framework recasts RLHF as a bilevel optimization problem that captures the dependence of the upper‑level reward design on the lower‑level optimal policy, and an instantiated algorithm (A‑PARL) attains improved sample complexity for policy alignment in control tasks [8].  The “alignment ceiling” paper highlights a mismatch between reward‑model training, RL scores and downstream performance, documenting cases where over‑optimizing the reward leads to degraded safety or helpfulness [9].  Token‑Importance Guided DPO (TI‑DPO) introduces a hybrid gradient‑Gaussian weighting for token importance and a triplet loss, reporting higher accuracy and generative diversity relative to plain DPO and other RLHF methods [10].  \n\nEmpirical work on alignment performance compares DPO‑style and RLHF‑style systems on concrete metrics.  ODIN adds a second linear head to the reward model that decorrelates reward from response length, reporting a substantial margin improvement and a near‑elimination of length‑related reward hacking [11].  Constrained RLHF combines multiple component reward models with dynamic Lagrange‑multiplier weighting, preventing each component from exceeding its useful threshold and thereby improving evaluation scores [12].  A data‑selection study for DPO shows that curating only 10 % of a large preference dataset via a margin‑maximization principle yields consistent 3–8 % gains on AlpacaEval2 across several model families, demonstrating the impact of noisy‑data reduction [13].  Segment‑Level DPO (SDPO) selects key interaction segments for multi‑turn social agents, achieving benchmark results that surpass both prior DPO‑based multi‑turn methods and proprietary GPT‑4o models [14].  An RLHF fine‑tuning approach for conversational recommender systems defines a reward from implicit user feedback and reports higher top‑k recommendation accuracy, coherence and user satisfaction than baseline systems [15].  \n\nEfficiency and scalability analyses show that DPO can reduce computational demands while preserving or improving alignment quality.  PivotRL interleaves low‑cost supervised fine‑tuning with localized on‑policy rollouts, delivering higher in‑domain and out‑of‑domain accuracy than standard SFT and approaching end‑to‑end RL performance with four‑fold fewer rollouts [16].  Inverse‑Q* performs token‑level reinforcement learning without external reward or value models, matching or exceeding PPO in convergence speed and preference alignment, and is positioned as a practical alternative to conventional RLHF pipelines [17].  Applying DPO with curriculum learning to de novo molecular design accelerates convergence and yields benchmark scores that improve over competing models by several percentage points [18].  RLHFSpec integrates speculative decoding into the generation stage of RLHF, achieving higher throughput and overall speedup by adapting drafting strategies and reallocating samples across GPUs [19].  InfiAlign combines supervised fine‑tuning with DPO using an automated data‑selection pipeline, reducing required training data to roughly 12 % while attaining reasoning gains comparable to larger distilled models and further improvements after DPO finetuning [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

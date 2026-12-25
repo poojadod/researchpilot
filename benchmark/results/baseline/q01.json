@@ -1,12 +1,12 @@
 {
   "system": "baseline",
   "question": "q01",
-  "seconds": 15.7,
-  "tokens_in": 18061,
-  "tokens_out": 1594,
-  "cost_usd": 0.003666,
+  "seconds": 13.9,
+  "tokens_in": 16875,
+  "tokens_out": 1434,
+  "cost_usd": 0.003392,
   "answer": {
-    "review": "Retrieval‑augmented generation (RAG) equips language models with an explicit, non‑parametric memory that can be queried at inference time, thereby addressing several limitations of purely parametric systems on knowledge‑intensive tasks.  The seminal RAG formulation introduced a dense vector index of Wikipedia that is accessed by a neural retriever and fed into a sequence‑to‑sequence generator.  Experiments showed that conditioning generation on retrieved passages yields more specific, diverse, and factual output than a comparable parametric‑only model, and that the approach attains state‑of‑the‑art results on open‑domain question answering [1].  \n\nA subsequent survey of the field highlighted how RAG mitigates common failure modes of large language models (LLMs).  By grounding the generation in external databases, RAG reduces hallucinations, supplies provenance for each answer, and enables continual updates of the knowledge base without retraining the backbone model [2].  These properties are particularly valuable for domains where factual correctness and traceability are mandatory, such as medicine or legal reasoning.  \n\nBeyond static retrieval, recent work has explored adaptive mechanisms that decide when and what to retrieve during generation.  The Self‑RAG framework equips a single LM with on‑demand retrieval and a self‑reflection loop: the model generates a “reflection token” that triggers a retrieval if the confidence in the current content is low, then incorporates the retrieved evidence before finalizing the answer.  This dynamic approach improves factuality and citation accuracy on open‑domain QA, reasoning, and fact‑verification benchmarks [3].  \n\nActive retrieval strategies further extend this idea to long‑form generation.  FLARE predicts the upcoming sentence, uses the prediction as a query to retrieve relevant documents, and rewrites low‑confidence portions of the text.  Across four knowledge‑intensive generation tasks, FLARE consistently outperforms baselines that retrieve only once, demonstrating that continual, forward‑looking retrieval can enhance coherence and factual coverage in extended outputs [4].  \n\nWhile early RAG systems relied on flat text indexes, newer variants incorporate structured representations.  LightRAG introduces graph‑based indexing and a dual‑level retrieval pipeline that captures both low‑level facts and high‑level relational patterns.  Experiments report substantial gains in retrieval accuracy and response time, suggesting that graph structures can better model inter‑dependencies among entities and produce more context‑aware generations [5].  \n\nThe emergence of GraphRAG surveys confirms this trend: by explicitly encoding entity relationships, GraphRAG enables more precise retrieval and generation for tasks that require relational reasoning, such as query‑focused summarization over large corpora.  The survey documents multiple downstream applications where graph‑enhanced retrieval improves answer completeness and diversity relative to conventional vector‑only RAG pipelines [6].  \n\nEmpirical evaluations in specific domains underscore the practical impact of RAG.  In the medical benchmark MIRAGE, a systematic study of 41 RAG configurations showed accuracy improvements of up to 18 % over chain‑of‑thought prompting for several LLMs, effectively raising the performance of GPT‑3.5 and Mixtral to GPT‑4‑level on clinical QA.  The analysis identified optimal pairings of medical corpora and retrievers, and revealed scaling behaviors that guide system design for high‑stakes applications [7].  \n\nFinally, security analyses warn that the external knowledge base also introduces new attack surfaces.  PoisonedRAG demonstrates that inserting a handful of malicious documents into the retrieval index can force an LLM to produce attacker‑chosen answers with a 90 % success rate, even when the index contains millions of benign texts.  This highlights the necessity of robust provenance tracking and defensive mechanisms when deploying RAG‑enhanced models in real‑world settings [8].",
+    "review": "Retrieval‑augmented generation (RAG) couples a parametric language model with an external non‑parametric memory, allowing the model to look up factual information at inference time.  The original RAG formulation introduced a dense vector index of Wikipedia that is queried by a neural retriever and fed to a seq2seq generator, showing that conditioning generation on retrieved passages yields “more specific, diverse and factual language than a state‑of‑the‑art parametric‑only seq2seq baseline” and that it outperforms pure seq2seq models on three open‑domain QA tasks [1].  This architecture addresses two core limitations of large language models (LLMs): incomplete or outdated parametric knowledge and the lack of provenance for generated answers.\n\nA key benefit of RAG is its ability to keep the model’s knowledge up‑to‑date.  By swapping the underlying corpus—e.g., replacing a static Wikipedia dump with a domain‑specific or continuously refreshed database—RAG systems can incorporate new facts without retraining the generator [2].  Moreover, because the retrieved documents are explicitly attached to the output, downstream users can inspect the sources, which mitigates the “black‑box” nature of pure generation.\n\nBeyond static retrieval, recent work has explored dynamic interaction between retrieval and generation.  Self‑RAG introduces a self‑reflection loop in which the model decides on‑demand whether to retrieve, generates a draft, and then produces “reflection tokens” that trigger additional retrieval or revision steps.  Experiments demonstrate that this adaptive strategy improves factuality and citation accuracy on open‑domain QA, reasoning, and long‑form generation compared with fixed‑passage RAG and standard LLMs [3].  Similarly, the FLARE framework predicts the upcoming sentence, uses that prediction as a query, and only re‑retrieves when low‑confidence tokens are detected, yielding superior performance on several long‑form knowledge‑intensive tasks [4].\n\nEfficiency concerns have motivated compression‑oriented variants.  xRAG compresses each retrieved document into a single token via a modality‑bridge, reducing the amount of context that must be processed by the generator while preserving factual performance; the method achieves “average improvement of over 10 % across six knowledge‑intensive tasks” and cuts FLOPs by a factor of 3.5 [5].  DynamicRAG treats the reranker as a reinforcement‑learning agent that adjusts both the ordering and the number of passages based on LLM‑derived quality feedback, thereby reducing noise from irrelevant documents and boosting generation quality on seven benchmark datasets [6].\n\nDomain adaptation can further benefit from structured retrieval.  CBR‑RAG integrates case‑based reasoning into the retrieval stage, using domain‑specific case embeddings to augment the LLM prompt.  On legal question answering, the system reports “significant improvements in the quality of generated answers” because the retrieved cases enforce similarity between the query and relevant evidence [7].  GraphRAG extends this idea to relational data: it builds an entity knowledge graph from a corpus, pre‑generates community summaries, and then composes a final answer from multiple graph‑guided summaries.  For global sense‑making questions over corpora of up to one million tokens, GraphRAG “substantially improves both the comprehensiveness and diversity of generated answers” relative to a conventional RAG baseline [8].\n\nCollectively, these studies illustrate that retrieval‑augmented generation improves language models on knowledge‑intensive tasks through three mechanisms.  First, external retrieval supplies factual content that may be missing or stale in the model’s parameters, directly raising answer accuracy.  Second, the explicit linkage between retrieved passages and generated text provides provenance, making outputs more interpretable and auditable.  Third, adaptive and efficient retrieval strategies—such as self‑reflection, active retrieval, compression, or graph‑guided selection—reduce noise, lower computational cost, and align the amount of retrieved information with the specific demands of each query.  As a result, RAG‑enabled systems consistently achieve higher factuality, better coverage of domain‑specific knowledge, and more controllable generation than purely parametric LLMs.",
     "sources": [
       {
         "n": 1,
@@ -38,34 +38,34 @@
       },
       {
         "n": 5,
-        "id": "arXiv:2410.05779",
-        "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+        "id": "arXiv:2405.13792",
+        "title": "xRAG: Extreme Context Compression for Retrieval-augmented Generation with One Token",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/1ea143c34b9bc359780f79ba4d68dee68bcc1129"
+        "url": "https://www.semanticscholar.org/paper/38fcc3667a907d6c94267c674aad114aae68441e"
       },
       {
         "n": 6,
-        "id": "arXiv:2408.08921",
-        "title": "Graph Retrieval-Augmented Generation: A Survey",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/9ab45aa875b56335303398e84a59a3756cd9d530"
+        "id": "arXiv:2505.07233",
+        "title": "DynamicRAG: Leveraging Outputs of Large Language Model as Feedback for Dynamic Reranking in Retrieval-Augmented Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/3dbd7e9c620a9ce6b45024b7d9a357a812ac7321"
       },
       {
         "n": 7,
-        "id": "arXiv:2402.13178",
-        "title": "Benchmarking Retrieval-Augmented Generation for Medicine",
+        "id": "arXiv:2404.04302",
+        "title": "CBR-RAG: Case-Based Reasoning for Retrieval Augmented Generation in LLMs for Legal Question Answering",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/b798cf6af813638fab09a8af6ad0f3df6c241485"
+        "url": "https://www.semanticscholar.org/paper/50ea1f3387e0e1a5f45722fa9d657982c78c2ce8"
       },
       {
         "n": 8,
-        "id": "arXiv:2402.07867",
-        "title": "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models",
+        "id": "arXiv:2404.16130",
+        "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/f4e06256ab07727ff4e0465deea83fcf45012354"
+        "url": "https://www.semanticscholar.org/paper/c1799bf28d1ae93e1631be5b59196ee1e568f538"
       }
     ],
-    "words": 531,
+    "words": 575,
     "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
@@ -76,5 +76,6 @@
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

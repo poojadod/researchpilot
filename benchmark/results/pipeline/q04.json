@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q04",
-  "seconds": 53.1,
-  "tokens_in": 106516,
-  "tokens_out": 11025,
-  "cost_usd": 0.022592,
+  "seconds": 47.5,
+  "tokens_in": 95690,
+  "tokens_out": 10149,
+  "cost_usd": 0.020443,
   "answer": {
-    "review": "Retrieval methods supply language models with external, searchable evidence that can be combined across steps to handle the compositional reasoning required by multi‑hop questions.  \n\nFoundational work introduced the core idea of coupling parametric language models with a non‑parametric memory store. Retrieval‑augmented generation (RAG) models use a seq2seq generator together with a dense Wikipedia index, allowing the generator to condition on passages either uniformly or per token, and thereby produce more specific and factual text than a generator alone [1]. The HotpotQA benchmark explicitly requires reasoning over multiple supporting documents and provides sentence‑level facts for supervised explanation [2]. REALM demonstrated that pre‑training a latent knowledge retriever and back‑propagating through retrieval yields sizable gains on open‑domain QA, showing the benefit of modular, interpretable access to external documents [3]. Interleaving retrieval with chain‑of‑thought (CoT) reasoning (IRCoT) further showed that each reasoning step can guide what to retrieve next, improving both retrieval accuracy and downstream answer quality on multi‑step datasets [4]. LinkBERT extended pre‑training to exploit hyperlinks between documents, improving multi‑hop reasoning and few‑shot QA performance on HotpotQA and TriviaQA [5].  \n\nRetrieval architectures have been engineered to locate the multiple pieces of evidence needed for multi‑hop answers. A simple multi‑hop dense retriever that iteratively refines queries achieves state‑of‑the‑art results on HotpotQA and multi‑evidence FEVER while remaining ten times faster at inference [6]. A hybrid approach that combines lexical BM25 style matching with dense embeddings attains competitive accuracy with far lower computational cost, addressing the resource intensity of pure dense methods [7]. LevelRAG decouples query rewriting from the dense retriever by using a high‑level searcher to decompose complex queries into atomic sub‑queries and a sparse searcher to sharpen keyword matching, which together improve completeness and accuracy on both single‑ and multi‑hop tasks [8]. A RAG framework built on LLaMA 3 integrates a dense retriever and advanced context fusion to support multi‑hop reasoning across long documents, outperforming existing generative baselines [9]. OPERA adds a reasoning‑driven planner‑executor loop that first generates sub‑goals and then executes specialized retrieval modules, addressing weak coupling between reasoning and retrieval in earlier designs [10].  \n\nEffective multi‑hop answering also depends on how retrieved evidence is fused into the model’s reasoning process. An automated Elo‑based evaluation (RAGElo) shows that RAG‑Fusion can increase answer completeness compared with a vanilla RAG system, though precision may trade off [11]. CoT‑RAG integrates knowledge‑graph‑guided CoT generation with learnable case‑aware retrieval, yielding large accuracy gains across several reasoning datasets [12]. The A³ algorithm selectively fuses KV‑cache representations of retrieved chunks based on question relevance, achieving faster decoding while preserving task performance [13]. QMKGF constructs multi‑path subgraphs from extracted entities and relations, expands the original query with graph‑derived terms, and thereby raises HotpotQA ROUGE scores substantially [14]. MgSFR combines word‑, phrase‑, sentence‑, and document‑level semantics through multi‑grained fusion, improving retrieval relevance and overall multi‑hop reading‑comprehension scores on HotpotQA [15].  \n\nEmpirical studies confirm that these retrieval‑enhanced pipelines translate into measurable gains on multi‑hop benchmarks. LongRAG processes the entire Wikipedia corpus in 4 K‑token blocks, reducing retrieved units and achieving EM scores on NQ and HotpotQA comparable to state‑of‑the‑art models [16]. Document GraphRAG augments RAG with a knowledge graph derived from document structure, leading to consistent improvements on HotpotQA and domain‑specific manufacturing QA, especially for multi‑hop questions [17]. ChainRAG addresses “lost‑in‑retrieval” by iteratively rewriting sub‑questions and retrieving from a sentence graph, consistently outperforming baselines on MuSiQue, 2Wiki, and HotpotQA across several LLMs [18]. HASH‑RAG employs deep hashing to obtain binary codes for knowledge base passages, cutting retrieval time by 90 % while preserving recall on HotpotQA [19].",
+    "review": "Retrieval methods augment language models by supplying external evidence that can be accessed, refined, and fused to support multi‑hop reasoning.  \n\nRetrieval‑augmented generation (RAG) adds a non‑parametric memory that a seq2seq model conditions on, allowing generation to draw from a dense Wikipedia index and improving factual specificity and diversity relative to parametric‑only generators [1]. Active retrieval lets the model decide when to retrieve during long‑form generation, using predicted upcoming sentences as queries to fetch documents that replace low‑confidence tokens [2]. Iter‑RetGen iterates between generation and retrieval, using each output to guide the next knowledge search while keeping generation flexible and unconstrained [3]. HippoRAG orchestrates LLMs, knowledge graphs, and Personalized PageRank to mimic hippocampal indexing, achieving comparable or better results than iterative retrieval with lower cost [4]. PullNet builds question‑specific subgraphs through iterative “pull” operations on a corpus and a knowledge base, enabling multi‑hop reasoning [5].  \n\nUnsupervised alignment‑based iterative evidence retrieval reformulates queries around terms not yet covered and stops when the question and candidate answers are fully justified, improving evidence selection and QA performance [6]. DualRAG combines Reasoning‑augmented Querying with progressive Knowledge Aggregation, creating a loop where each reasoning step produces targeted queries and newly retrieved knowledge is systematically integrated [7]. PRISM decomposes retrieval into three agents—Question Analyzer, Selector, and Adder—allowing precise and recall‑focused evidence gathering that filters irrelevant content and raises answer accuracy on several multi‑hop benchmarks [8]. OPERA introduces a planner‑executor architecture trained via reinforcement learning to generate multi‑step plans and reasoning‑driven query reformulations, addressing weak coupling between retrieval and reasoning [9]. Tree of Reviews organizes retrieved paragraphs in a dynamic tree, making per‑node decisions to start new searches, reject, or accept evidence, thereby limiting cascade errors in chain‑of‑thought reasoning [10].  \n\nAdapter‑based knowledge injection uses learnable modules and gating to select dynamic subsets of external facts that guide generation while preserving the model’s language abilities [12]. BRIEF compresses multiple retrieved documents into dense textual summaries using synthetic atomic propositions, enabling query‑aware multi‑hop reasoning with lower latency and higher HotpotQA scores than prior baselines [13]. BRIDGE builds an inter‑document reference graph without costly language‑model calls, fusing lexical and dense signals, expanding evidence via Personalized PageRank, and reranking with a cross‑encoder to achieve recall comparable to or exceeding earlier RAG systems [14]. ExpandFuse applies LLM‑driven query expansion, hybrid sparse‑dense retrieval, and topic‑aware reranking, then fuses relevance scores to support step‑by‑step answer generation through chain‑of‑thought prompting [15].  \n\nCofCA provides factual and counterfactual data that expose gaps between internal model knowledge and evidence‑based reasoning, showing inflated performance when models bypass retrieval chains [16]. A budgeted multi‑hop retrieval agent evaluated on the official MultiHop‑RAG benchmark compares fixed top‑k, iterative, query‑decomposition, and budget‑controlled policies, reporting retrieval‑conditioned EM/F1 together with evidence recall and token costs to highlight design trade‑offs [17]. SPARTA automatically generates large‑scale table‑text QA instances with deep hop counts and aggregations, revealing that state‑of‑the‑art models lose substantial accuracy on such complex multi‑hop tasks, thus serving as a stress test for retrieval‑augmented approaches [18]. FinMultiHopQA constructs financial multi‑hop questions grounded in a temporally indexed knowledge graph and shows that answer correctness varies with evidence presentation despite strong reasoning capability, underscoring the importance of evidence structure in retrieval‑augmented pipelines [20].",
     "sources": [
       {
         "n": 1,
@@ -17,133 +17,126 @@
       },
       {
         "n": 2,
-        "id": "arXiv:1809.09600",
-        "title": "HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/22655979df781d222eaf812b0d325fa9adf11594"
+        "id": "arXiv:2305.06983",
+        "title": "Active Retrieval Augmented Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/88884b8806262a4095036041e3567d450dba39f7"
       },
       {
         "n": 3,
-        "id": "arXiv:2002.08909",
-        "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/832fff14d2ed50eb7969c4c4b976c35776548f56"
+        "id": "arXiv:2305.15294",
+        "title": "Enhancing Retrieval-Augmented Large Language Models with Iterative Retrieval-Generation Synergy",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a1675f47125aa409525c5f759b5e6bcc1c8831aa"
       },
       {
         "n": 4,
-        "id": "arXiv:2212.10509",
-        "title": "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/f208ea909fa7f54fea82def9a92fd81dfc758c39"
+        "id": "arXiv:2405.14831",
+        "title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/4308208fac24626e0c927ee728038aadc4e87266"
       },
       {
         "n": 5,
-        "id": "arXiv:2203.15827",
-        "title": "LinkBERT: Pretraining Language Models with Document Links",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/a83cdcc0135c58fddf89fc72f1b92b7a9d1e170f"
+        "id": "arXiv:1904.09537",
+        "title": "PullNet: Open Domain Question Answering with Iterative Retrieval on Knowledge Bases and Text",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/71c7104eaed93497824cf197949c77e7d6cb36d3"
       },
       {
         "n": 6,
-        "id": "arXiv:2009.12756",
-        "title": "Answering Complex Open-Domain Questions with Multi-Hop Dense Retrieval",
+        "id": "arXiv:2005.01218",
+        "title": "Unsupervised Alignment-based Iterative Evidence Retrieval for Multi-hop Question Answering",
         "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/3684491d62db5c3e5602375271e4b339bbf416ee"
+        "url": "https://www.semanticscholar.org/paper/dcb0249ba85140849a07e3cbae358ec3e9b89ac5"
       },
       {
         "n": 7,
-        "id": "arXiv:2106.08433",
-        "title": "Combining Lexical and Dense Retrieval for Computationally Efficient Multi-hop Question Answering",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/ad9ce0b305933301954e79f382c7e4fc0e81d266"
+        "id": "arXiv:2504.18243",
+        "title": "DualRAG: A Dual-Process Approach to Integrate Reasoning and Retrieval for Multi-Hop Question Answering",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a1c2e27b15388be62e36ec8fcfa960ad99c1c324"
       },
       {
         "n": 8,
-        "id": "arXiv:2502.18139",
-        "title": "LevelRAG: Enhancing Retrieval-Augmented Generation with Multi-hop Logic Planning over Rewriting Augmented Searchers",
+        "id": "arXiv:2510.14278",
+        "title": "PRISM: Agentic Retrieval with LLMs for Multi-Hop Question Answering",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/dbed9b90fe58f5a5b944139407ad09ea3905f46c"
+        "url": "https://www.semanticscholar.org/paper/cb882a8440581ee70d1d5006bd6e64dbd19919ec"
       },
       {
         "n": 9,
-        "id": "arXiv:2506.16037",
-        "title": "Enhancing Document-Level Question Answering via Multi-Hop Retrieval-Augmented Generation with LLaMA 3",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/a22fb6c8d99a4fa0d96fcee0ed7799002cc16ded"
-      },
-      {
-        "n": 10,
         "id": "arXiv:2508.16438",
         "title": "OPERA: A Reinforcement Learning-Enhanced Orchestrated Planner-Executor Architecture for Reasoning-Oriented Multi-Hop Retrieval",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/edaa14273dfaabc066166da80a1b1c629ea5a2d9"
       },
       {
-        "n": 11,
-        "id": "arXiv:2406.14783",
-        "title": "Evaluating RAG-Fusion with RAGElo: an Automated Elo-based Framework",
+        "n": 10,
+        "id": "arXiv:2404.14464",
+        "title": "Tree of Reviews: A Tree-based Dynamic Iterative Retrieval Framework for Multi-hop Question Answering",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/babd098744d3ab051781323c1062b8d6395ca2e8"
+        "url": "https://www.semanticscholar.org/paper/3be9c1db7465e386bdbd196546ab4b564e07c3a4"
       },
       {
         "n": 12,
-        "id": "arXiv:2504.13534",
-        "title": "CoT-RAG: Integrating Chain of Thought and Retrieval-Augmented Generation to Enhance Reasoning in Large Language Models",
+        "id": "DOI:10.1109/icaide65466.2025.11189565",
+        "title": "Selective Knowledge Injection via Adapter Modules in Large-Scale Language Models",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/dd26acb5a4d757cc8f6ee9ef03c558f03ae8af73"
+        "url": "https://www.semanticscholar.org/paper/d40f8b643f2e80e070da7330eb66bbfef2869d82"
       },
       {
         "n": 13,
-        "id": "arXiv:2511.17560",
-        "title": "A3: Attention-Aware Accurate KV Cache Fusion for Fast Large Language Model Serving",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/dbdd57b64d6727e2f459d4048674c9b10bfad8b4"
+        "id": "arXiv:2410.15277",
+        "title": "BRIEF: Bridging Retrieval and Inference for Multi-hop Reasoning via Compression",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/1d5094f4d7b882bf2abf3185fcd1bb1667bcf831"
       },
       {
         "n": 14,
-        "id": "arXiv:2507.16826",
-        "title": "A Query-Aware Multi-Path Knowledge Graph Fusion Approach for Enhancing Retrieval-Augmented Generation in Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/9530f7ab261e671323ea0565b4d5a2b87d71752d"
+        "id": "DOI:10.1109/access.2026.3716001",
+        "title": "BRIDGE: Quantized Inter-Document Graph With Personalized PageRank for Training-Free Multi-Hop Passage Augmented Retrieval",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/6a0f4201d43c989cd08c6ec2252986a7809e4dae"
       },
       {
         "n": 15,
-        "id": "DOI:10.65286/icic.v21i4.80901",
-        "title": "MgSFR: Multi-grained Semantic Fusion Retrieval for Multi-hop Reading Comprehension",
+        "id": "DOI:10.1109/bigdata66926.2025.11402490",
+        "title": "ExpandFuse: A Hybrid Retrieval Framework with Query Expansion and Topic-Aware Reranking for Multi-Hop Question Answering",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/a20bed8be25fbe56ecfba3d38a357ebb1403cb47"
+        "url": "https://www.semanticscholar.org/paper/985710e9819315617b6fd4c46abf8650efabb30a"
       },
       {
         "n": 16,
-        "id": "arXiv:2406.15319",
-        "title": "LongRAG: Enhancing Retrieval-Augmented Generation with Long-context LLMs",
+        "id": "arXiv:2402.11924",
+        "title": "CofCA: A STEP-WISE Counterfactual Multi-hop QA benchmark",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/9e015a8524261d4c040c10fa773ddbb02a49ee38"
+        "url": "https://www.semanticscholar.org/paper/dd130373e2af67ef57d90c6eda0ce1eb7ff40de3"
       },
       {
         "n": 17,
-        "id": "DOI:10.3390/electronics14112102",
-        "title": "Document GraphRAG: Knowledge Graph Enhanced Retrieval Augmented Generation for Document Question Answering Within the Manufacturing Domain",
+        "id": "DOI:10.51903/jtie.v4i3.543",
+        "title": "Budgeted Multi-Hop Retrieval Agent for Compositional Question Answering: A Retrieval-Policy Evaluation on the Official MultiHop-RAG Benchmark",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/57b47dfb87d2c9a6e10cd7182bc0e767aad1ae45"
+        "url": "https://www.semanticscholar.org/paper/4f2151430da7538be385b3f5004d0c6ec87c3d98"
       },
       {
         "n": 18,
-        "id": "arXiv:2502.14245",
-        "title": "Mitigating Lost-in-Retrieval Problems in Retrieval Augmented Multi-Hop Question Answering",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/481c5e007c42b3194701aa81d81ba0f06aa3bfcf"
+        "id": "arXiv:2602.23286",
+        "title": "SPARTA: Scalable and Principled Benchmark of Tree-Structured Multi-hop QA over Text and Tables",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/451b96e351e3fcc684b51a55a5092004222d473b"
       },
       {
-        "n": 19,
-        "id": "arXiv:2505.16133",
-        "title": "HASH-RAG: Bridging Deep Hashing with Retriever for Efficient, Fine Retrieval and Augmented Generation",
+        "n": 20,
+        "id": "arXiv:2510.02906",
+        "title": "FinMultiHopQA: A KG-Grounded Multi-Hop Financial QA Benchmark for Evidence-Driven Reasoning",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/225f75077f49fb55bc60a9bbc58ff83168dec65b"
+        "url": "https://www.semanticscholar.org/paper/e0a827fe069fa23d45a9edd12741be76b33a20f2"
       }
     ],
-    "words": 564,
-    "papers_cited": 19,
+    "words": 506,
+    "papers_cited": 18,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -152,7 +145,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Retrieval methods supply language models with external, searchable evidence that can be combined across steps to handle the compositional reasoning required by multi‑hop questions.  \n\nFoundational work introduced the core idea of coupling parametric language models with a non‑parametric memory store.  Retrieval‑augmented generation (RAG) models use a seq2seq generator together with a dense Wikipedia index, allowing the generator to condition on passages either uniformly or per token, and thereby produce more specific and factual text than a generator alone [1].  The HotpotQA benchmark explicitly requires reasoning over multiple supporting documents and provides sentence‑level facts for supervised explanation [2].  REALM demonstrated that pre‑training a latent knowledge retriever and back‑propagating through retrieval yields sizable gains on open‑domain QA, showing the benefit of modular, interpretable access to external documents [3].  Interleaving retrieval with chain‑of‑thought (CoT) reasoning (IRCoT) further showed that each reasoning step can guide what to retrieve next, improving both retrieval accuracy and downstream answer quality on multi‑step datasets [4].  LinkBERT extended pre‑training to exploit hyperlinks between documents, improving multi‑hop reasoning and few‑shot QA performance on HotpotQA and TriviaQA [5].  \n\nRetrieval architectures have been engineered to locate the multiple pieces of evidence needed for multi‑hop answers.  A simple multi‑hop dense retriever that iteratively refines queries achieves state‑of‑the‑art results on HotpotQA and multi‑evidence FEVER while remaining ten times faster at inference [6].  A hybrid approach that combines lexical BM25 style matching with dense embeddings attains competitive accuracy with far lower computational cost, addressing the resource intensity of pure dense methods [7].  LevelRAG decouples query rewriting from the dense retriever by using a high‑level searcher to decompose complex queries into atomic sub‑queries and a sparse searcher to sharpen keyword matching, which together improve completeness and accuracy on both single‑ and multi‑hop tasks [8].  A RAG framework built on LLaMA 3 integrates a dense retriever and advanced context fusion to support multi‑hop reasoning across long documents, outperforming existing generative baselines [9].  OPERA adds a reasoning‑driven planner‑executor loop that first generates sub‑goals and then executes specialized retrieval modules, addressing weak coupling between reasoning and retrieval in earlier designs [10].  \n\nEffective multi‑hop answering also depends on how retrieved evidence is fused into the model’s reasoning process.  An automated Elo‑based evaluation (RAGElo) shows that RAG‑Fusion can increase answer completeness compared with a vanilla RAG system, though precision may trade off [11].  CoT‑RAG integrates knowledge‑graph‑guided CoT generation with learnable case‑aware retrieval, yielding large accuracy gains across several reasoning datasets [12].  The A³ algorithm selectively fuses KV‑cache representations of retrieved chunks based on question relevance, achieving faster decoding while preserving task performance [13].  QMKGF constructs multi‑path subgraphs from extracted entities and relations, expands the original query with graph‑derived terms, and thereby raises HotpotQA ROUGE scores substantially [14].  MgSFR combines word‑, phrase‑, sentence‑, and document‑level semantics through multi‑grained fusion, improving retrieval relevance and overall multi‑hop reading‑comprehension scores on HotpotQA [15].  \n\nEmpirical studies confirm that these retrieval‑enhanced pipelines translate into measurable gains on multi‑hop benchmarks.  LongRAG processes the entire Wikipedia corpus in 4 K‑token blocks, reducing the number of retrieved units and achieving EM scores on NQ and HotpotQA comparable to fully‑trained state‑of‑the‑art models without additional training [16].  Document GraphRAG augments RAG with a knowledge graph derived from document structure, leading to consistent improvements on HotpotQA and domain‑specific manufacturing QA, especially for multi‑hop questions [17].  ChainRAG addresses “lost‑in‑retrieval” by iteratively rewriting sub‑questions and retrieving from a sentence graph, consistently outperforming baselines on MuSiQue, 2Wiki, and HotpotQA across several LLMs [18].  HASH‑RAG employs deep hashing to obtain binary codes for knowledge base passages, cutting retrieval time by 90 % while preserving recall and modestly increasing EM on HotpotQA [19].  Finally, using LLM‑generated utility annotations for training retrievers and RAG models enhances out‑of‑domain retrieval and improves HotpotQA performance, even when only a fraction of human labels are retained [20].",
+    "first_draft": "Retrieval methods augment language models by supplying external evidence that can be accessed, refined, and fused to support multi‑hop reasoning.  \n\nRetrieval‑augmented generation (RAG) adds a non‑parametric memory that a seq2seq model conditions on, allowing generation to draw from a dense Wikipedia index and improving factual specificity and diversity relative to parametric‑only generators [1]. Active retrieval lets the model decide when to retrieve during long‑form generation, using predicted upcoming sentences as queries to fetch documents that replace low‑confidence tokens [2]. Iter‑RetGen iterates between generation and retrieval, using each output to guide the next knowledge search while keeping generation flexible and unconstrained [3]. HippoRAG orchestrates LLMs, knowledge graphs, and Personalized PageRank to mimic hippocampal indexing, achieving comparable or better results than iterative retrieval with lower cost [4]. PullNet builds question‑specific subgraphs through iterative “pull” operations on a corpus and a knowledge base, enabling multi‑hop reasoning [5].  \n\nUnsupervised alignment‑based iterative evidence retrieval reformulates queries around terms not yet covered and stops when the question and candidate answers are fully justified, improving evidence selection and QA performance [6]. DualRAG combines Reasoning‑augmented Querying with progressive Knowledge Aggregation, creating a loop where each reasoning step produces targeted queries and newly retrieved knowledge is systematically integrated [7]. PRISM decomposes retrieval into three agents—Question Analyzer, Selector, and Adder—allowing precise and recall‑focused evidence gathering that filters irrelevant content and raises answer accuracy on several multi‑hop benchmarks [8]. OPERA introduces a planner‑executor architecture trained via reinforcement learning to generate multi‑step plans and reasoning‑driven query reformulations, addressing weak coupling between retrieval and reasoning [9]. Tree of Reviews organizes retrieved paragraphs in a dynamic tree, making per‑node decisions to start new searches, reject, or accept evidence, thereby limiting cascade errors in chain‑of‑thought reasoning [10].  \n\nAdapter‑based knowledge injection uses learnable modules and gating to select dynamic subsets of external facts that guide generation while preserving the model’s language abilities [12]. BRIEF compresses multiple retrieved documents into dense textual summaries using synthetic atomic propositions, enabling query‑aware multi‑hop reasoning with lower latency and higher HotpotQA scores than prior baselines [13]. BRIDGE builds an inter‑document reference graph without costly language‑model calls, fusing lexical and dense signals, expanding evidence via Personalized PageRank, and reranking with a cross‑encoder to achieve recall comparable to or exceeding earlier RAG systems [14]. ExpandFuse applies LLM‑driven query expansion, hybrid sparse‑dense retrieval, and topic‑aware reranking, then fuses relevance scores to support step‑by‑step answer generation through chain‑of‑thought prompting [15].  \n\nCofCA provides factual and counterfactual data that expose gaps between internal model knowledge and evidence‑based reasoning, showing inflated performance when models bypass retrieval chains [16]. A budgeted multi‑hop retrieval agent evaluated on the official MultiHop‑RAG benchmark compares fixed top‑k, iterative, query‑decomposition, and budget‑controlled policies, reporting retrieval‑conditioned EM/F1 together with evidence recall and token costs to highlight design trade‑offs [17]. SPARTA automatically generates large‑scale table‑text QA instances with deep hop counts and aggregations, revealing that state‑of‑the‑art models lose substantial accuracy on such complex multi‑hop tasks, thus serving as a stress test for retrieval‑augmented approaches [18]. FinMultiHopQA constructs financial multi‑hop questions grounded in a temporally indexed knowledge graph and shows that answer correctness varies with evidence presentation despite strong reasoning capability, underscoring the importance of evidence structure in retrieval‑augmented pipelines [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

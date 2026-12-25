@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q03",
-  "seconds": 28.7,
-  "tokens_in": 106230,
-  "tokens_out": 9448,
-  "cost_usd": 0.021603,
+  "seconds": 58.2,
+  "tokens_in": 99078,
+  "tokens_out": 11894,
+  "cost_usd": 0.021998,
   "answer": {
-    "review": "Deciding when and what to retrieve during generation requires language models to monitor internal confidence, formulate effective queries, and integrate retrieved evidence dynamically.  \n\nFoundational work introduced the basic architecture for this capability and explored ways to make retrieval responsive to the generation process. Retrieval‑augmented generation (RAG) combines a pre‑trained seq2seq model with a dense vector index of Wikipedia, allowing either a fixed set of passages for the whole output or per‑token passages [1]. Self‑RAG extends this by training a single model to emit special reflection tokens that trigger on‑demand retrieval, generation, and self‑critique, enabling the model to decide adaptively whether external evidence is needed [2]. Active Retrieval‑Augmented Generation (FLARE) predicts the upcoming sentence, uses that prediction as a query, and retrieves new documents when low‑confidence tokens are anticipated, thereby interleaving retrieval throughout the text [3]. Adaptive‑RAG adds a lightweight classifier that estimates question complexity and switches between no‑retrieval, single‑step, or iterative retrieval strategies accordingly [4].  \n\nRetrieval‑triggering mechanisms focus on signals that tell the model when to fetch external knowledge. CtrlA extracts “honesty” and “confidence” direction features from the model’s hidden states and uses them as control signals to activate retrieval only when the internal knowledge is insufficient [5]. The IKEA agent employs a reinforcement‑learning reward that penalizes unnecessary searches, learning to recognize its own knowledge boundary and to retrieve only after internal evidence is deemed inadequate [6]. DecEx‑RAG formulates retrieval as a Markov decision process, jointly optimizing decision‑making and execution policies so that the model learns when retrieval improves downstream reward [7]. PORAG and its ATLAS component apply policy‑optimized retrieval and token‑layer attention scoring to determine both the timing and content of retrieval at test time, without additional training [8]. DyRRS treats retrieval timing as part of a multi‑task RL controller that also decides edge‑cloud routing, adapting to latency constraints while preserving accuracy [9].  \n\nEffective query formulation is crucial for selecting the right external material. BlendFilter first blends internally generated queries with external knowledge and then filters out noisy passages, improving both recall and precision [11]. Optimizing Query Generation introduces a query‑document alignment score that guides LLMs to rewrite vague queries into more precise ones, yielding measurable accuracy gains [12]. In tool‑selection scenarios, LLM‑driven query generation (via zero‑shot prompting, fine‑tuning, or alignment learning) produces richer retrieval queries that outperform static keyword or embedding matches [13]. The iGFT framework generates synthetic queries from documents, filters low‑quality examples, and iteratively refines the generator to boost dense retrieval performance in low‑resource settings [14].  \n\nFinally, fusion strategies determine how retrieved context influences the final output. Context‑as‑Memory stores prior video frames as a memory bank and uses a lightweight retrieval module to select only those frames that overlap with the current field of view, enabling long‑range consistency with minimal overhead [15]. A comprehensive survey classifies RAG systems into retriever‑centric, generator‑centric, hybrid, and robustness‑oriented designs, emphasizing the trade‑offs between retrieval precision and generation flexibility [16]. GraphRAG‑FI addresses over‑reliance on external graphs by filtering noisy nodes and then integrating the remaining evidence through a logits‑based selection that balances external knowledge with the model’s intrinsic reasoning [17]. ImageRAG dynamically fetches reference images based on the prompt and conditions diffusion models without any task‑specific RAG training, demonstrating that retrieval can be injected at inference to improve visual fidelity [18]. Radar combines internally extracted medical knowledge with supplementary retrieved facts, aggregating both sources to produce more accurate radiology reports [19].  \n\nTogether, these lines of work illustrate that a language model can decide when to retrieve by monitoring confidence or knowledge‑boundary signals, can decide what to retrieve by generating and refining queries, and can fuse retrieved content through selective integration mechanisms that preserve internal reasoning while grounding the output in external evidence.",
+    "review": "Language models can learn to trigger retrieval and formulate queries during generation by monitoring internal uncertainty, task‑specific cues, or external verification signals, and by using those cues to select the most relevant documents for augmentation.  \n\nFoundational work introduced the basic paradigm of mixing parametric seq2seq memory with a dense vector index of Wikipedia, showing that conditioning on retrieved passages per token improves factual diversity [1]. Self‑RAG extended this idea by training a single model to retrieve on‑demand, generate, and reflect using special tokens that let the model control its own retrieval behavior at inference time [2]. Active Retrieval‑Augmented Generation (FLARE) framed retrieval as an iterative decision: a predicted upcoming sentence is used as a query to retrieve documents that can replace low‑confidence tokens, enabling continuous retrieval throughout long‑form generation [3]. Training‑free Adaptive Retrieval Gating (TARG) demonstrated that a short draft from the base model provides uncertainty scores—such as entropy or logit margin—that decide whether to invoke retrieval without any extra training [4]. ExpertRAG further formalized dynamic gating by coupling a Mixture‑of‑Experts architecture with probabilistic retrieval decisions, allowing the system to route queries either to external knowledge or to specialized internal experts [5].  \n\nResearch on retrieval timing refined when to request external information. DRAGIN identified “real‑time information needs” of the language model, moving beyond static rules and limited recent‑token queries to trigger retrieval based on the entire evolving context [6]. ViDoRAG showed that dynamic, iterative reasoning agents can decide retrieval moments while processing visually rich documents, combining exploration, summarization, and reflection steps to handle complex multimodal queries [7]. Context‑Guided Dynamic Retrieval introduced a state‑aware mechanism that constructs multi‑level perceptive vectors and learns a differentiable matching path, jointly optimizing retrieval and generation to adapt to changing contexts [8]. QuCo‑RAG shifted the trigger signal from model‑internal confidence to corpus‑grounded statistics, activating retrieval when low‑frequency entities or absent co‑occurrences indicate uncertainty [9]. DioR added adaptive cognitive detection together with contextual retrieval optimization, providing explicit components for deciding both the timing of retrieval and the selection of useful content [10].  \n\nSelection of retrieved material has been tackled with verification, reinforcement, and reranking strategies. CoV‑RAG incorporated a chain‑of‑verification that scores initial results, judges their relevance, and rewrites queries to retrieve more appropriate knowledge, while also aligning generation with verification reasoning [11]. CODER emphasized contextual document embedding reranking, jointly scoring many query‑specific negatives and using a list‑wise loss to improve the ranking of pre‑computed embeddings with minimal overhead [13]. SARA combined fine‑grained text spans with compact semantic compression vectors, using the vectors to dynamically rerank contexts under tight budget constraints and thereby balancing precision and coverage [14].  \n\nIntegration techniques show how retrieval decisions can be woven into the decoding process. Retrieval‑Augmented Speculative Decoding (RAPID) employed a RAG drafter that generates draft tokens from shortened retrieval contexts, letting a larger target model verify and extend them for long‑context inference [16]. RASD enhanced speculative decoding by constructing a retrieval tree, pruning it with draft‑model probabilities, and fusing it with the draft tree to produce a unified verification structure [17]. A combined framework of Policy‑Optimized Retrieval‑Augmented Generation (PORAG) and Adaptive Token‑Layer Attention Scoring (ATLAS) dynamically determines both when to retrieve and which content to use, while CRITIC compresses key‑value caches to keep memory usage tractable during scaling [18]. Retrieval‑Augmented Decoding (RAD) shaped next‑token logits at each step by retrieving semantically similar contexts from a small grounding space, demonstrating that lightweight, context‑aware decoding can improve truthfulness without model retraining [19].",
     "sources": [
       {
         "n": 1,
@@ -31,112 +31,105 @@
       },
       {
         "n": 4,
-        "id": "arXiv:2403.14403",
-        "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/e5e8c6ac537e0f5b5db14170bc232d6f9e641bbc"
+        "id": "arXiv:2511.09803",
+        "title": "Retrieval as a Decision: Training-Free Adaptive Gating for Efficient RAG",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/6e9e64c0cd5e5a588a902ee594d39a00e38da7b8"
       },
       {
         "n": 5,
-        "id": "arXiv:2405.18727",
-        "title": "CtrlA: Adaptive Retrieval-Augmented Generation via Probe-Guided Control",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/462d7a06a8f0c608a5bd79931cee067c7cd47902"
+        "id": "arXiv:2504.08744",
+        "title": "ExpertRAG: Efficient RAG with Mixture of Experts - Optimizing Context Retrieval for Adaptive LLM Responses",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/fdc0f4e23f823c11c43d097894314392a272ae3e"
       },
       {
         "n": 6,
-        "id": "arXiv:2505.07596",
-        "title": "Reinforced Internal-External Knowledge Synergistic Reasoning for Efficient Adaptive Search Agent",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/3a537f680591bb7d73ebdeeae5d3f3577e7fa6cc"
+        "id": "arXiv:2403.10081",
+        "title": "DRAGIN: Dynamic Retrieval Augmented Generation based on the Real-time Information Needs of Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/1cc6cc4960f7df59e7813d9a8e11098d0a0d0720"
       },
       {
         "n": 7,
-        "id": "arXiv:2510.05691",
-        "title": "DecEx-RAG: Boosting Agentic Retrieval-Augmented Generation with Decision and Execution Optimization via Process Supervision",
+        "id": "arXiv:2502.18017",
+        "title": "ViDoRAG: Visual Document Retrieval-Augmented Generation via Dynamic Iterative Reasoning Agents",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/e4f705958657e3aa7a2ba7c88eeda5a96531073c"
+        "url": "https://www.semanticscholar.org/paper/afa3685b3a2bd6986346330c9dc990b64407e4ca"
       },
       {
         "n": 8,
+        "id": "arXiv:2504.19436",
+        "title": "Context-Guided Dynamic Retrieval for Improving Generation Quality in RAG Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/619cbfaa535f792b6fc51b8d148a7f2fb4e7080e"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2512.19134",
+        "title": "QuCo-RAG: Quantifying Uncertainty from the Pre-training Corpus for Dynamic Retrieval-Augmented Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/8efc7081a7d63ae3161e9e1651f625eea371ee1f"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2504.10198",
+        "title": "DioR: Adaptive Cognitive Detection and Contextual Retrieval Optimization for Dynamic Retrieval-Augmented Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a057a3dd30b925df673ff896a1406033cd00c1d2"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2410.05801",
+        "title": "Retrieving, Rethinking and Revising: The Chain-of-Verification Can Improve Retrieval Augmented Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/f7ed6f02ba64866d3f7b7bac3bf65da36cef1336"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2112.08766",
+        "title": "CODER: An efficient framework for improving retrieval through COntextual Document Embedding Reranking",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/6b259f83ca9a23fc0c0f8c53ae1268be16cbf037"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2507.05633",
+        "title": "SARA: Selective and Adaptive Retrieval-augmented Generation with Context Compression",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/fbbb281fb3b88e1cff16f8879493406fa1926353"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2502.20330",
+        "title": "Long-Context Inference with Retrieval-Augmented Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/15e1fc71bd0a664a4d8c01d2498f03b1de19f80a"
+      },
+      {
+        "n": 17,
+        "id": "arXiv:2503.03434",
+        "title": "RASD: Retrieval-Augmented Speculative Decoding",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/51eaf4b30339c436c805488ea70ca440fe041a8a"
+      },
+      {
+        "n": 18,
         "id": "arXiv:2504.01281",
         "title": "Scaling Test-Time Inference with Policy-Optimized, Dynamic Retrieval-Augmented Generation via KV Caching and Decoding",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/2befc232dbd6117358313da0f7079854bf16c509"
       },
       {
-        "n": 9,
-        "id": "DOI:10.1109/emc68537.2026.11441659",
-        "title": "DyRRS: A Learning-based Dynamic Retrieval and Routing Optimization Scheme for Edge–Cloud RAG",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/7012688ae16b756291940dd9d512fefb5adf0440"
-      },
-      {
-        "n": 11,
-        "id": "arXiv:2402.11129",
-        "title": "BlendFilter: Advancing Retrieval-Augmented Large Language Models via Query Generation Blending and Knowledge Filtering",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d99fcc9136b60a824752a0ccb656bb9ae0c1c4ea"
-      },
-      {
-        "n": 12,
-        "id": "arXiv:2407.12325",
-        "title": "Optimizing Query Generation for Enhanced Document Retrieval in RAG",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d61c38695f6dc5e83b97b87ee0fcab7a34b6f179"
-      },
-      {
-        "n": 13,
-        "id": "arXiv:2412.03573",
-        "title": "Improving Tool Retrieval by Leveraging Large Language Models for Query Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/1241d2507bd7d95e493a381bcaa9f3fe58ec9ce7"
-      },
-      {
-        "n": 14,
-        "id": "DOI:10.1145/3690624.3709225",
-        "title": "From Missteps to Mastery: Enhancing Low-Resource Dense Retrieval through Adaptive Query Generation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/5fef57eb61737c128c238a161094c651e539a77e"
-      },
-      {
-        "n": 15,
-        "id": "arXiv:2506.03141",
-        "title": "Context as Memory: Scene-Consistent Interactive Long Video Generation with Memory Retrieval",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/75738fa03e6e1225000065ac9edc3a943c1c5070"
-      },
-      {
-        "n": 16,
-        "id": "arXiv:2506.00054",
-        "title": "Retrieval-Augmented Generation: A Comprehensive Survey of Architectures, Enhancements, and Robustness Frontiers",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/45ed289c810d1d7025a2597c66b0e21c592c02a7"
-      },
-      {
-        "n": 17,
-        "id": "arXiv:2503.13804",
-        "title": "Empowering GraphRAG with Knowledge Filtering and Integration",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/48f8df1c713c4c40695aaf2ec10b0f3b514443ad"
-      },
-      {
-        "n": 18,
-        "id": "arXiv:2502.09411",
-        "title": "ImageRAG: Dynamic Image Retrieval for Reference-Guided Image Generation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2b9785034c61cfe09db5399293896b3f68ee3a69"
-      },
-      {
         "n": 19,
-        "id": "arXiv:2505.14318",
-        "title": "RADAR: Enhancing Radiology Report Generation with Supplementary Knowledge Injection",
+        "id": "arXiv:2508.02184",
+        "title": "Retrieval-Augmented Decoding for Improving Truthfulness in Open-Ended Generation",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/662a17e5d2fc2cd6ce9a6112239c935bde787333"
+        "url": "https://www.semanticscholar.org/paper/6840ea3a254f2c155caa86fc882fcdc4ff70f7e9"
       }
     ],
-    "words": 593,
-    "papers_cited": 18,
+    "words": 552,
+    "papers_cited": 17,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -145,7 +138,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Deciding when and what to retrieve during generation requires language models to monitor internal confidence, formulate effective queries, and integrate retrieved evidence dynamically.  \n\nFoundational work introduced the basic architecture for this capability and explored ways to make retrieval responsive to the generation process. Retrieval‑augmented generation (RAG) combines a pre‑trained seq2seq model with a dense vector index of Wikipedia, allowing either a fixed set of passages for the whole output or per‑token passages [1]. Self‑RAG extends this by training a single model to emit special reflection tokens that trigger on‑demand retrieval, generation, and self‑critique, enabling the model to decide adaptively whether external evidence is needed [2]. Active Retrieval‑Augmented Generation (FLARE) predicts the upcoming sentence, uses that prediction as a query, and retrieves new documents when low‑confidence tokens are anticipated, thereby interleaving retrieval throughout the text [3]. Adaptive‑RAG adds a lightweight classifier that estimates question complexity and switches between no‑retrieval, single‑step, or iterative retrieval strategies accordingly [4].  \n\nRetrieval‑triggering mechanisms focus on signals that tell the model when to fetch external knowledge. CtrlA extracts “honesty” and “confidence” direction features from the model’s hidden states and uses them as control signals to activate retrieval only when the internal knowledge is insufficient [5]. The IKEA agent employs a reinforcement‑learning reward that penalizes unnecessary searches, learning to recognize its own knowledge boundary and to retrieve only after internal evidence is deemed inadequate [6]. DecEx‑RAG formulates retrieval as a Markov decision process, jointly optimizing decision‑making and execution policies so that the model learns when retrieval improves downstream reward [7]. PORAG and its ATLAS component apply policy‑optimized retrieval and token‑layer attention scoring to determine both the timing and content of retrieval at test time, without additional training [8]. DyRRS treats retrieval timing as part of a multi‑task RL controller that also decides edge‑cloud routing, adapting to latency constraints while preserving accuracy [9].  \n\nEffective query formulation is crucial for selecting the right external material. BlendFilter first blends internally generated queries with external knowledge and then filters out noisy passages, improving both recall and precision [11]. Optimizing Query Generation introduces a query‑document alignment score that guides LLMs to rewrite vague queries into more precise ones, yielding measurable accuracy gains [12]. In tool‑selection scenarios, LLM‑driven query generation (via zero‑shot prompting, fine‑tuning, or alignment learning) produces richer retrieval queries that outperform static keyword or embedding matches [13]. The iGFT framework generates synthetic queries from documents, filters low‑quality examples, and iteratively refines the generator to boost dense retrieval performance in low‑resource settings [14].  \n\nFinally, fusion strategies determine how retrieved context influences the final output. Context‑as‑Memory stores prior video frames as a memory bank and uses a lightweight retrieval module to select only those frames that overlap with the current field of view, enabling long‑range consistency with minimal overhead [15]. A comprehensive survey classifies RAG systems into retriever‑centric, generator‑centric, hybrid, and robustness‑oriented designs, emphasizing the trade‑offs between retrieval precision and generation flexibility [16]. GraphRAG‑FI addresses over‑reliance on external graphs by filtering noisy nodes and then integrating the remaining evidence through a logits‑based selection that balances external knowledge with the model’s intrinsic reasoning [17]. ImageRAG dynamically fetches reference images based on the prompt and conditions diffusion models without any task‑specific RAG training, demonstrating that retrieval can be injected at inference to improve visual fidelity [18]. Radar combines internally extracted medical knowledge with supplementary retrieved facts, aggregating both sources to produce more accurate radiology reports [19].  \n\nTogether, these lines of work illustrate that a language model can decide when to retrieve by monitoring confidence or knowledge‑boundary signals, can decide what to retrieve by generating and refining queries, and can fuse retrieved content through selective integration mechanisms that preserve internal reasoning while grounding the output in external evidence.",
+    "first_draft": "Language models can learn to trigger retrieval and formulate queries during generation by monitoring internal uncertainty, task‑specific cues, or external verification signals, and by using those cues to select the most relevant documents for augmentation.  \n\nFoundational work introduced the basic paradigm of mixing parametric seq2seq memory with a dense vector index of Wikipedia, showing that conditioning on retrieved passages per token improves factual diversity [1].  Self‑RAG extended this idea by training a single model to retrieve on‑demand, generate, and reflect using special tokens that let the model control its own retrieval behavior at inference time [2].  Active Retrieval‑Augmented Generation (FLARE) framed retrieval as an iterative decision: a predicted upcoming sentence is used as a query to retrieve documents that can replace low‑confidence tokens, enabling continuous retrieval throughout long‑form generation [3].  Training‑free Adaptive Retrieval Gating (TARG) demonstrated that a short draft from the base model provides uncertainty scores—such as entropy or logit margin—that decide whether to invoke retrieval without any extra training [4].  ExpertRAG further formalized dynamic gating by coupling a Mixture‑of‑Experts architecture with probabilistic retrieval decisions, allowing the system to route queries either to external knowledge or to specialized internal experts [5].  \n\nResearch on retrieval timing refined when to request external information.  DRAGIN identified “real‑time information needs” of the language model, moving beyond static rules and limited recent‑token queries to trigger retrieval based on the entire evolving context [6].  ViDoRAG showed that dynamic, iterative reasoning agents can decide retrieval moments while processing visually rich documents, combining exploration, summarization, and reflection steps to handle complex multimodal queries [7].  Context‑Guided Dynamic Retrieval introduced a state‑aware mechanism that constructs multi‑level perceptive vectors and learns a differentiable matching path, jointly optimizing retrieval and generation to adapt to changing contexts [8].  QuCo‑RAG shifted the trigger signal from model‑internal confidence to corpus‑grounded statistics, activating retrieval when low‑frequency entities or absent co‑occurrences indicate uncertainty [9].  DioR added adaptive cognitive detection together with contextual retrieval optimization, providing explicit components for deciding both the timing of retrieval and the selection of useful content [10].  \n\nSelection of retrieved material has been tackled with verification, reinforcement, and reranking strategies.  CoV‑RAG incorporated a chain‑of‑verification that scores initial results, judges their relevance, and rewrites queries to retrieve more appropriate knowledge, while also aligning generation with verification reasoning [11].  ReFoCUS applied online policy‑gradient reinforcement learning to learn a frame‑selection policy for video‑LLMs, implicitly discovering which visual fragments best support a query, a concept transferable to textual retrieval selection [12].  CODER emphasized contextual document embedding reranking, jointly scoring many query‑specific negatives and using a list‑wise loss to improve the ranking of pre‑computed embeddings with minimal overhead [13].  SARA combined fine‑grained text spans with compact semantic compression vectors, using the vectors to dynamically rerank contexts under tight budget constraints and thereby balancing precision and coverage [14].  CROP demonstrated that embedding‑based retrieval of semantically similar circuit designs can guide parameter search in VLSI design, illustrating how retrieval can be steered by downstream optimization objectives [15].  \n\nIntegration techniques show how retrieval decisions can be woven into the decoding process.  Retrieval‑Augmented Speculative Decoding (RAPID) employed a RAG drafter that generates draft tokens from shortened retrieval contexts, letting a larger target model verify and extend them for long‑context inference [16].  RASD enhanced speculative decoding by constructing a retrieval tree, pruning it with draft‑model probabilities, and fusing it with the draft tree to produce a unified verification structure [17].  A combined framework of Policy‑Optimized Retrieval‑Augmented Generation (PORAG) and Adaptive Token‑Layer Attention Scoring (ATLAS) dynamically determines both when to retrieve and which content to use, while CRITIC compresses key‑value caches to keep memory usage tractable during scaling [18].  Retrieval‑Augmented Decoding (RAD) shaped next‑token logits at each step by retrieving semantically similar contexts from a small grounding space, demonstrating that lightweight, context‑aware decoding can improve truthfulness without model retraining [19].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -153,5 +146,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

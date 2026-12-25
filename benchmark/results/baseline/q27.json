@@ -1,73 +1,81 @@
 {
   "system": "baseline",
   "question": "q27",
-  "seconds": 26.5,
-  "tokens_in": 17914,
-  "tokens_out": 1925,
-  "cost_usd": 0.003842,
+  "seconds": 625.1,
+  "tokens_in": 15168,
+  "tokens_out": 2505,
+  "cost_usd": 0.003778,
   "answer": {
-    "review": "In‑context learning (ICL) lets a frozen large language model (LLM) perform a new task by conditioning on a short prompt that contains a few input–output pairs, called demonstrations. Several recent studies converge on a picture of why this ability emerges.  \n\nFirst, the demonstrations need not be perfectly labeled. Min et al. showed that randomly replacing the labels in the examples barely degrades performance, indicating that the model primarily extracts three signals from the prompt: the set of possible labels, the distribution of input texts, and the overall sequence format [1]. This suggests that ICL is less about memorizing exact mappings and more about leveraging contextual clues that define a task space.  \n\nBuilding on that insight, Liu et al. demonstrated that selecting demonstrations that are semantically similar to the test query systematically improves results compared with random sampling. By retrieving nearest‑neighbor examples with a sentence encoder, the prompt provides more informative context that the LLM can exploit [2]. The benefit of similarity‑based retrieval underlines the importance of aligning the input distribution encoded in the demonstrations with that of the target instance.  \n\nA complementary theoretical perspective treats LLMs as latent‑variable models. Wang et al. proposed a Bayesian interpretation in which the model implicitly infers a hidden task variable from the demonstrations. Their algorithm for choosing “optimal” demos—based on a small proxy model—produces measurable gains on text‑classification benchmarks, supporting the view that ICL works by posterior inference over task descriptors [3].  \n\nHowever, ICL does not fully conform to classic Bayesian inference. Falck et al. examined the martingale property, a necessary condition for Bayesian updating under exchangeable data, and found systematic violations in three experiments. Their analysis also revealed that uncertainty does not shrink with additional demonstrations as a Bayesian learner would predict, falsifying a strict Bayesian account of ICL [4].  \n\nA more nuanced understanding of uncertainty emerges from recent work on quantifying both aleatoric and epistemic sources in ICL. Ling et al. formalized a decomposition where aleatoric uncertainty stems from variability in the demonstration examples, while epistemic uncertainty reflects the model’s configuration and knowledge gaps. Their unsupervised estimator isolates these components, showing that both contribute to the confidence of LLM predictions in few‑shot settings [5].  \n\nFrom an engineering standpoint, ICL can be induced by training models to perform Bayesian‑like inference on synthetic data. TabPFN, a transformer trained on millions of synthetic tabular datasets, learns to map a set of labeled examples to predictions for new points in a single forward pass. The model’s architecture explicitly encodes the demonstration set as part of its input, and its performance on small‑scale tabular benchmarks demonstrates that ICL can be acquired through prior‑data fitting rather than emergent behavior alone [8].  \n\nPractical applications further illustrate the mechanisms at play. Geng et al. applied ICL to code‑comment generation, finding that supplying ten or more diverse examples enables the LLM to produce comments that reflect multiple developer intents. Their results highlight the role of prompt length and diversity in exposing the model’s latent understanding of the task [7].  \n\nTaken together, the literature points to three core factors that make ICL work: (1) the prompt supplies a compact definition of the label space, input distribution, and format; (2) similarity‑based retrieval aligns the demonstrations with the test instance, enhancing contextual relevance; and (3) the LLM implicitly performs a form of posterior inference over a latent task variable, though not strictly Bayesian. Training strategies that explicitly model this inference—such as prior‑data fitting—can further strengthen ICL capabilities.",
+    "review": "In‑context learning (ICL) allows a pre‑trained large language model (LLM) to perform a new task by conditioning on a few input‑label pairs that appear only in the prompt, without any parameter updates. Several recent studies converge on a set of mechanisms that explain why this works.\n\nFirst, ICL can be understood as a form of latent‑variable inference. Wang et al. model an LLM as a Bayesian latent‑variable model in which the prompt implicitly defines a task‑specific variable that the model infers during generation [1]. The selected demonstrations provide a noisy observation of this latent variable, and the model’s next‑token prediction effectively marginalises over it, yielding task‑appropriate outputs.\n\nWhat the demonstrations contribute is not their literal labels. Min et al. show that randomly replacing the labels in the few‑shot examples barely degrades performance across a variety of classification and multiple‑choice tasks [2]. Instead, the examples primarily convey (i) the label space, (ii) the distribution of input texts, and (iii) the overall sequence format. Thus, ICL works because the model learns to map the structural and lexical patterns of the prompt to the desired output space.\n\nThe selection of examples further modulates this effect. Liu et al. demonstrate that retrieving semantically similar examples to a test query yields consistently better prompts than random sampling [3]. Retrieval‑based selection supplies context that is more aligned with the test distribution, reducing ambiguity and allowing the model’s internal latent variable to be inferred more accurately.\n\nA complementary perspective frames ICL as a blend of internal knowledge retrieval and on‑the‑fly learning. Nafar et al. propose a spectrum in which LLMs sometimes act as a datastore—pulling facts stored during pre‑training—while at other times they adapt to the pattern of the provided examples [4]. Their experiments on regression tasks reveal that richer in‑context information shifts the balance toward genuine learning from the examples, whereas sparse prompts rely more on retrieval.\n\nAt the architectural level, Cho et al. decompose the ICL inference process into three operations: (1) encoding each input text into a linear representation, (2) merging demonstrations with their label tokens to form joint representations, and (3) retrieving and copying the most similar joint representation to the query before decoding [5]. Ablations that disable any of these steps lead to substantial drops in performance, suggesting that the circuit captures a core operational flow of ICL.\n\nNeuroscience‑inspired analyses provide further evidence that internal representations change after seeing demonstrations. Yousefi et al. use representational similarity analysis to show that both embeddings and attention patterns in Llama‑2 70B and Vicuna 13B become more aligned with task‑specific structures after ICL, and that the magnitude of these changes correlates with behavioral improvement [6].\n\nSurvey‑level work reinforces these findings. Zhao et al. note that ICL, prompt engineering, and chain‑of‑thought reasoning emerge together as higher‑level capabilities of LLMs that stem from a shared underlying mechanism of pattern extrapolation from context [7]. Finally, Mohamed et al. provide a broad review of theoretical frameworks—including Bayesian inference, retrieval, and circuit models—while highlighting open gaps such as the precise role of scaling and attention dynamics [8].\n\nTogether, the literature converges on a picture in which ICL succeeds because (i) the prompt supplies a compact description of the task’s label space and input distribution, (ii) the model implicitly infers a latent task variable, (iii) internal representations are rapidly reshaped to retrieve or copy relevant knowledge, and (iv) these processes are instantiated by a three‑stage inference circuit that integrates encoding, merging, and retrieval. Understanding each component helps design more reliable prompts and informs future model architectures.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2202.12837",
-        "title": "Rethinking the Role of Demonstrations: What Makes In-Context Learning Work?",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/f4df78183261538e718066331898ee5cad7cad05"
-      },
-      {
-        "n": 2,
-        "id": "arXiv:2101.06804",
-        "title": "What Makes Good In-Context Examples for GPT-3?",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/59641c10ed7431a3cf841f308367dc2dc0281b74"
-      },
-      {
-        "n": 3,
         "id": "arXiv:2301.11916",
         "title": "Large Language Models Are Latent Variable Models: Explaining and Finding Good Demonstrations for In-Context Learning",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/29bd550d0ab53296790ceba31dfe0a06754bcdde"
       },
       {
+        "n": 2,
+        "id": "arXiv:2202.12837",
+        "title": "Rethinking the Role of Demonstrations: What Makes In-Context Learning Work?",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/f4df78183261538e718066331898ee5cad7cad05"
+      },
+      {
+        "n": 3,
+        "id": "arXiv:2101.06804",
+        "title": "What Makes Good In-Context Examples for GPT-3?",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/59641c10ed7431a3cf841f308367dc2dc0281b74"
+      },
+      {
         "n": 4,
-        "id": "arXiv:2406.00793",
-        "title": "Is In-Context Learning in Large Language Models Bayesian? A Martingale Perspective",
+        "id": "arXiv:2409.04318",
+        "title": "Learning vs Retrieval: The Role of In-Context Examples in Regression with Large Language Models",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/8d49a00ac9829942e9b4dd2cf7683490a9161a87"
+        "url": "https://www.semanticscholar.org/paper/29fbb3baba0956e1d795bb144bf384237b3b93b1"
       },
       {
         "n": 5,
-        "id": "arXiv:2402.10189",
-        "title": "Uncertainty Quantification for In-Context Learning of Large Language Models",
+        "id": "arXiv:2410.04468",
+        "title": "Revisiting In-context Learning Inference Circuit in Large Language Models",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/be8c90bca14d59f180f40a41126b7cd8c29c5d4e"
+        "url": "https://www.semanticscholar.org/paper/f3aef89d4198e270ef1a169762eb8d75278a6940"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2310.00313",
+        "title": "Decoding In-Context Learning: Neuroscience-inspired Analysis of Representations in Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/26338627747d22a83dfe37f3d7709fcceaba651e"
       },
       {
         "n": 7,
-        "id": "arXiv:2304.11384",
-        "title": "Large Language Models are Few-Shot Summarizers: Multi-Intent Comment Generation via In-Context Learning",
+        "id": "arXiv:2303.18223",
+        "title": "A Survey of Large Language Models",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/375a571174ea59b1f4aa62ad2619e9593fc03436"
+        "url": "https://www.semanticscholar.org/paper/36709000a9272e941338244ef80ff5ab1dd2bba1"
       },
       {
         "n": 8,
-        "id": "arXiv:2207.01848",
-        "title": "TabPFN: A Transformer That Solves Small Tabular Classification Problems in a Second",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/4c4f0fcf1ce04f12290d8c876abfbe57817de430"
+        "id": "DOI:10.1109/access.2025.3575303",
+        "title": "In-Context Learning in Large Language Models (LLMs): Mechanisms, Capabilities, and Implications for Advanced Knowledge Representation and Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/08d54aecb720a94ba6d45df29e04622f22d1e616"
       }
     ],
-    "words": 566,
-    "papers_cited": 7,
+    "words": 576,
+    "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
     "searches": 2,
     "checks": {
       "400-600 words": true,
-      "at least 8 papers cited": false,
+      "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 2
 }

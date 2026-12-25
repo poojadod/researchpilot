@@ -1,73 +1,95 @@
 {
   "system": "baseline",
   "question": "q05",
-  "seconds": 6.7,
-  "tokens_in": 6187,
-  "tokens_out": 1249,
-  "cost_usd": 0.001677,
+  "seconds": 11.2,
+  "tokens_in": 17096,
+  "tokens_out": 1559,
+  "cost_usd": 0.0035,
   "answer": {
-    "review": "Research on citation‑enabled language generation has grown around three overlapping strands: benchmark design, mechanistic analysis of how models decide to cite, and system‑level techniques to improve citation quality.\n\nThe first strand establishes evaluation tasks that require models to ground each statement in an external source. Li et al. introduce Knowledge‑aware Language Model Attribution (KaLMA), a benchmark that extends attribution from unstructured text to knowledge‑graph facts and adds a “Conscious Incompetence” setting where models must signal when no supporting knowledge is available [1]. The benchmark supplies automatic metrics that jointly assess text quality, citation quality, and alignment between citation and claim, revealing substantial room for improvement in current LLMs. In a complementary effort, Schreieder et al. survey 134 papers on evidence‑based generation, propose a unified taxonomy that distinguishes citation, attribution, and quotation, and catalog 300 evaluation metrics across seven dimensions [8]. Their analysis highlights the fragmentation of terminology and the need for shared benchmarks such as KaLMA.\n\nThe second strand investigates whether generated citations are faithful to the sources they reference. Wallat et al. argue that citation correctness alone is insufficient and define “citation faithfulness” as the degree to which a model genuinely relies on the cited document rather than post‑rationalising its answer [3]. Empirical studies show that up to 57 % of citations lack faithfulness, exposing a gap between surface‑level citation presence and true provenance. On a more granular level, van Dort and Heuss provide a mechanistic account of citation decisions in a Llama‑3.1 model by patching attention heads and MLP layers [5]. They identify a distributed “attributional ensemble” whose amplification repairs >90 % of missed citations and eliminates ~69 % of spurious ones without harming answer accuracy, suggesting concrete manipulation points for improving faithfulness.\n\nThe third strand focuses on engineering pipelines that produce higher‑quality citations. Citekit offers a modular toolkit that assembles retrieval, re‑ranking, and citation‑generation components, enabling reproducible comparison of 11 baselines and the proposal of a new self‑RAG snippet method that balances answer accuracy and citation quality [6]. Maheshwari et al. present CiteFix, a post‑processing approach that cross‑checks generated citations against retrieved articles using keyword‑semantic matching, BERTScore fine‑tuning, and lightweight LLM verification, achieving a relative 15.46 % improvement in overall citation accuracy while reducing model size and latency [4]. Beyond retrieval‑based pipelines, Lu et al. demonstrate a watermark‑based source‑attribution framework (WASA) that embeds provenance information directly into generated text, enabling downstream verification of which data provider contributed to a given output [7].\n\nCollectively, these works illustrate a shifting focus from simple citation insertion toward rigorous provenance, faithfulness, and system robustness. Benchmarks such as KaLMA and the taxonomy of Schreieder et al. provide the evaluation foundations needed to measure progress. Mechanistic studies identify internal model pathways that can be targeted to reduce spurious citations, while toolkits and post‑processing methods supply practical routes to deploy more trustworthy citation‑enabled generators. Future research will likely integrate watermarking with retrieval‑augmented pipelines, close the loop between citation faithfulness metrics and model training objectives, and expand benchmark coverage to multilingual and domain‑specific contexts.",
+    "review": "Language models can produce cited text by coupling generation with explicit retrieval of external documents and by structuring the model’s output to include inline references.  The most widely adopted paradigm is Retrieval‑Augmented Generation (RAG), which combines a parametric language model with a non‑parametric memory of indexed passages.  Lewis et al. introduced the general‑purpose RAG recipe, showing that a seq2seq generator conditioned on retrieved Wikipedia passages can generate answers that are both more specific and more factual than a generator‑only baseline [1].  Subsequent surveys have mapped the evolution of this paradigm, distinguishing naïve pipelines that fetch once at the start from more advanced systems that integrate retrieval at the token level or modularly combine generators, retrievers, and augmentation techniques [2].\n\nA straightforward way to surface citations is to prompt the model to “self‑cite” by asking it to attach a source identifier after each claim.  Qi et al. observed that self‑citation prompting often fails to respect the required format, produces nonexistent sources, and does not faithfully reflect the model’s actual use of the retrieved context [4].  To address these gaps, post‑processing pipelines such as CiteFix extract the generated citations, cross‑check them against the retrieved documents using keyword and semantic matching, and correct inaccuracies with negligible latency impact [6].  The corrected pipeline raised overall citation accuracy by more than 15 % in a commercial RAG product.\n\nBeyond surface‑level correctness, recent work stresses citation faithfulness – whether the cited passage genuinely supports the generated text.  Wallat et al. introduced the notion of citation faithfulness and demonstrated that up to 57 % of citations in existing RAG systems are post‑rationalized rather than grounded in the source [5].  Their evaluation framework measures both correctness (does the document contain the claim) and faithfulness (did the model actually rely on it), highlighting a critical reliability gap.\n\nMechanistic analyses reveal how LLMs decide to emit a citation.  Van Dort and Heuss used activation patching on Llama‑3.1‑8B‑Instruct and identified a distributed “attributional ensemble” of attention heads and MLP layers responsible for attaching inline citations [7].  By amplifying the identified components they repaired over 90 % of missed citations while eliminating most spurious ones, suggesting that targeted interventions can improve citation behavior without sacrificing answer quality.\n\nVerification‑oriented frameworks further close the loop between generation and source.  Qian et al. presented VeriCite, a three‑stage pipeline that first generates an answer, then verifies each claim with a natural‑language inference model, selects supporting evidence, and finally refines the answer using the verified evidence [8].  Experiments across four open‑source LLMs and multiple datasets showed substantial gains in citation quality while preserving answer correctness.  Complementary to this, the Cited‑but‑Not‑Verified parser introduced a reproducible AST‑based method to extract Markdown citations at scale and evaluate them along link validity, topical relevance, and factual consistency [9].\n\nActive retrieval strategies also influence citation generation.  Jiang et al. proposed FLARE, which predicts the upcoming sentence, uses it as a query to retrieve additional documents, and regenerates the sentence when low‑confidence tokens are detected [10].  This iterative retrieval‑generation loop yields higher citation precision on long‑form knowledge‑intensive tasks, suggesting that timing of retrieval is as important as the retrieval itself.\n\nFinally, reference‑free evaluation tools such as RAGAs assess RAG pipelines along dimensions of retrieval relevance, generation fidelity, and citation usage without requiring gold‑standard annotations [11].  By quantifying these aspects, researchers can systematically benchmark and improve citation‑aware generation.\n\nTogether, these strands outline a coherent workflow: retrieve relevant passages, condition the generator on them, encourage or enforce citation emission, verify that citations are faithful, and optionally correct them post‑hoc.  Advances in model internals, evaluation metrics, and active retrieval all contribute to more transparent, source‑grounded language model outputs.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2310.05634",
-        "title": "Towards Verifiable Generation: A Benchmark for Knowledge-aware Language Model Attribution",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/ea47e244807df8aa8b61c64b411d7d121b66679f"
+        "id": "arXiv:2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/659bf9ce7175e1ec266ff54359e2bd76e0b7ff31"
       },
       {
-        "n": 3,
+        "n": 2,
+        "id": "arXiv:2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/46f9f7b8f88f72e12cbdb21e3311f995eb6e65c5"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2406.13663",
+        "title": "Model Internals-based Answer Attribution for Trustworthy Retrieval-Augmented Generation",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/90193735c3a84cf608409007df1bf409fd6635c6"
+      },
+      {
+        "n": 5,
         "id": "DOI:10.1145/3731120.3744592",
         "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/cdfe1fd4bae2e2e2b335621e3f97d5b963be3870"
       },
       {
-        "n": 4,
+        "n": 6,
         "id": "arXiv:2504.15629",
         "title": "CiteFix: Enhancing RAG Accuracy Through Post-Processing Citation Correction",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/905c78ac3e691c51cf106f2dc127961980a3df0b"
       },
       {
-        "n": 5,
+        "n": 7,
         "id": "arXiv:2606.28358",
         "title": "How Do LLMs Cite? - A Mechanistic Interpretation of Attribution in RAG",
         "year": 2026,
         "url": "https://www.semanticscholar.org/paper/1c57057e12d67b18ddbb884c0c2efe2f6beaadf3"
       },
       {
-        "n": 6,
-        "id": "arXiv:2408.04662",
-        "title": "Citekit: A Modular Toolkit for Large Language Model Citation Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/13c68f1bf3713b11a4ac951b27cad7dafeb86741"
-      },
-      {
-        "n": 7,
-        "id": "DOI:10.48550/arxiv.2310.00646",
-        "title": "WASA: WAtermark-based Source Attribution for Large Language Model-Generated Data",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/b590a26956f3057a348f180731ece3e44b30c5a9"
-      },
-      {
         "n": 8,
-        "id": "arXiv:2508.15396",
-        "title": "Attribution, Citation, and Quotation: A Survey of Evidence-based Text Generation with Large Language Models",
+        "id": "arXiv:2510.11394",
+        "title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/8a921bf4a04336dfd78ec57765faa0477f51f07b"
+        "url": "https://www.semanticscholar.org/paper/e56637c996902d30528ce77fdf51a8c71b55986a"
+      },
+      {
+        "n": 9,
+        "id": "arXiv:2605.06635",
+        "title": "Cited but Not Verified: Parsing and Evaluating Source Attribution in LLM Deep Research Agents",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/81a5f497c198e41a534f0d669521b447b1d5d58f"
+      },
+      {
+        "n": 10,
+        "id": "arXiv:2305.06983",
+        "title": "Active Retrieval Augmented Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/88884b8806262a4095036041e3567d450dba39f7"
+      },
+      {
+        "n": 11,
+        "id": "arXiv:2309.15217",
+        "title": "RAGAs: Automated Evaluation of Retrieval Augmented Generation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/f5e9e5bbe22f0263be1f1ce88c66978a2b927772"
       }
     ],
-    "words": 488,
-    "papers_cited": 7,
+    "words": 588,
+    "papers_cited": 10,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 1,
+    "searches": 2,
     "checks": {
       "400-600 words": true,
-      "at least 8 papers cited": false,
+      "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

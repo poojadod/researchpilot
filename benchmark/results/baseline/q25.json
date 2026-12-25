@@ -1,12 +1,12 @@
 {
   "system": "baseline",
   "question": "q25",
-  "seconds": 52.6,
-  "tokens_in": 29967,
-  "tokens_out": 2006,
-  "cost_usd": 0.005699,
+  "seconds": 22.7,
+  "tokens_in": 45459,
+  "tokens_out": 2393,
+  "cost_usd": 0.008255,
   "answer": {
-    "review": "The modern landscape of large language models (LLMs) can be traced back to a sequence of transformer‑based architectures that introduced key design principles and scaling strategies.  \n\nThe first breakthrough was the **Transformer** itself, which discarded recurrence and convolution in favor of multi‑head self‑attention, enabling fully parallel computation over sequence positions [1]. Its concise formulation and strong empirical results on machine translation demonstrated that attention alone could serve as a universal sequence‑to‑sequence backbone.  \n\nBuilding on this backbone, the community quickly explored adaptations for specific modalities. In speech, the **Conformer** combined convolutional modules with self‑attention to capture both local acoustic patterns and long‑range dependencies, showing that the attention‑only core could be enriched without sacrificing the transformer’s scalability [7]. A similar hybrid approach appeared in **Reformer**, which replaced dense attention with locality‑sensitive hashing and introduced reversible residual layers, dramatically reducing memory use for very long inputs while preserving the original transformer’s functional form [4].  \n\nSoon after, the attention mechanism was instantiated in large pretrained language models. **BERT** popularized the bidirectional encoder pre‑training paradigm, and later work on **parameter‑efficient transfer learning** demonstrated that a small set of adapter modules could be inserted into a frozen BERT backbone to adapt to many downstream tasks with only a few extra parameters [3]. This modular view of the transformer facilitated rapid experimentation and paved the way for scaling without retraining the entire network.  \n\nWhen model size grew to billions of parameters, engineering challenges surfaced. **Megatron‑LM** introduced intra‑layer model parallelism, allowing a single transformer layer to be split across many GPUs. By adding a modest number of collective communication ops to native PyTorch, the authors trained models up to 8.3 B parameters and reported state‑of‑the‑art results on language modelling benchmarks [2]. The same scaling mindset was reflected in the **Swin‑Transformer V2**, which pushed transformer capacity to 3 B parameters for vision tasks, highlighting that the same parallelism and stability tricks used for LLMs could transfer across domains [8].  \n\nTo make such massive models tractable at inference time, quantization methods were introduced. **GPTQ** presented a one‑shot second‑order quantization that can compress a 175 B‑parameter model to 3–4 bits per weight within a few GPU hours, enabling single‑GPU generation with only minor accuracy loss [6]. This demonstrates that the transformer’s arithmetic can be aggressively approximated without breaking its functional integrity.  \n\nFinally, model compression through knowledge distillation has been explored to produce smaller yet capable learners. **MiniLM** distilled deep self‑attention patterns from a large teacher into a compact student, preserving attention distributions and the dot‑product between values. Experiments showed that a 50 %‑size student retained >99 % of teacher performance on several benchmarks [5].  \n\nCollectively, these works form a lineage: the original attention‑only architecture, modality‑specific hybrids, efficient adapters, large‑scale parallel training, memory‑savvy variants, aggressive quantization, and distillation. Each contribution addressed a distinct bottleneck—expressivity, scalability, adaptability, or efficiency—thereby constructing the technical foundation on which today’s LLMs, such as GPT‑4 or PaLM 2, are built.",
+    "review": "The modern era of large language models (LLMs) can be traced to a handful of transformer‑based architectures that introduced key innovations in model structure, pre‑training objectives, and scaling strategies.  \n\nThe first breakthrough was the **Transformer** itself, a network that “dispenses with recurrence and convolutions entirely” and relies solely on multi‑head self‑attention to process sequences [1]. By showing that attention‑only models achieve state‑of‑the‑art machine‑translation quality while being highly parallelizable, this work created a generic building block that subsequent LLMs reuse.  \n\nBuilding on this block, the **Generative Pre‑trained Transformer (GPT)** demonstrated that a decoder‑only transformer can be pre‑trained on large corpora of raw text and later fine‑tuned for downstream tasks [2]. The paper introduced the idea of unsupervised language‑model pre‑training followed by supervised adaptation, which became the standard recipe for autoregressive LLMs.  \n\nThe next step was a larger‑scale version, **GPT‑2**, described as “Unsupervised Multitask Learners.” It showed that increasing model size and data leads to emergent few‑shot capabilities, confirming that a single generative model can perform many language tasks without task‑specific heads [3].  \n\nWhile autoregressive models dominate text generation, the parallel line of **Bidirectional Encoder Representations from Transformers (BERT)** established the utility of a masked‑language‑model objective for learning deep bidirectional context [4]. By jointly conditioning on left‑ and right‑hand context, BERT enabled a single encoder to excel at question answering, inference, and classification after adding a simple output layer.  \n\nSubsequent work refined BERT’s training regime. **RoBERTa** conducted a systematic replication study that “carefully measures the impact of many key hyperparameters and training data size,” showing that the original BERT was under‑trained and that longer training and larger data markedly improve performance [5].  \n\nTo make such models more efficient, **ALBERT** applied two parameter‑reduction techniques—factorized embedding parameterization and cross‑layer parameter sharing—“to lower memory consumption and increase the training speed of BERT” while preserving accuracy [6].  \n\nFurther compression was achieved with **DistilBERT**, which introduced knowledge distillation during the pre‑training phase and demonstrated that a model “reduced the size of a BERT model by 40 % while retaining 97 % of its language understanding capabilities” [7].  \n\nFinally, **DeBERTa** added a “disentangled attention” mechanism that separates content and positional information into distinct vectors, and replaced the output softmax with an enhanced mask decoder, resulting in “significant improvements” over RoBERTa on a variety of benchmarks [8].  \n\nCollectively, these models define the architectural and methodological foundation of today’s LLMs: the attention‑only transformer core, large‑scale unsupervised pre‑training, bidirectional vs. autoregressive objectives, and systematic efficiency improvements that enable scaling to billions of parameters. Subsequent generations—such as GPT‑3, PaLM, and LLaMA—extend these principles, but their lineage can be directly linked to the eight works described above.",
     "sources": [
       {
         "n": 1,
@@ -17,64 +17,65 @@
       },
       {
         "n": 2,
-        "id": "arXiv:1909.08053",
-        "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/8323c591e119eb09b28b29fd6c7bc76bd889df7a"
+        "id": "CorpusId:49313245",
+        "title": "Improving Language Understanding by Generative Pre-Training",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/cd18800a0fe0b668a1cc19f2ec95b5003d0a5035"
       },
       {
         "n": 3,
-        "id": "arXiv:1902.00751",
-        "title": "Parameter-Efficient Transfer Learning for NLP",
+        "id": "CorpusId:160025533",
+        "title": "Language Models are Unsupervised Multitask Learners",
         "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/29ddc1f43f28af7c846515e32cc167bc66886d0c"
+        "url": "https://www.semanticscholar.org/paper/9405cc0d6169988371b2755e573cc28650d14dfe"
       },
       {
         "n": 4,
-        "id": "arXiv:2001.04451",
-        "title": "Reformer: The Efficient Transformer",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/055fd6a9f7293269f1b22c1470e63bd02d8d9500"
+        "id": "arXiv:1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/df2b0e26d0599ce3e70df8a9da02e51594e0e992"
       },
       {
         "n": 5,
-        "id": "arXiv:2002.10957",
-        "title": "MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/c6c734e16f66fbfcefac7625cc64599e83292c1e"
+        "id": "arXiv:1907.11692",
+        "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/077f8329a7b6fa3b7c877a57b81eb6c18b5f87de"
       },
       {
         "n": 6,
-        "id": "arXiv:2210.17323",
-        "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/7da0f2501034522e3d50af7e9b8fa7ec9d7b65b6"
+        "id": "arXiv:1909.11942",
+        "title": "ALBERT: A Lite BERT for Self-supervised Learning of Language Representations",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/7a064df1aeada7e69e5173f7d4c8606f4470365b"
       },
       {
         "n": 7,
-        "id": "arXiv:2005.08100",
-        "title": "Conformer: Convolution-augmented Transformer for Speech Recognition",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/0170fc76e934ee643f869df18fb617d5357e8b4e"
+        "id": "arXiv:1910.01108",
+        "title": "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/a54b56af24bb4873ed0163b77df63b92bd018ddc"
       },
       {
         "n": 8,
-        "id": "arXiv:2111.09883",
-        "title": "Swin Transformer V2: Scaling Up Capacity and Resolution",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/be0fbb810583930c071d0b9b2c5187fe260783f5"
+        "id": "arXiv:2006.03654",
+        "title": "DeBERTa: Decoding-enhanced BERT with Disentangled Attention",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/14b65a86c82e38fce0eb3506e0d4084ad5cdb583"
       }
     ],
-    "words": 473,
+    "words": 424,
     "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 3,
+    "searches": 5,
     "checks": {
       "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

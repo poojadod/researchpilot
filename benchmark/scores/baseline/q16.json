@@ -1,10 +1,10 @@
 {
   "system": "baseline",
   "question": "q16",
-  "words": 528,
-  "papers_cited": 9,
-  "seconds": 29.5,
-  "cost_usd": 0.001688,
+  "words": 543,
+  "papers_cited": 8,
+  "seconds": 11.9,
+  "cost_usd": 0.001752,
   "citation_validity": 1.0,
   "coverage": 0.0,
   "missed_must_cite": [
@@ -14,22 +14,12 @@
     "arXiv:2304.03442"
   ],
   "invalid_ids": [],
-  "citation_accuracy": 0.8181818181818182,
-  "faithfulness": 0.9,
-  "pairs_judged": 11,
+  "citation_accuracy": 1.0,
+  "faithfulness": 1.0,
+  "pairs_judged": 9,
+  "pairs_unjudged": 0,
   "no_abstract": 0,
-  "unsupported": [
-    {
-      "n": 1,
-      "id": "arXiv:2406.14711",
-      "claim": "Early work demonstrated that a network of LLMs “collaborating through debate” can generate more persuasive arguments, but that the persuasive ability of a single model may dominate group outcomes when an adversary intervenes ."
-    },
-    {
-      "n": 1,
-      "id": "arXiv:2406.14711",
-      "claim": "Moreover, adversarial studies emphasize that increasing the number of agents or debate rounds does not reliably mitigate persuasive attacks, and that retrieval‑augmented generation can unintentionally amplify misleading arguments ."
-    }
-  ],
+  "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.006861
+  "judge_cost_usd": 0.005121
 }

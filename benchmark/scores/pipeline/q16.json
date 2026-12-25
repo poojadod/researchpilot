@@ -1,10 +1,10 @@
 {
   "system": "pipeline",
   "question": "q16",
-  "words": 564,
+  "words": 530,
   "papers_cited": 19,
-  "seconds": 37.9,
-  "cost_usd": 0.014114,
+  "seconds": 38.0,
+  "cost_usd": 0.016085,
   "citation_validity": 1.0,
   "coverage": 0.25,
   "missed_must_cite": [
@@ -15,9 +15,10 @@
   "invalid_ids": [],
   "citation_accuracy": 1.0,
   "faithfulness": 1.0,
-  "pairs_judged": 19,
-  "no_abstract": 0,
+  "pairs_judged": 18,
+  "pairs_unjudged": 0,
+  "no_abstract": 1,
   "unsupported": [],
   "judge_problem": null,
-  "judge_cost_usd": 0.012361
+  "judge_cost_usd": 0.010445
 }

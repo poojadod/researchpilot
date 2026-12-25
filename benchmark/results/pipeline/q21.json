@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q21",
-  "seconds": 44.2,
-  "tokens_in": 97619,
-  "tokens_out": 7942,
-  "cost_usd": 0.019408,
+  "seconds": 34.1,
+  "tokens_in": 69096,
+  "tokens_out": 7530,
+  "cost_usd": 0.014882,
   "answer": {
-    "review": "Assessing the trustworthiness of LLMs when they evaluate other models’ outputs has become a central concern in modern NLP research.  \n\nFoundational work establishes the basic premise that strong LLMs can serve as scalable judges: GPT‑4 matches human preferences with more than 80 % agreement on both controlled and crowdsourced settings [1], while subsequent surveys formalize “LLM‑as‑a‑Judge” as a cost‑effective alternative to expert evaluation [2]. Self‑Rewarding Language Models demonstrate that a model can generate its own reward signal during iterative DPO training and improve both instruction following and self‑judgment quality [3]. Broad overviews define the paradigm, taxonomies, and open challenges [4] and introduce automated pipelines such as BenchBuilder that curate hard prompts and achieve 98.6 % correlation with human rankings at minimal cost [5].  \n\nCorrelation studies reveal that agreement with humans is task‑dependent. In specialized domains, LLM judges align with subject‑matter experts only 68 % of the time in dietetics and 64 % in mental‑health assessments [6]. A deeper analysis shows that high human label uncertainty can inflate apparent machine‑human correlation, prompting the use of stratified metrics and a binned Jensen‑Shannon Divergence to capture true effectiveness [7]. For safety annotation, GPT‑4 attains a Pearson r = 0.59 with average annotator ratings, surpassing the median human annotator [8]. The Judge’s Verdict benchmark moves beyond simple correlation, using Cohen’s κ and z‑score analyses to identify “human‑like” and “super‑consistent” judgment patterns, finding that performance does not scale monotonically with model size [9]. Moreover, the choice of grading scale strongly influences alignment, with a 0–5 scale yielding the highest intraclass correlation between humans and LLMs [10].  \n\nBias and consistency investigations highlight systematic reliability gaps. LLM evaluators tend to favor their own generations, a self‑preference bias that scales with the model’s ability to recognize its own outputs [11]. A reasoning‑based bias detector (RBD) can be plugged into any evaluator to detect and mitigate verbosity, position, bandwagon, and sentiment biases, improving accuracy by up to 18.5 % across four model sizes [12]. Pairwise meta‑evaluation exposes pronounced positional bias, with nearly half of verdicts reversing under mirrored response order despite perfect inter‑judge consistency [13]. Shortcut bias further emerges when superficial provenance or recency cues shift judgments without explicit acknowledgment, undermining faithfulness [14]. Finally, the ConsJudge framework leverages judge‑consistency across multiple dimensions to stabilize RAG evaluation, showing higher agreement with superior LLMs than naïve prompting [15].  \n\nPrompt design research demonstrates that careful prompting can mitigate some of these reliability issues. Joint essay‑scoring and feedback generation benefit from chain‑of‑thought prompts, modestly improving scoring performance while leaving feedback quality largely unchanged [16]. For story evaluation, LLM ratings correlate better with human judgments than traditional automatic metrics, though explanatory power remains limited [17]. Simple prompting achieves state‑of‑the‑art robustness and multilinguality in dialogue evaluation, attaining top rankings on multilingual and robustness tracks [18]. An automated heuristic search over eight prompt factors (HPSS) consistently outperforms manually crafted prompts across four evaluation tasks, suggesting that systematic prompt optimisation is key to reliable LLM judging [20].  \n\nOverall, the literature indicates that LLM judges can approximate human preferences in many settings, but their reliability varies with domain specificity, grading schema, inherent biases, and prompt formulation, calling for continued standardisation and bias‑mitigation strategies.",
+    "review": "Large language models (LLMs) are increasingly employed as automatic judges of other models’ outputs, but their reliability hinges on documented agreements with humans, calibration methods, and bias mitigation strategies.  \n\nFoundational investigations define the LLM‑as‑a‑judge paradigm and reveal both promise and pitfalls. Strong LLMs such as GPT‑4 can approximate human preferences with over 80 % agreement on multi‑turn benchmarks, matching human‑human consistency [1]. Subsequent work uncovers systematic position bias in pairwise and list‑wise settings, showing that bias strength varies across judges, tasks, and solution quality gaps [2]. A broader bias audit identifies misinformation‑oversight, gender, authority, and beauty biases affecting both human and LLM judges [3]. Efforts to align judgments via pairwise‑preference ranking improve transitivity and calibration [4], while a selective‑evaluation framework proves that confidence‑aware escalation can guarantee a user‑specified level of human agreement even with cheaper models [5].  \n\nEmpirical studies of correlation with human judgments expose nuanced alignment patterns. Causal and moral judgment tests demonstrate that newer LLMs align better in aggregate but weight explanatory factors differently from people [6]. Analyses of correlation metrics warn that single aggregate scores can mask discrepancies, especially when human label uncertainty is high, and propose stratified evaluation and a binned Jensen‑Shannon divergence for perception‑based tasks [7]. Large‑scale mental‑health benchmarks report systematic inflation of LLM scores, reliable ratings for cognitive support, but reduced precision for empathy and safety [8]. In high‑stakes domains, PatentScore attains a correlation of 0.819 with expert annotations, surpassing traditional NLG metrics [9]. Decomposed criteria‑based evaluation (DeCE) separates precision and recall, achieving a correlation of 0.78 with expert judgments and revealing model‑specific trade‑offs [10].  \n\nPrompt design and calibration critically shape judge reliability. Experiments show that increasingly detailed instructions yield only modest gains, and that perplexity‑based, prompt‑free assessments can sometimes better align with human ratings [11]. The sequencing of reasons and scores within prompts markedly influences LLM scoring behavior, suggesting optimization pathways when sufficient data are available [12]. Emotion annotation studies reveal that zero‑shot LLMs capture lexical emotion labels but miss pragmatic uncertainty, a gap reducible by lightweight post‑hoc calibration [13]. Causal Judge Evaluation calibrates cheap surrogate scores against a small oracle slice, achieving near‑perfect pairwise ranking accuracy at substantially lower cost while providing auditable uncertainty estimates [14]. A broader call for treating calibration as a first‑class evaluation criterion emphasizes that miscalibration undermines both deployment safety and research pipelines [15].  \n\nBias, reliability, and robustness analyses document persistent and novel failure modes. Self‑evaluation introduces self‑preference bias, linked to LLMs’ ability to recognize their own generations, with a linear relationship between recognition accuracy and bias magnitude [16]. Multilingual studies find fair human‑LLM agreement in pairwise settings but a drop in direct assessments for certain Indic languages, alongside evidence of GPT‑based self‑bias [17]. Large Reasoning Models, despite superior reasoning, still exhibit position and “superficial reflection” biases, though targeted system prompts and self‑reflection can mitigate these effects [18]. Aggregating multiple heterogeneous LLM judges improves scalability and fairness, leveraging lower‑cost models for higher‑accuracy, transparent assessments [19]. Finally, a plug‑in Reasoning‑based Bias Detector identifies and corrects verbosity, position, bandwagon, and sentiment biases across evaluators, delivering consistent accuracy and consistency gains without modifying the underlying judges [20].",
     "sources": [
       {
         "n": 1,
@@ -17,38 +17,38 @@
       },
       {
         "n": 2,
-        "id": "arXiv:2411.15594",
-        "title": "A Survey on LLM-as-a-Judge",
+        "id": "arXiv:2406.07791",
+        "title": "Judging the Judges: A Systematic Investigation of Position Bias in Pairwise Comparative Assessments by LLMs",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/e24424283c02fbe7f641e5b3490d7bb059f8355a"
+        "url": "https://www.semanticscholar.org/paper/dfbfe75ec8c2143e899897a3c054ee58d99ead43"
       },
       {
         "n": 3,
-        "id": "arXiv:2401.10020",
-        "title": "Self-Rewarding Language Models",
+        "id": "arXiv:2402.10669",
+        "title": "Humans or LLMs as the Judge? A Study on Judgement Bias",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/04d64be16fb402f28348faffef484bd419c8bd8f"
+        "url": "https://www.semanticscholar.org/paper/a28071c63963cc59ba500cd00c140ac08eb5ccb0"
       },
       {
         "n": 4,
-        "id": "arXiv:2411.16594",
-        "title": "From Generation to Judgment: Opportunities and Challenges of LLM-as-a-judge",
+        "id": "arXiv:2403.16950",
+        "title": "Aligning with Human Judgement: The Role of Pairwise Preference in Large Language Model Evaluators",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/92056d644aed7caa6c5367fe77774883246af793"
+        "url": "https://www.semanticscholar.org/paper/aae01e933690e1f060b8bc5e3ecbef785630d0f9"
       },
       {
         "n": 5,
-        "id": "arXiv:2406.11939",
-        "title": "From Crowdsourced Data to High-Quality Benchmarks: Arena-Hard and BenchBuilder Pipeline",
+        "id": "arXiv:2407.18370",
+        "title": "Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/05f02b4ed43d01f3efbbdcb454cc17b333f74817"
+        "url": "https://www.semanticscholar.org/paper/f02eaf9ea996c594574e07eccef8e45ba72d1c84"
       },
       {
         "n": 6,
-        "id": "arXiv:2410.20266",
-        "title": "Limitations of the LLM-as-a-Judge Approach for Evaluating LLM Outputs in Expert Knowledge Tasks",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/7235707434df77b0469e6da21e93a27f250870eb"
+        "id": "arXiv:2310.19677",
+        "title": "MoCa: Measuring Human-Language Model Alignment on Causal and Moral Judgment Tasks",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/708450b22ed062da7fa577e10088f25023b1437c"
       },
       {
         "n": 7,
@@ -59,91 +59,98 @@
       },
       {
         "n": 8,
-        "id": "arXiv:2406.06369",
-        "title": "Annotation alignment: Comparing LLM and human annotations of conversational safety",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/2e55732bf8fa0a11cf24c9b58b25347c31557964"
+        "id": "arXiv:2510.19032",
+        "title": "When Can We Trust LLMs in Mental Health? Large-Scale Benchmarks for Reliable LLM Evaluation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/32323877c45c1bf5f1fdb1ee536b16f2a4b82e1c"
       },
       {
         "n": 9,
-        "id": "arXiv:2510.09738",
-        "title": "Judge's Verdict: A Comprehensive Analysis of LLM Judge Capability Through Human Agreement",
+        "id": "arXiv:2505.19345",
+        "title": "PatentScore: Multi-dimensional Evaluation of LLM-Generated Patent Claims",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/d3ed6a8685b9bcdf12379cb72731ba7a21077a2a"
+        "url": "https://www.semanticscholar.org/paper/1ff0fb0c0324e6636bcdfc54c6dec801e37a2dcc"
       },
       {
         "n": 10,
-        "id": "arXiv:2601.03444",
-        "title": "Grading scale impact on LLM-as-a-judge: human-LLM alignment is highest on 0–5 grading scale",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/63e7ee45f7f373deee498fea2c54e7fa8c5f469c"
+        "id": "arXiv:2509.16093",
+        "title": "Beyond Pointwise Scores: Decomposed Criteria-Based Evaluation of LLM Responses",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/98605c7b7c5f4a56f55b8b0862f6d281f16f9e0c"
       },
       {
         "n": 11,
+        "id": "arXiv:2408.08781",
+        "title": "Evaluating the Evaluator: Measuring LLMs' Adherence to Task Evaluation Instructions",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/ce4e4c24cba6c64e81d30f024d8272bba7612ba8"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2406.09972",
+        "title": "A Better LLM Evaluator for Text Generation: The Impact of Prompt Output Sequencing and Optimization",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/c01bbc439164002f2c7326748f7939783e306a94"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2604.27345",
+        "title": "LLMs Capture Emotion Labels, Not Emotion Uncertainty: Distributional Analysis and Calibration of Human-LLM Judgment Gaps",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/b199540ac03a4e0adbc99107690917153367b437"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2512.11150",
+        "title": "Causal Judge Evaluation: Calibrated Surrogate Metrics for LLM Systems",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/5f62ff3089dc985179f961425bf1c8875cf55d75"
+      },
+      {
+        "n": 15,
+        "id": "arXiv:2609.26489",
+        "title": "Calibration as a First-Class Criterion in LLM Evaluation",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/52f921d3b5bb7ac48c34cb7d6427fed105fe993a"
+      },
+      {
+        "n": 16,
         "id": "arXiv:2404.13076",
         "title": "LLM Evaluators Recognize and Favor Their Own Generations",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/5c7f465d162aade4a4c0eefb02fd7aadeebdaf58"
       },
       {
-        "n": 12,
+        "n": 17,
+        "id": "arXiv:2406.15053",
+        "title": "PARIKSHA: A Large-Scale Investigation of Human-LLM Evaluator Agreement on Multilingual and Multi-Cultural Data",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/3bc7877cc7e49af87f0b3f2e525aace6b49d0bd1"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:2504.09946",
+        "title": "Assessing Judging Bias in Large Reasoning Models: An Empirical Study",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/9517846ccc0ebfdcc5a0a2f26a11b1ee9bc74c27"
+      },
+      {
+        "n": 19,
+        "id": "DOI:10.1109/icmctc62214.2025.11196295",
+        "title": "Leveraging Multiple LLM Evaluators for Scalable and Fair Language Model Assessments",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/0a493f3914053ad65a87b5453e94118884cfe8bc"
+      },
+      {
+        "n": 20,
         "id": "arXiv:2505.17100",
         "title": "Any Large Language Model Can Be a Reliable Judge: Debiasing with a Reasoning-based Bias Detector",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/63dd639354d5a73e6d4005fed783dcd4ce8b916a"
-      },
-      {
-        "n": 13,
-        "id": "DOI:10.3390/info16080652",
-        "title": "Diagnosing Bias and Instability in LLM Evaluation: A Scalable Pairwise Meta-Evaluator",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/e7beeb2db44d57737a986875dc5af4ddf15959de"
-      },
-      {
-        "n": 14,
-        "id": "arXiv:2509.26072",
-        "title": "The Silent Judge: Unacknowledged Shortcut Bias in LLM-as-a-Judge",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/45b265f71dce431962dd62bf8b436308dc34be88"
-      },
-      {
-        "n": 15,
-        "id": "arXiv:2502.18817",
-        "title": "Judge as A Judge: Improving the Evaluation of Retrieval-Augmented Generation through the Judge-Consistency of Large Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/ce3f2260a73e602516c6aa51678bc5384cafadce"
-      },
-      {
-        "n": 16,
-        "id": "arXiv:2404.15845",
-        "title": "Exploring LLM Prompting Strategies for Joint Essay Scoring and Feedback Generation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/a303b1c9aaf5b52d9419473feff7d00e4154ec03"
-      },
-      {
-        "n": 17,
-        "id": "arXiv:2405.13769",
-        "title": "Do Language Models Enjoy Their Own Stories? Prompting Large Language Models for Automatic Story Evaluation",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/11dda1081d32b607ea89b7e1028052af5583b25d"
-      },
-      {
-        "n": 18,
-        "id": "arXiv:2308.16797",
-        "title": "Simple LLM Prompting is State-of-the-Art for Robust and Multilingual Dialogue Evaluation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/bcefc74b20649fd41ea05d87a3fa512d2559fc8d"
-      },
-      {
-        "n": 20,
-        "id": "arXiv:2502.13031",
-        "title": "HPSS: Heuristic Prompting Strategy Search for LLM Evaluators",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/e0159cd3108f43a36944b7d8212cb9e718815aba"
       }
     ],
-    "words": 500,
-    "papers_cited": 19,
+    "words": 495,
+    "papers_cited": 20,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -152,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Assessing the trustworthiness of LLMs when they evaluate other models’ outputs has become a central concern in modern NLP research.  \n\nFoundational work establishes the basic premise that strong LLMs can serve as scalable judges: GPT‑4 matches human preferences with more than 80 % agreement on both controlled and crowdsourced settings [1], while subsequent surveys formalize “LLM‑as‑a‑Judge” as a cost‑effective alternative to expert evaluation [2]. Self‑Rewarding Language Models demonstrate that a model can generate its own reward signal during iterative DPO training and improve both instruction following and self‑judgment quality [3]. Broad overviews define the paradigm, taxonomies, and open challenges [4] and introduce automated pipelines such as BenchBuilder that curate hard prompts and achieve 98.6 % correlation with human rankings at minimal cost [5].  \n\nCorrelation studies reveal that agreement with humans is task‑dependent. In specialized domains, LLM judges align with subject‑matter experts only 68 % of the time in dietetics and 64 % in mental‑health assessments [6]. A deeper analysis shows that high human label uncertainty can inflate apparent machine‑human correlation, prompting the use of stratified metrics and a binned Jensen‑Shannon Divergence to capture true effectiveness [7]. For safety annotation, GPT‑4 attains a Pearson r = 0.59 with average annotator ratings, surpassing the median human annotator [8]. The Judge’s Verdict benchmark moves beyond simple correlation, using Cohen’s κ and z‑score analyses to identify “human‑like” and “super‑consistent” judgment patterns, finding that performance does not scale monotonically with model size [9]. Moreover, the choice of grading scale strongly influences alignment, with a 0–5 scale yielding the highest intraclass correlation between humans and LLMs [10].  \n\nBias and consistency investigations highlight systematic reliability gaps. LLM evaluators tend to favor their own generations, a self‑preference bias that scales with the model’s ability to recognize its own outputs [11]. A reasoning‑based bias detector (RBD) can be plugged into any evaluator to detect and mitigate verbosity, position, bandwagon, and sentiment biases, improving accuracy by up to 18.5 % across four model sizes [12]. Pairwise meta‑evaluation exposes pronounced positional bias, with nearly half of verdicts reversing under mirrored response order despite perfect inter‑judge consistency [13]. Shortcut bias further emerges when superficial provenance or recency cues shift judgments without explicit acknowledgment, undermining faithfulness [14]. Finally, the ConsJudge framework leverages judge‑consistency across multiple dimensions to stabilize RAG evaluation, showing higher agreement with superior LLMs than naïve prompting [15].  \n\nPrompt design research demonstrates that careful prompting can mitigate some of these reliability issues. Joint essay‑scoring and feedback generation benefit from chain‑of‑thought prompts, modestly improving scoring performance while leaving feedback quality largely unchanged [16]. For story evaluation, LLM ratings correlate better with human judgments than traditional automatic metrics, though explanatory power remains limited [17]. Simple prompting achieves state‑of‑the‑art robustness and multilinguality in dialogue evaluation, attaining top rankings on multilingual and robustness tracks [18]. An automated heuristic search over eight prompt factors (HPSS) consistently outperforms manually crafted prompts across four evaluation tasks, suggesting that systematic prompt optimisation is key to reliable LLM judging [20].  \n\nOverall, the literature indicates that LLM judges can approximate human preferences in many settings, but their reliability varies with domain specificity, grading schema, inherent biases, and prompt formulation, calling for continued standardisation and bias‑mitigation strategies.",
+    "first_draft": "Large language models (LLMs) are increasingly employed as automatic judges of other models’ outputs, but their reliability hinges on documented agreements with humans, calibration methods, and bias mitigation strategies.  \n\nFoundational investigations define the LLM‑as‑a‑judge paradigm and reveal both promise and pitfalls. Strong LLMs such as GPT‑4 can approximate human preferences with over 80 % agreement on multi‑turn benchmarks, matching human‑human consistency [1]. Subsequent work uncovers systematic position bias in pairwise and list‑wise settings, showing that bias strength varies across judges, tasks, and solution quality gaps [2]. A broader bias audit identifies misinformation‑oversight, gender, authority, and beauty biases affecting both human and LLM judges [3]. Efforts to align judgments via pairwise‑preference ranking improve transitivity and calibration [4], while a selective‑evaluation framework proves that confidence‑aware escalation can guarantee a user‑specified level of human agreement even with cheaper models [5].  \n\nEmpirical studies of correlation with human judgments expose nuanced alignment patterns. Causal and moral judgment tests demonstrate that newer LLMs align better in aggregate but weight explanatory factors differently from people [6]. Analyses of correlation metrics warn that single aggregate scores can mask discrepancies, especially when human label uncertainty is high, and propose stratified evaluation and a binned Jensen‑Shannon divergence for perception‑based tasks [7]. Large‑scale mental‑health benchmarks report systematic inflation of LLM scores, reliable ratings for cognitive support, but reduced precision for empathy and safety [8]. In high‑stakes domains, PatentScore attains a correlation of 0.819 with expert annotations, surpassing traditional NLG metrics [9]. Decomposed criteria‑based evaluation (DeCE) separates precision and recall, achieving a correlation of 0.78 with expert judgments and revealing model‑specific trade‑offs [10].  \n\nPrompt design and calibration critically shape judge reliability. Experiments show that increasingly detailed instructions yield only modest gains, and that perplexity‑based, prompt‑free assessments can sometimes better align with human ratings [11]. The sequencing of reasons and scores within prompts markedly influences LLM scoring behavior, suggesting optimization pathways when sufficient data are available [12]. Emotion annotation studies reveal that zero‑shot LLMs capture lexical emotion labels but miss pragmatic uncertainty, a gap reducible by lightweight post‑hoc calibration [13]. Causal Judge Evaluation calibrates cheap surrogate scores against a small oracle slice, achieving near‑perfect pairwise ranking accuracy at substantially lower cost while providing auditable uncertainty estimates [14]. A broader call for treating calibration as a first‑class evaluation criterion emphasizes that miscalibration undermines both deployment safety and research pipelines [15].  \n\nBias, reliability, and robustness analyses document persistent and novel failure modes. Self‑evaluation introduces self‑preference bias, linked to LLMs’ ability to recognize their own generations, with a linear relationship between recognition accuracy and bias magnitude [16]. Multilingual studies find fair human‑LLM agreement in pairwise settings but a drop in direct assessments for certain Indic languages, alongside evidence of GPT‑based self‑bias [17]. Large Reasoning Models, despite superior reasoning, still exhibit position and “superficial reflection” biases, though targeted system prompts and self‑reflection can mitigate these effects [18]. Aggregating multiple heterogeneous LLM judges improves scalability and fairness, leveraging lower‑cost models for higher‑accuracy, transparent assessments [19]. Finally, a plug‑in Reasoning‑based Bias Detector identifies and corrects verbosity, position, bandwagon, and sentiment biases across evaluators, delivering consistent accuracy and consistency gains without modifying the underlying judges [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

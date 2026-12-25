@@ -1,87 +1,81 @@
 {
   "system": "baseline",
   "question": "q23",
-  "seconds": 23.0,
-  "tokens_in": 25089,
-  "tokens_out": 1951,
-  "cost_usd": 0.004934,
+  "seconds": 11.3,
+  "tokens_in": 6184,
+  "tokens_out": 1390,
+  "cost_usd": 0.001762,
   "answer": {
-    "review": "Language models process long inputs by adapting the basic transformer attention mechanism, by augmenting it with memory structures, or by employing recurrent‑style components that can copy from earlier tokens.  Empirical analyses show that the way models retrieve and integrate information varies strongly with the position of the relevant content.  Liu et al. find that performance on multi‑document question answering and key‑value retrieval is highest when the needed span appears at the beginning or the end of a context, and drops markedly when it lies in the middle, even for models explicitly trained with long windows [1].  This “lost in the middle” behaviour suggests that naïve extensions of full‑attention do not automatically yield uniform access to all parts of a long sequence.\n\nSparse‑attention designs mitigate the quadratic cost of full self‑attention, thereby enabling longer windows while preserving a form of global access.  BigBird replaces dense attention with a combination of random, local, and global tokens, proving that the resulting model remains a universal approximator of sequence functions and can handle sequences up to eight times longer than prior hardware limits [2].  FlashAttention further reduces the I/O overhead of exact attention by tiling operations between high‑bandwidth memory and on‑chip SRAM, achieving faster training and inference for sequences up to 64 K tokens and improving downstream quality on long‑document classification [3].\n\nMemory‑augmented transformers introduce hierarchical caches that store condensed representations of earlier segments.  HMT organizes a segment‑level recurrence in which early tokens are summarized, passed forward as memory embeddings, and selectively recalled during generation, achieving comparable quality to much larger models while using far fewer parameters and far less inference memory [4].  Fully pipelined distributed transformers (FPDT) push the hardware frontier even further: by chunking sequences and pipelining across GPUs, FPDT trains an 8 B model with a 2 M‑token context on only four GPUs, demonstrating that extreme context lengths are feasible without algorithmic approximations [5].\n\nArchitectural variations that relax positional encoding also help.  SWAN‑GPT interleaves layers without positional encodings (NoPE) with sliding‑window attention layers that retain rotary embeddings, allowing the model to extrapolate to contexts far beyond its training length without additional finetuning [6].  Earlier work on pointer‑sentinel mixture models introduced a mechanism that can either generate from a softmax or copy a token from the recent context, providing a direct way for the model to reproduce rare or out‑of‑vocabulary words that appear earlier in the sequence [9].\n\nBenchmarks specifically designed for long‑context evaluation reveal both progress and remaining gaps.  LongBench aggregates 21 bilingual datasets (average 6 K–13 K words) covering QA, summarization, few‑shot learning, synthetic tasks, and code completion, and shows that commercial models still lag behind on the longest inputs despite scaled position embeddings and fine‑tuning [8].  RULER extends the classic needle‑in‑a‑haystack test with multi‑hop tracing and aggregation tasks, exposing steep performance declines as context length grows even for models that claim 32 K‑token windows [7].\n\nTogether, these studies outline a landscape in which long‑context utilization is shaped by three complementary factors: (1) the structural sparsity or hierarchy of attention that determines which tokens can be directly compared; (2) external memory or recurrence mechanisms that preserve and retrieve summarized history; and (3) training and hardware strategies that make such structures scalable.  Understanding how each factor influences retrieval of information at different positions remains central to improving the uniformity and reliability of long‑context language models.",
+    "review": "Long‑context language models (LCLMs) differ from standard LLMs in that they can ingest tens or hundreds of thousands of tokens in a single forward pass.  Recent work has framed their use of information as a mixture of *retrieval‑in‑context*, *multi‑hop aggregation*, and *reasoning‑oriented processing*.\n\nThe classic “needle‑in‑a‑haystack” (NIAH) test measures a model’s ability to locate a single target span among many distractors.  While early LCLM papers reported near‑perfect NIAH scores, the RULER benchmark showed that performance collapses as context length grows, revealing that models struggle with *multi‑hop tracing* and *aggregation* beyond simple search [1].  This gap motivated the HELMET suite, which expands evaluation to seven application‑centric categories and explicitly controls lengths up to 128 K tokens.  HELMET’s findings confirm that synthetic NIAH scores do not predict downstream performance, and that open‑source LCLMs lag behind closed models on tasks demanding full‑context reasoning or complex instructions, especially at longer lengths [2].\n\nTraining strategies also affect how information is used.  A systematic study of continued pre‑training and supervised fine‑tuning found that mixing long‑form data (books, code repositories) with high‑quality short‑context data yields strong long‑context abilities, even when the fine‑tuning data are short‑instruction datasets only [3].  Moreover, extending the sequence length during continued training improves the model’s ability to “remember” distant facts, while position‑extrapolation techniques help preserve performance beyond the trained window.\n\nEvaluation on real‑world tasks underscores the importance of *procedural generation* and *long‑dependency reasoning*.  The LongProc benchmark requires models to follow detailed multi‑step instructions, synthesize dispersed information, and produce structured outputs up to 8 K tokens.  Results show that even models claiming 32 K‑token windows fail on 2 K‑token procedural tasks, and that reasoning‑oriented models benefit from long‑chain‑of‑thought (CoT) training but still lose coherence in longer generations [4].\n\nBeyond synthetic tasks, the LOFT benchmark probes whether LCLMs can subsume external tools such as retrieval, RAG, and SQL.  LOFT demonstrates that LCLMs can rival dedicated retrieval systems on in‑context retrieval and reasoning, yet they still struggle with compositional reasoning required by SQL‑like queries, indicating that pure context ingestion is not a universal substitute for external tooling [5].\n\nMultilingual long‑context processing adds another dimension.  The ONERULER benchmark adapts RULER to 26 languages and reveals widening performance gaps as context length increases, with high‑resource languages benefiting more than low‑resource ones.  Interestingly, English is not the top‑performing language, suggesting that language‑specific tokenization and training data affect how information is stored and accessed across long spans [6].\n\nReasoning‑path supervision further improves long‑context use.  The LongRePS framework teaches models to generate explicit CoT reasoning traces, which are self‑sampled and quality‑assessed for long‑context scenarios.  Experiments show consistent gains over outcome‑only supervision on both in‑domain and cross‑domain long‑context benchmarks, highlighting the value of *process supervision* for aggregating distant evidence [7].\n\nFinally, label‑free self‑play reinforcement learning (SPELL) offers a scalable way to enhance long‑context reasoning.  By cycling through questioner, responder, and verifier roles within a single model, SPELL automatically creates curricula of increasing document length and rewards models for matching reference answers, achieving notable improvements on multiple long‑context benchmarks without human annotations [8].\n\nTogether, these studies depict a picture in which LCLMs use long contexts through a combination of surface‑level retrieval, multi‑hop aggregation, and structured reasoning, with performance shaped by training data composition, fine‑tuning objectives, prompting strategies, and language‑specific factors.  Continued progress will likely hinge on richer supervision signals and benchmarks that reflect the diverse ways real applications demand long‑range information integration.",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2307.03172",
-        "title": "Lost in the Middle: How Language Models Use Long Contexts",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/1733eb7792f7a43dd21f51f4d1017a1bffd217b5"
-      },
-      {
-        "n": 2,
-        "id": "arXiv:2007.14062",
-        "title": "Big Bird: Transformers for Longer Sequences",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/044e13d7dd4e0655eb76f0bd00b2c1bdb44e2be3"
-      },
-      {
-        "n": 3,
-        "id": "arXiv:2205.14135",
-        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/87c5b281fa43e6f27191b20a8dd694eda1126336"
-      },
-      {
-        "n": 4,
-        "id": "arXiv:2405.06067",
-        "title": "HMT: Hierarchical Memory Transformer for Efficient Long Context Language Processing",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/d382fd06e12efe289869ea45d81c60b7a93a35aa"
-      },
-      {
-        "n": 5,
-        "id": "arXiv:2408.16978",
-        "title": "Training Ultra Long Context Language Model with Fully Pipelined Distributed Transformer",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/c8d09be8950b4754868b55abc3143aa6d9d3192b"
-      },
-      {
-        "n": 6,
-        "id": "arXiv:2504.08719",
-        "title": "SWAN-GPT: An Efficient and Scalable Approach for Long-Context Language Modeling",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/628ae4d9274dc1848cb32dd14267abeeee5ef1ae"
-      },
-      {
-        "n": 7,
         "id": "arXiv:2404.06654",
         "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/ac5824e9ff924a937d9eef379d0b581de2417678"
       },
       {
-        "n": 8,
-        "id": "arXiv:2308.14508",
-        "title": "LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/b31a5884a8ebe96b6300839b28608b97f8f8ef76"
+        "n": 2,
+        "id": "arXiv:2410.02694",
+        "title": "HELMET: How to Evaluate Long-Context Language Models Effectively and Thoroughly",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/4a2c19f0cfc48f166a8fd34cb8fb2bcfcb275569"
       },
       {
-        "n": 9,
-        "id": "arXiv:1609.07843",
-        "title": "Pointer Sentinel Mixture Models",
-        "year": 2016,
-        "url": "https://www.semanticscholar.org/paper/efbd381493bb9636f489b965a2034d529cd56bcd"
+        "n": 3,
+        "id": "arXiv:2410.02660",
+        "title": "How to Train Long-Context Language Models (Effectively)",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/5630d71a0ca608985a7beb00ce6a302c2142762d"
+      },
+      {
+        "n": 4,
+        "id": "arXiv:2501.05414",
+        "title": "LongProc: Benchmarking Long-Context Language Models on Long Procedural Generation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/827ed5940199dce35a6fb334aae1a100a29917f8"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2406.13121",
+        "title": "Can Long-Context Language Models Subsume Retrieval, RAG, SQL, and More?",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9e320d3a55b5a05a0eff3c2b28cdc2d707346930"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:2503.01996",
+        "title": "One ruler to measure them all: Benchmarking multilingual long-context language models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/244c0678b20f6050b4691287fe9b2d32d409e616"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:2502.20790",
+        "title": "Chain-of-Thought Matters: Improving Long-Context Language Models with Reasoning Path Supervision",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/0ad8b2d8d5a58b92f16faba30d679c814909c47e"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2509.23863",
+        "title": "SPELL: Self-Play Reinforcement Learning for evolving Long-Context Language Models",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f0edf5c2e919515c3846bca54fb4b0f662b8179b"
       }
     ],
-    "words": 545,
-    "papers_cited": 9,
+    "words": 551,
+    "papers_cited": 8,
     "unknown_citations": [],
     "made_up_ids": [],
-    "searches": 2,
+    "searches": 1,
     "checks": {
       "400-600 words": true,
       "at least 8 papers cited": true,
       "every [n] has a reference": true,
       "every reference is a paper search_scholar returned": true
     }
-  }
+  },
+  "attempts": 1
 }

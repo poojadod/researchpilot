@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q10",
-  "seconds": 67.8,
-  "tokens_in": 77476,
-  "tokens_out": 9184,
-  "cost_usd": 0.017132,
+  "seconds": 46.8,
+  "tokens_in": 102497,
+  "tokens_out": 9420,
+  "cost_usd": 0.021027,
   "answer": {
-    "review": "Quantizing large language models (LLMs) while preserving performance requires algorithmic and hardware‑aware strategies.  \n\nFoundational work shows one‑shot weight quantization using approximate second‑order information can reduce GPT‑style models to 3–4‑bit weights with negligible accuracy loss and enable single‑GPU inference for 175 B‑parameter models [1]. Activation‑aware weight quantization addresses compression and acceleration of LLMs [2]. Outlier‑victim pair quantization handles large outliers locally, yielding superior accuracy and hardware speed‑ups [3]. GOBO compresses 99.9 % of BERT‑family parameters to 3 bits while maintaining accuracy and integrates into TPU‑like architectures [4]. Partially binarized LLMs filter salient weights to higher‑bit storage and recover reasoning capacity with Hessian‑guided reconstruction [5].  \n\nPost‑training quantization (PTQ) further reduces precision. SmoothQuant migrates quantization difficulty from activations to weights, enabling INT8 quantization of both and delivering up to 1.56× speedup with negligible loss [6]. AdaRound replaces nearest‑neighbor rounding with a data‑adaptive scheme, quantizing ResNet‑18/50 to 4 bits with ≤1 % accuracy loss [7]. ZeroQuant combines hardware‑friendly schemes, knowledge distillation, and backend optimizations to compress to INT8 with minimal impact and to INT4 in fully‑connected layers, achieving up to 5.2× efficiency [8]. BRECQ reconstructs blocks one‑by‑one, pushing PTQ to INT2 and matching 4‑bit ResNet performance without fine‑tuning [9]. Optimal Brain Compression unifies pruning and quantization in a one‑shot setting, reporting considerable improvements over existing PTQ methods [10].  \n\nQuantization‑aware training (QAT) and fine‑tuning extend precision limits. LLM‑QAT uses data‑free distillation to preserve output distribution, quantizing weights, activations and KV cache to 4 bits and showing large improvements over training‑free methods [11]. EfficientQAT employs block‑wise training and end‑to‑end optimization, achieving a 2‑bit Llama‑2‑70B model with less than 3 percentage points degradation on a single A100‑80GB [12]. LR‑QAT adds low‑rank auxiliary weights and a downcasting operator, delivering performance comparable to full‑model QAT while enabling 7 B LLM training on a 24 GB GPU [13]. GSQ‑Tuning replaces floating‑point operations with a Group‑Shared Exponents Integer format, achieving accuracy comparable to BF16‑based fine‑tuning while reducing memory by 1.85× and power by 5× relative to FP8 [14]. QuZO performs zeroth‑order optimization with stochastic rounding, attaining results comparable to first‑order methods in FP8 and superior accuracy in INT8/INT4 training, cutting memory cost by 2.94× for LLaMA2‑7B fine‑tuning [15].  \n\nHardware‑aware and mixed‑precision inference complements algorithmic advances. A generic integer‑only scheme co‑designed with training improves the accuracy‑latency trade‑off for MobileNets on CPUs [16]. KVTuner analyzes KV cache sensitivity and searches hardware‑friendly precision pairs, achieving nearly lossless 3.25‑bit mixed precision KV cache quantization and a 21.25 % throughput boost for Llama‑3.1‑8B‑Instruct [17]. PAHQ aligns activation patching with mixed‑precision quantization, reducing runtime by up to 80 % and memory by 30 % in automated circuit discovery [18]. DQT introduces a nested integer representation that eliminates dequantize‑to‑float cycles, enabling dequantization‑free static mixed‑precision with state‑of‑the‑art accuracy on ImageNet [19]. A recent survey discusses design choices that enable edge inference with extreme quantization such as binary values [20].  \n\nTogether, these studies indicate that accurate LLM quantization is achievable through second‑order‑guided PTQ, activation smoothing, adaptive rounding, and mixed‑precision hardware designs, while QAT and specialized fine‑tuning further close the gap to full‑precision performance.",
+    "review": "Quantizing large language models (LLMs) while preserving accuracy involves efficient post‑training methods, hardware‑aware strategies, and targeted fine‑tuning.  \n\nFoundational work introduced hardware‑centric and algorithmic ideas that enable low‑bit LLM execution. GPTQ proposes a one‑shot weight quantisation using approximate second‑order information, reducing 175‑billion‑parameter models to 3–4 bits with negligible loss [1]. AWQ selects salient weights from activation distributions and pairs this with a system stack that achieves 4× model‑size reduction and 3–4× speedup on edge platforms [2]. HAQ automates mixed‑precision policies via reinforcement learning and a hardware simulator, optimising latency and energy while keeping accuracy comparable to uniform 8‑bit quantisation [3]. OliVe introduces an outlier‑victim‑pair scheme that locally handles large values, enabling integration with systolic arrays and tensor cores and delivering higher speed and lower energy than prior outlier‑aware accelerators [4]. GOBO compresses BERT‑family parameters to 3 bits without fine‑tuning, and its co‑designed hardware replaces most multiply‑accumulates with additions, improving area efficiency and reducing off‑chip traffic [5].  \n\nBuilding on these foundations, newer LLM‑specific techniques refine post‑training quantisation and add low‑bit training shortcuts. SmoothQuant smooths activation outliers by shifting difficulty to weights, enabling INT8 weight‑and‑activation quantisation across many LLM families with up to 2× memory reduction and negligible degradation [6]. LLM‑QAT adopts a data‑free distillation that uses generations from the unchanged model to guide quantisation‑aware training, extending reliable quantisation down to 4 bits for LLaMA variants [7]. EfficientQAT combines block‑wise parameter training with end‑to‑end optimisation of step sizes, achieving a 2‑bit Llama‑2‑70B model with less than 3‑point accuracy loss while dramatically cutting training time [8]. RPTQ reorders channels into clusters before quantising activations, allowing the first 3‑bit activation quantisation of OPT‑175B and an 80 % reduction in memory use [9]. VPTQ formulates extreme low‑bit (2‑bit) weight quantisation as a vector‑codebook problem solved with second‑order optimisation, improving perplexity and downstream QA accuracy while using only a fraction of the usual quantisation time [10].  \n\nResearch on precision formats clarifies how bit‑width choices affect both accuracy and resource use. SpinQuant learns rotation matrices that align weight and activation spaces, narrowing the zero‑shot reasoning gap of a 4‑bit LLaMA‑2‑7B model to 2.9 points and outperforming both LLM‑QAT and SmoothQuant [12]. A comprehensive empirical survey of FP8, INT8 and INT4 formats across the Llama‑3.1 family finds FP8 essentially lossless, well‑tuned INT8 incurs only 1–3 % degradation, and INT4 weight‑only quantisation can rival 8‑bit results, leading to concrete deployment recommendations for synchronous and asynchronous workloads [15]. Quantization Meets Reasoning quantifies the impact of aggressive schemes such as AWQ and GPTQ on mathematical reasoning, reporting up to 32.39 % accuracy loss on Llama‑3 models and demonstrating that brief task‑specific fine‑tuning can largely recover degraded capabilities [16].  \n\nRA‑LoRA dynamically adjusts the rank of LoRA adapters based on subspace analysis, improving 2‑bit quantised LLM accuracy with minimal additional parameters [17]. QuZO performs zeroth‑order optimisation using low‑precision forward passes and stochastic rounding, attaining performance comparable to first‑order methods in FP8 and superior results in INT8/INT4 while cutting memory consumption by nearly threefold for LLaMA2‑7B fine‑tuning [18]. Q‑BLoRA simplifies LoRA adapters and raises their rank to mitigate under‑fitting in quantised models, while QA‑BLoRA extends this to quantisation‑aware fine‑tuning, delivering state‑of‑the‑art accuracy for low‑precision deployment [20]. One QuantLLM for ALL constructs a once‑for‑all supernet that can be sliced into subnets for any quantisation target, decoupling shared weights and using a non‑parametric scheduler to balance training resources across configurations, thereby maintaining high performance while dramatically shortening deployment time for multiple scenarios [21].",
     "sources": [
       {
         "n": 1,
@@ -17,31 +17,31 @@
       },
       {
         "n": 2,
-        "id": "DOI:10.48550/arxiv.2306.00978",
-        "title": "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration",
+        "id": "arXiv:2306.00978",
+        "title": "AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration",
         "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/2b7c9fd2a94deaee3e7e56dc57bab0bd39d3683c"
+        "url": "https://www.semanticscholar.org/paper/db9507cdd3e2d7d9c90ed185bd831e55c62dcec9"
       },
       {
         "n": 3,
+        "id": "arXiv:1811.08886",
+        "title": "HAQ: Hardware-Aware Automated Quantization With Mixed Precision",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/54c4642d017830e1faddbb49f0377228d2b01493"
+      },
+      {
+        "n": 4,
         "id": "arXiv:2304.07493",
         "title": "OliVe: Accelerating Large Language Models via Hardware-friendly Outlier-Victim Pair Quantization",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/e92a5332390f0ba94615935541da4da9bed56512"
       },
       {
-        "n": 4,
+        "n": 5,
         "id": "arXiv:2005.03842",
         "title": "GOBO: Quantizing Attention-Based NLP Models for Low Latency and Energy Efficient Inference",
         "year": 2020,
         "url": "https://www.semanticscholar.org/paper/60e1f367f296ae06395935b7eea5646fe520765a"
-      },
-      {
-        "n": 5,
-        "id": "arXiv:2310.00034",
-        "title": "PB-LLM: Partially Binarized Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/ce15b4255bcf79781906c7830973a9df39e7fe24"
       },
       {
         "n": 6,
@@ -52,105 +52,84 @@
       },
       {
         "n": 7,
-        "id": "arXiv:2004.10568",
-        "title": "Up or Down? Adaptive Rounding for Post-Training Quantization",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/0c0dfe47afcec2e229015f3c8f213d4c88e86b28"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:2206.01861",
-        "title": "ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/e03609f2587f690867e7ea0bedaf0db25282c548"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2102.05426",
-        "title": "BRECQ: Pushing the Limit of Post-Training Quantization by Block Reconstruction",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/6dffdeb81ebc761a8cce1e36b8d140d5b8d2a0e3"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2208.11580",
-        "title": "Optimal Brain Compression: A Framework for Accurate Post-Training Quantization and Pruning",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/30a7390ec0103684eba9fb6bde1983d706fb57b3"
-      },
-      {
-        "n": 11,
         "id": "arXiv:2305.17888",
         "title": "LLM-QAT: Data-Free Quantization Aware Training for Large Language Models",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/6bd3ee1ca608bc66a490f63f2fb107d79b44f3e2"
       },
       {
-        "n": 12,
+        "n": 8,
         "id": "arXiv:2407.11062",
         "title": "EfficientQAT: Efficient Quantization-Aware Training for Large Language Models",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/bb0799cffdb2d676e1b68d15183371473c03a4fd"
       },
       {
-        "n": 13,
-        "id": "arXiv:2406.06385",
-        "title": "Low-Rank Quantization-Aware Training for LLMs",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/68b139245c56bd485d9423d7a97381053a754813"
+        "n": 9,
+        "id": "arXiv:2304.01089",
+        "title": "RPTQ: Reorder-based Post-training Quantization for Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/2a44c6b7f291f625314a82ba3131e605009fd533"
       },
       {
-        "n": 14,
-        "id": "arXiv:2502.12913",
-        "title": "GSQ-Tuning: Group-Shared Exponents Integer in Fully Quantized Training for LLMs On-Device Fine-tuning",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/76d29141224857f9450545c8922523c3c436541d"
+        "n": 10,
+        "id": "arXiv:2409.17066",
+        "title": "VPTQ: Extreme Low-bit Vector Post-Training Quantization for Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/e8735aa9bc89f25619fe4f6e5465ade7ec8fc344"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2405.16406",
+        "title": "SpinQuant: LLM quantization with learned rotations",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/a7ed153f848cd8a299c866f50d74b55f16d606ce"
       },
       {
         "n": 15,
+        "id": "arXiv:2411.02355",
+        "title": "\"Give Me BF16 or Give Me Death\"? Accuracy-Performance Trade-Offs in LLM Quantization",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/a1075d017f12a1177bd37e4c6c56e5b9cdb12101"
+      },
+      {
+        "n": 16,
+        "id": "arXiv:2501.03035",
+        "title": "Quantization Meets Reasoning: Exploring LLM Low-Bit Quantization Degradation for Mathematical Reasoning",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7c47f60859a235f8cb264f0544b53728eb4ac1f3"
+      },
+      {
+        "n": 17,
+        "id": "DOI:10.18653/v1/2024.findings-acl.933",
+        "title": "RA-LoRA: Rank-Adaptive Parameter-Efficient Fine-Tuning for Accurate 2-bit Quantized Large Language Models",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/8a2f533154e3d76661bb29897678105189751f53"
+      },
+      {
+        "n": 18,
         "id": "arXiv:2502.12346",
         "title": "QuZO: Quantized Zeroth-Order Fine-Tuning for Large Language Models",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/a0380d13c5ede41f82ce36ff77ef946ece135f31"
       },
       {
-        "n": 16,
-        "id": "arXiv:1712.05877",
-        "title": "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference",
-        "year": 2017,
-        "url": "https://www.semanticscholar.org/paper/59d0d7ccec2db66cad20cac5721ce54a8a058294"
-      },
-      {
-        "n": 17,
-        "id": "arXiv:2502.04420",
-        "title": "KVTuner: Sensitivity-Aware Layer-wise Mixed Precision KV Cache Quantization for Efficient and Nearly Lossless LLM Inference",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/14003bb8b5236f4abb12963745c04a6c6610cc5d"
-      },
-      {
-        "n": 18,
-        "id": "arXiv:2510.23264",
-        "title": "PAHQ: Accelerating Automated Circuit Discovery through Mixed-Precision Inference Optimization",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/37da23167c32291cd8e91fe415d11a324b9a1223"
-      },
-      {
-        "n": 19,
-        "id": "arXiv:2508.09176",
-        "title": "DQT: Dynamic Quantization Training via Dequantization-Free Nested Integer Arithmetic",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/bf33d0bd243d2b6bb5ce1910bb484554b9b49a1b"
-      },
-      {
         "n": 20,
-        "id": "arXiv:2206.12358",
-        "title": "Low- and Mixed-Precision Inference Accelerators",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/290b5c581c55e8aca9284888603a85f7e9c5d09d"
+        "id": "DOI:10.1162/tacl.a.23",
+        "title": "Accurate and Efficient Fine-Tuning of Quantized Large Language Models Through Optimal Balance in Adaptation",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/a212b0292a38c4bfcb87d3bca005c448e6853d7a"
+      },
+      {
+        "n": 21,
+        "id": "arXiv:2405.20202",
+        "title": "One QuantLLM for ALL: Fine-tuning Quantized LLMs Once for Efficient Deployments",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/abd3a711220f8fd20fe3ecc7ae472f6005601665"
       }
     ],
-    "words": 478,
-    "papers_cited": 20,
+    "words": 546,
+    "papers_cited": 17,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -159,7 +138,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Quantizing large language models (LLMs) while preserving their predictive performance requires a combination of algorithmic and hardware‑aware strategies.  \n\nFoundational work demonstrates that one‑shot weight quantization using approximate second‑order information can reduce GPT‑style models to 3–4‑bit weights with “negligible accuracy degradation” and enable single‑GPU inference for 175 B‑parameter models [1]. Activation‑aware weight quantization is introduced to address compression and acceleration of LLMs [2]. Outlier‑victim pair quantization is proposed to handle large‑magnitude outliers locally, allowing memory‑aligned encoding and yielding “superior model accuracy” together with hardware speed‑ups [3]. GOBO shows that compressing 99.9 % of BERT‑family parameters to 3 bits “maintains their accuracy” without fine‑tuning and can be integrated into TPU, Eyeriss and Tensor‑Core‑like architectures [4]. Partially binarized LLMs filter a small set of salient weights to higher‑bit storage, and by reconstructing binarized matrices with Hessian guidance they “recover the reasoning capacity” of low‑bit models [5].  \n\nPost‑training quantization (PTQ) methods further reduce precision while keeping accuracy. SmoothQuant migrates quantization difficulty from activations to weights via a mathematically equivalent transformation, enabling “INT8 quantization of both weights and activations” for many LLM families and delivering up to 1.56× speedup with “negligible loss in accuracy” [6]. AdaRound replaces nearest‑neighbor rounding with a data‑adaptive scheme that “outperforms rounding‑to‑nearest” and quantizes ResNet‑18/50 to 4 bits with ≤1 % accuracy loss, without fine‑tuning [7]. ZeroQuant combines a fine‑grained hardware‑friendly scheme, layer‑by‑layer knowledge distillation, and backend optimizations to compress weights and activations to INT8 “with minimal accuracy impact” and to INT4 in fully‑connected modules, achieving up to 5.2× efficiency gains [8]. BRECQ reconstructs network blocks one‑by‑one, pushing PTQ to INT2 and showing that PTQ can attain 4‑bit ResNet performance comparable to QAT “without bells and whistles” [9]. Optimal Brain Compression unifies pruning and quantization in a one‑shot setting by extending the OBS framework, reporting “considerable improvements” over existing PTQ methods and enabling accurate combined pruning‑quantization [10].  \n\nQuantization‑aware training (QAT) and fine‑tuning extend precision limits beyond PTQ. LLM‑QAT introduces a data‑free distillation that uses model generations to preserve output distribution, quantizing weights, activations and KV cache down to 4 bits and showing “large improvements over training‑free methods” especially in low‑bit regimes [11]. EfficientQAT employs block‑wise parameter training followed by end‑to‑end quantization‑parameter optimization, achieving a 2‑bit Llama‑2‑70B model with “less than 3 points accuracy degradation” and demonstrating feasibility on a single A100‑80GB GPU [12]. LR‑QAT adds low‑rank auxiliary weights, a downcasting operator and checkpointing to train with quantization grids, delivering performance “comparable to full‑model QAT at a fraction of its memory usage” and enabling 7 B LLM training on a 24 GB GPU [13]. GSQ‑Tuning replaces floating‑point operations with a Group‑Shared Exponents Integer format, achieving “accuracy comparable to BF16‑based fine‑tuning” while reducing memory by 1.85× and power by 5× relative to FP8 [14]. QuZO performs zeroth‑order optimization with stochastic rounding on low‑precision forward passes, attaining results “comparable to first‑order methods in FP8” and superior accuracy in INT8/INT4 training, while cutting memory cost by 2.94× for LLaMA2‑7B fine‑tuning [15].  \n\nHardware‑aware and mixed‑precision inference complements algorithmic advances. A generic integer‑only quantization scheme is co‑designed with training to “improve the tradeoff between accuracy and on‑device latency” for MobileNets and is demonstrated on CPUs [16]. KVTuner analyzes layer‑wise KV cache sensitivity and searches hardware‑friendly precision pairs, achieving “nearly lossless 3.25‑bit mixed precision KV cache quantization” and a 21.25 % throughput boost for Llama‑3.1‑8B‑Instruct [17]. PAHQ aligns activation patching with mixed‑precision quantization, keeping high precision for investigated components while “reducing runtime by up to 80 %” and memory by 30 % in automated circuit discovery [18]. DQT introduces a nested integer representation that eliminates dequantize‑to‑float cycles, enabling “dequantization‑free static mixed‑precision” and efficient dynamic quantization with negligible transition cost, achieving state‑of‑the‑art accuracy on ImageNet [19]. Finally, a survey of low‑ and mixed‑precision inference accelerators discusses design choices that “enable neural network inference at the edge” by exploiting extreme quantization such as binary values [20].  \n\nTogether, these studies indicate that accurate LLM quantization is achievable through second‑order‑guided PTQ, activation smoothing, adaptive rounding, and mixed‑precision hardware designs, while QAT and specialized fine‑tuning further close the gap to full‑precision performance.",
+    "first_draft": "Quantizing large language models (LLMs) while preserving accuracy involves a combination of efficient post‑training methods, hardware‑aware strategies, and targeted fine‑tuning.  \n\nFoundational work introduced several hardware‑centric and algorithmic ideas that make low‑bit LLM execution feasible. GPTQ proposes a one‑shot weight quantization method based on approximate second‑order information that reduces 175‑billion‑parameter models to 3–4 bits with negligible accuracy loss [1]. AWQ identifies salient weights from activation distributions and pairs this with a system stack that achieves 4× model‑size reduction and 3–4× speedup on edge platforms [2]. HAQ automates mixed‑precision policies by using reinforcement learning and a hardware simulator to optimise latency and energy while keeping accuracy comparable to uniform 8‑bit quantisation [3]. OliVe introduces an outlier‑victim‑pair scheme that locally handles large values, enabling integration with systolic arrays and tensor cores and delivering higher speed and lower energy than prior outlier‑aware accelerators [4]. GOBO compresses 99.9 % of BERT‑family parameters to 3 bits without fine‑tuning, and its co‑designed hardware replaces most multiply‑accumulates with additions, improving area efficiency and reducing off‑chip traffic [5].  \n\nBuilding on these foundations, newer LLM‑specific techniques refine post‑training quantisation and introduce low‑bit training shortcuts. SmoothQuant smooths activation outliers by shifting difficulty to weights, enabling INT8 weight‑and‑activation quantisation across many LLM families with up to 2× memory reduction and negligible accuracy degradation [6]. LLM‑QAT adopts a data‑free distillation that uses generations from the unchanged model to guide quantisation‑aware training, extending reliable quantisation down to 4 bits for LLaMA variants [7]. EfficientQAT combines block‑wise parameter training with end‑to‑end optimisation of step sizes, achieving a 2‑bit Llama‑2‑70B model with less than 3‑point accuracy loss while dramatically cutting training time [8]. RPTQ reorders channels into clusters before quantising activations, allowing the first 3‑bit activation quantisation of OPT‑175B and an 80 % reduction in memory use [9]. VPTQ formulates extreme low‑bit (2‑bit) weight quantisation as a vector‑codebook problem solved with second‑order optimisation, improving perplexity and downstream QA accuracy while using only a fraction of the usual quantisation time [10]. PTQTP decomposes weight matrices into ternary trit‑planes and continuous scales, delivering multiplication‑free inference that rivals 1.58‑bit QAT performance after a single hour of quantisation [11].  \n\nResearch on precision formats clarifies how bit‑width choices affect both accuracy and resource use. SpinQuant learns rotation matrices that align weight and activation spaces, narrowing the zero‑shot reasoning gap of a 4‑bit LLaMA‑2‑7B model to 2.9 points and outperforming both LLM‑QAT and SmoothQuant [12]. An edge‑focused study evaluates 28 PTQ and weight‑only quantised models on a Raspberry Pi 4, measuring energy, latency and accuracy across five benchmarks to identify configurations that balance efficiency and performance on constrained hardware [13]. ParetoQ presents a unified framework that compares 1‑ to 4‑bit quantisation, revealing a learning transition between 2 and 3 bits and showing that ternary and 2‑bit models can match or exceed 4‑bit accuracy while offering greater memory savings [14]. A comprehensive empirical survey of FP8, INT8 and INT4 formats across the Llama‑3.1 family finds FP8 essentially lossless, well‑tuned INT8 incurs only 1–3 % degradation, and INT4 weight‑only quantisation can rival 8‑bit results, leading to concrete deployment recommendations for synchronous and asynchronous workloads [15]. Quantization Meets Reasoning quantifies the impact of aggressive schemes such as AWQ and GPTQ on mathematical reasoning, reporting up to 32.39 % accuracy loss on Llama‑3 models and demonstrating that brief task‑specific fine‑tuning can largely recover degraded capabilities [16].  \n\nAccuracy recovery methods further reduce quantisation error through specialised fine‑tuning. RA‑LoRA dynamically adjusts the rank of LoRA adapters based on subspace analysis, improving 2‑bit quantised LLM accuracy with minimal additional parameters [17]. QuZO performs zeroth‑order optimisation using low‑precision forward passes and stochastic rounding, attaining performance comparable to first‑order methods in FP8 and superior results in INT8/INT4 while cutting memory consumption by nearly threefold for LLaMA2‑7B fine‑tuning [18]. Q‑BLoRA simplifies LoRA adapters and raises their rank to mitigate under‑fitting in quantised models, while QA‑BLoRA extends this to quantisation‑aware fine‑tuning, delivering state‑of‑the‑art accuracy for low‑precision deployment [20]. One QuantLLM for ALL constructs a once‑for‑all supernet that can be sliced into subnets for any quantisation target, decoupling shared weights and using a non‑parametric scheduler to balance training resources across configurations, thereby maintaining high performance while dramatically shortening deployment time for multiple scenarios [21]. Together, these calibration and fine‑tuning approaches demonstrate practical pathways to quantise LLMs with little loss in accuracy.",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -167,5 +146,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }

@@ -1,152 +1,152 @@
 {
   "system": "pipeline",
   "question": "q19",
-  "seconds": 47.4,
-  "tokens_in": 104807,
-  "tokens_out": 9382,
-  "cost_usd": 0.02135,
+  "seconds": 25.8,
+  "tokens_in": 76921,
+  "tokens_out": 6612,
+  "cost_usd": 0.015505,
   "answer": {
-    "review": "Detecting and measuring hallucinations in large language models (LLMs) involves a combination of taxonomies, internal‑state analysis, uncertainty quantification, and benchmark‑driven evaluation.  \n\nA recent survey categorises hallucination types and outlines detection methods, providing a taxonomy and noting challenges specific to open‑ended LLMs [1]. Self‑CheckGPT demonstrates a zero‑resource, black‑box sampling strategy that flags divergent generations as likely hallucinations [2]. To benchmark detection, RAGTruth supplies a manually annotated corpus of word‑level hallucinations across domains and shows that fine‑tuned small models can approach prompt‑based large models [3]. INSIDE leverages dense internal representations, introducing an EigenScore that quantifies semantic consistency via covariance eigenvalues and a feature‑clipping test‑time technique to curb overconfident outputs [4]. Semantic Entropy Probes approximate semantic entropy from a single hidden‑state pass, offering cheap uncertainty estimates that retain detection performance [5].  \n\nCombining chain‑of‑thought prompting with retrieval‑augmented generation, self‑consistency and self‑verification is proposed to lower hallucination rates by integrating external knowledge and enabling models to revise outputs [6]. Prompt engineering for technical‑support chatbots introduces basic, advanced and combo prompts that improve confidence scoring and reduce expected calibration error, illustrating that structured prompting can enhance reliability without direct uncertainty modeling [7]. An interactive Streamlit tool aggregates ensemble scoring, LLM‑as‑a‑Judge and black‑box scoring to compute hallucination probabilities based on agreement, confidence and factual consistency metrics [8]. Post‑hoc split‑point analysis provides a single‑forward‑pass framework that derives a self‑consistency discrepancy score to jointly capture aleatoric and epistemic uncertainty, enabling calibration of predictions and more fine‑grained hallucination estimation [9]. The Financial Hallucination Reliability Index combines grounding, numerical consistency, temporal validity, citation quality and entropy‑based confidence with NLI‑based contradiction detection, using scenario‑specific thresholds to achieve high accuracy on financial queries [10].  \n\nFactual consistency evaluation benchmarks quantify how well LLMs distinguish correct from fabricated continuations. The FIB benchmark measures accuracy by asking models to prefer factually consistent over inconsistent summaries of news articles, revealing sensitivity to verbatim inconsistencies [11]. Machine Bullshit introduces a Bullshit Index that captures indifference to truth and a taxonomy of rhetorical forms, showing that reinforcement‑learning fine‑tuning and chain‑of‑thought prompting can amplify such behaviors [12]. SBERTScore offers a zero‑shot similarity metric that aligns sentences between summary and source, outperforming embedding‑based scores and complementing NLI or QA approaches [13]. SRLScore constructs semantic‑role‑label tuples from source and summary texts to produce a reference‑free factuality score that correlates with human judgments across datasets [14]. Peer‑prediction evaluation rewards mutual predictability without ground‑truth labels, providing theoretical guarantees against deceptive answers and enabling training that restores truthfulness even under weak supervision [15].  \n\nDedicated datasets enable systematic measurement of hallucination across modalities and domains. PhD provides a large‑scale visual‑hallucination evaluation set with multiple question modes and synthetic counter‑common‑sense images, exposing variability in multimodal LLM performance [16]. HaloQuest adds a visual question‑answering benchmark that includes false premises and insufficient context, showing that fine‑tuning on the dataset reduces hallucination while preserving reasoning ability [17]. AutoHall automatically builds model‑specific factuality datasets from existing fact‑checking resources and introduces a zero‑resource self‑contradiction detector that outperforms baselines, highlighting the link between dataset creation and detection capability [18]. TreeCut generates synthetic unanswerable math word problems to provoke confident yet unfounded answers, identifying factors such as tree depth that increase hallucination likelihood [19]. Poly‑FEVER extends fact‑verification to eleven languages, supplying multilingual claim labels that support cross‑lingual assessment of hallucination frequencies and language‑specific biases [20].",
+    "review": "Hallucinations—plausible but factually incorrect generations—are a central reliability challenge for large language models (LLMs), prompting a rapidly growing body of work on detection and measurement.  \n\nFoundational research introduced several zero‑resource and uncertainty‑based strategies. SelfCheckGPT leverages stochastic sampling, assuming that truthful statements produce consistent outputs while hallucinated facts diverge, and demonstrates sentence‑level detection and passage‑level ranking without external databases [1]. INSIDE exploits dense internal representations, using an EigenScore on the covariance of hidden‑state embeddings to gauge semantic consistency and proposes feature clipping to temper overconfident generations [2]. Semantic Entropy Probes approximate semantic entropy directly from a single generation’s hidden states, offering cheap yet high‑performing hallucination detection that generalises across out‑of‑distribution data [3]. Earlier work framed token‑wise hallucination prediction as a classification task, training on synthetic data with inserted errors and reporting average F1≈0.6 on translation and summarisation benchmarks [4]. More recently, Claim Conditioned Probability quantifies token‑level uncertainty by isolating claim‑specific probability mass, showing strong improvements in biography generation fact‑checking across multiple LLMs and languages [5].  \n\nParallel surveys established a systematic understanding of hallucination phenomena. A 2023 survey proposes an innovative taxonomy that distinguishes hallucination types and outlines detection challenges for open‑ended LLMs [6]. In the medical domain, a clinical safety framework introduces an error taxonomy for summarisation, reporting hallucination and omission rates and providing a GUI for iterative evaluation [7]. A 2025 comprehensive survey expands the taxonomy across the LLM lifecycle, categorising detection approaches and summarising benchmark metrics [8]. Code‑generation‑specific work identifies code‑level hallucinations, presenting benchmarks and mitigation directions for CodeLLMs [9]. Building on these taxonomies, the HAD model integrates detection, span‑level identification, and correction, trained on a synthetic dataset covering 11 hallucination categories and evaluated on the HADTest suite [10].  \n\nDetection techniques have since diversified beyond sampling and uncertainty. MetaQA applies metamorphic relations and prompt mutation, showing higher precision, recall, and F1 than SelfCheckGPT across several open‑ and closed‑source LLMs [13]. The Truthfulness Separator Vector reshapes latent representations with a steering vector to create well‑separated truthful and hallucinated clusters, achieving strong generalisation with minimal labeled data [11]. ICR Probe tracks cross‑layer hidden‑state dynamics, introducing the ICR Score to capture information contribution to the residual stream and attaining superior detection with fewer parameters [12]. Spectral analysis of attention maps extracts Laplacian eigenvalues (LapEigvals) as features for hallucination probes, reporting state‑of‑the‑art performance among attention‑based methods [14]. Pre‑trained uncertainty‑quantification heads augment LLMs with supervised auxiliary modules that leverage attention‑derived features, delivering robust claim‑level detection across languages and domains [15].  \n\nEvaluation relies on curated benchmarks and metric frameworks. HaluEval provides a large, human‑annotated collection of hallucinated samples generated via a ChatGPT sampling‑then‑filtering pipeline, revealing that roughly 19.5 % of responses contain unverifiable content and that external knowledge improves detection [16]. AMBER offers an LLM‑free, multi‑dimensional benchmark for multimodal LLMs, covering existence, attribute, and relation hallucinations through an efficient evaluation pipeline [17]. LYNX, an open‑source detection LLM, is assessed on the 15k‑sample HaluBench suite and outperforms leading closed‑ and open‑source judges, demonstrating advanced reasoning on real‑world hallucination cases [18]. GraphEval frames evaluation as knowledge‑graph triple verification, coupling graph‑based checks with natural‑language inference to boost balanced accuracy and enabling correction via GraphCorrect [19]. SimpleQA Verified refines a short‑form factuality benchmark through de‑duplication and topic balancing, offering a higher‑fidelity measure of parametric knowledge for tracking hallucination mitigation progress [20].",
     "sources": [
       {
         "n": 1,
-        "id": "arXiv:2311.05232",
-        "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/1e909e2a8cdacdcdff125ebcc566f37cb869a1c8"
-      },
-      {
-        "n": 2,
         "id": "arXiv:2303.08896",
         "title": "SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/7c1707db9aafd209aa93db3251e7ebd593d55876"
       },
       {
-        "n": 3,
-        "id": "arXiv:2401.00396",
-        "title": "RAGTruth: A Hallucination Corpus for Developing Trustworthy Retrieval-Augmented Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/cfce709a65f90312d2bdc1a6cf0380c19becf694"
-      },
-      {
-        "n": 4,
+        "n": 2,
         "id": "arXiv:2402.03744",
         "title": "INSIDE: LLMs' Internal States Retain the Power of Hallucination Detection",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/f62acb5a743ea4d47a045460a9ee346c2cec5068"
       },
       {
-        "n": 5,
+        "n": 3,
         "id": "arXiv:2406.15927",
         "title": "Semantic Entropy Probes: Robust and Cheap Hallucination Detection in LLMs",
         "year": 2024,
         "url": "https://www.semanticscholar.org/paper/648375ec8d90cb792de76030223539498612102e"
       },
       {
+        "n": 4,
+        "id": "arXiv:2011.02593",
+        "title": "Detecting Hallucinated Content in Conditional Neural Sequence Generation",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/186c3507e3f0acf80bfe65ea19d408554f688665"
+      },
+      {
+        "n": 5,
+        "id": "arXiv:2403.04696",
+        "title": "Fact-Checking the Output of Large Language Models via Token-Level Uncertainty Quantification",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/8c5acaafe43e710d55b08c63d567550ad26ec437"
+      },
+      {
         "n": 6,
-        "id": "arXiv:2505.09031",
-        "title": "Improving the Reliability of LLMs: Combining CoT, RAG, Self-Consistency, and Self-Verification",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/1f4f9d8f157c95b793852332b505c0b6e5b98a90"
+        "id": "arXiv:2311.05232",
+        "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/1e909e2a8cdacdcdff125ebcc566f37cb869a1c8"
       },
       {
         "n": 7,
-        "id": "DOI:10.1109/iscaie64985.2025.11081158",
-        "title": "Optimizing Confidence Scoring in RAG-Based LLM Chatbots for Technical Support Services: A Prompt Engineering Approach",
+        "id": "DOI:10.1038/s41746-025-01670-7",
+        "title": "A framework to assess clinical safety and hallucination rates of LLMs for medical text summarisation",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/71d25ddec6786fc511eabe90f1f8a54a08e5fa38"
+        "url": "https://www.semanticscholar.org/paper/0e3a5ac3b892d520ebcfebd08c0768980943117a"
       },
       {
         "n": 8,
-        "id": "DOI:10.1109/iccubea69821.2026.11702324",
-        "title": "Hallucination Detection in Large Language Models",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/5122a8d8650ad9543ef4a6a6a303c93b1b221ff1"
+        "id": "arXiv:2510.06265",
+        "title": "Large Language Models Hallucination: A Comprehensive Survey",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/f4ed9658fa19fecd63e0daf83b3a83255ec1eac2"
       },
       {
         "n": 9,
-        "id": "arXiv:2509.13262",
-        "title": "Post-Hoc Split-Point Self-Consistency Verification for Efficient, Unified Quantification of Aleatoric and Epistemic Uncertainty in Deep Learning",
+        "id": "arXiv:2504.20799",
+        "title": "Hallucination by Code Generation LLMs: Taxonomy, Benchmarks, Mitigation, and Challenges",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/e036160c75b90e6ab1b3e19765b22b2fde009c6c"
+        "url": "https://www.semanticscholar.org/paper/ab90297f5a95b79d67620c32d2474c9a1dfef8c8"
       },
       {
         "n": 10,
-        "id": "DOI:10.1109/icsipa69622.2026.11720077",
-        "title": "FHRI: Scenario-Aware Reliability Scoring for Hallucination and Contradiction Detection in Financial LLM Responses",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/f3d7f1acf8d102b9518876c87b12c2d83f9c9430"
+        "id": "arXiv:2510.19318",
+        "title": "HAD: HAllucination Detection Language Models Based on a Comprehensive Hallucination Taxonomy",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/7d121c5c7c82aec347a7f3be82d858add3b71866"
       },
       {
         "n": 11,
-        "id": "arXiv:2211.08412",
-        "title": "Evaluating the Factual Consistency of Large Language Models Through News Summarization",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/56373d3fd0f1354a61f9e577db039cdb187d8d43"
+        "id": "arXiv:2503.01917",
+        "title": "Steer LLM Latents for Hallucination Detection",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/6e656a4e3b8b0f0f78c11cd87673991eacbfe95f"
       },
       {
         "n": 12,
-        "id": "arXiv:2507.07484",
-        "title": "Machine Bullshit: Characterizing the Emergent Disregard for Truth in Large Language Models",
+        "id": "arXiv:2507.16488",
+        "title": "ICR Probe: Tracking Hidden State Dynamics for Reliable Hallucination Detection in LLMs",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/0bab5941e6a81043b07a2aada57c4bd1496a75f4"
+        "url": "https://www.semanticscholar.org/paper/bb419a4952376815243456a7d44fa8c3eb78330f"
       },
       {
         "n": 13,
-        "id": "arXiv:2409.15090",
-        "title": "Using Similarity to Evaluate Factual Consistency in Summaries",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/7147c78cd5089bcf557b6280791bac0eeb9552a6"
+        "id": "arXiv:2502.15844",
+        "title": "Hallucination Detection in Large Language Models with Metamorphic Relations",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/425d16205b28ce175c8429965a964d19b6f390c1"
       },
       {
         "n": 14,
-        "id": "arXiv:2305.13309",
-        "title": "Evaluating Factual Consistency of Texts with Semantic Role Labeling",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/2df0f63f30780af9259d9c874f9bdc23d14671f4"
+        "id": "arXiv:2502.17598",
+        "title": "Hallucination Detection in LLMs Using Spectral Features of Attention Maps",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/550f47dbfa0f12c35ba4331008503d80ab8f41c5"
       },
       {
         "n": 15,
-        "id": "arXiv:2601.20299",
-        "title": "Truthfulness Despite Weak Supervision: Evaluating and Training LLMs Using Peer Prediction",
-        "year": 2026,
-        "url": "https://www.semanticscholar.org/paper/137c1a3d42ba173c2520d7014de8ff71d5edd6d7"
+        "id": "arXiv:2505.08200",
+        "title": "A Head to Predict and a Head to Question: Pre-trained Uncertainty Quantification Heads for Hallucination Detection in LLM Outputs",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/cca687992c11d54daed5d0c6e4d60c7f1e71bcbd"
       },
       {
         "n": 16,
-        "id": "arXiv:2403.11116",
-        "title": "PhD: A ChatGPT-Prompted Visual hallucination Evaluation Dataset",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/0daceeb8f42ad6ec846f80f7407500192d2046ee"
+        "id": "arXiv:2305.11747",
+        "title": "HaluEval: A Large-Scale Hallucination Evaluation Benchmark for Large Language Models",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/e0384ba36555232c587d4a80d527895a095a9001"
       },
       {
         "n": 17,
-        "id": "arXiv:2407.15680",
-        "title": "HaloQuest: A Visual Hallucination Dataset for Advancing Multimodal Reasoning",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/dd6c233c6916a6c2f149c2c85f1f0bb9895fdc86"
+        "id": "arXiv:2311.07397",
+        "title": "An LLM-free Multi-dimensional Benchmark for MLLMs Hallucination Evaluation",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/18940a4ccd955c72930ee0f8771ff710a9afeef3"
       },
       {
         "n": 18,
-        "id": "arXiv:2310.00259",
-        "title": "AutoHall: Automated Factuality Hallucination Dataset Generation for Large Language Models",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/607bf4fd07ec93f7187ab22b5d14bd0194088420"
+        "id": "arXiv:2407.08488",
+        "title": "Lynx: An Open Source Hallucination Evaluation Model",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/9de9fa60a786ca23f924f5521326b2a264c22228"
       },
       {
         "n": 19,
-        "id": "arXiv:2502.13442",
-        "title": "TreeCut: A Synthetic Unanswerable Math Word Problem Dataset for LLM Hallucination Evaluation",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/728eb8885c8da5bad4f0fec02d7618072fbdf495"
+        "id": "arXiv:2407.10793",
+        "title": "GraphEval: A Knowledge-Graph Based LLM Hallucination Evaluation Framework",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/8129729be4fffcf1ecad00325ee809cde46dec23"
       },
       {
         "n": 20,
-        "id": "arXiv:2503.16541",
-        "title": "Poly-FEVER: A Multilingual Fact Verification Benchmark for Hallucination Detection in Large Language Models",
+        "id": "arXiv:2509.07968",
+        "title": "SimpleQA Verified: A Reliable Factuality Benchmark to Measure Parametric Knowledge",
         "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/12fe49b9e945bc60fdbd7a6b4fe220acc7a68070"
+        "url": "https://www.semanticscholar.org/paper/f299355b92f9d8ad9471a2ffb8071748952934c1"
       }
     ],
     "words": 521,
@@ -159,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Detecting and measuring hallucinations in large language models (LLMs) involves a combination of taxonomies, internal‑state analysis, uncertainty quantification, and benchmark‑driven evaluation.  \n\nA recent survey categorises hallucination types and outlines detection methods, providing a taxonomy and noting challenges specific to open‑ended LLMs [1]. Self‑CheckGPT demonstrates a zero‑resource, black‑box sampling strategy that flags divergent generations as likely hallucinations [2]. To benchmark detection, RAGTruth supplies a manually annotated corpus of word‑level hallucinations across domains and shows that fine‑tuned small models can approach prompt‑based large models [3]. INSIDE leverages dense internal representations, introducing an EigenScore that quantifies semantic consistency via covariance eigenvalues and a feature‑clipping test‑time technique to curb overconfident outputs [4]. Semantic Entropy Probes approximate semantic entropy from a single hidden‑state pass, offering cheap uncertainty estimates that retain detection performance [5].  \n\nCombining chain‑of‑thought prompting with retrieval‑augmented generation, self‑consistency and self‑verification is proposed to lower hallucination rates by integrating external knowledge and enabling models to revise outputs [6]. Prompt engineering for technical‑support chatbots introduces basic, advanced and combo prompts that improve confidence scoring and reduce expected calibration error, illustrating that structured prompting can enhance reliability without direct uncertainty modeling [7]. An interactive Streamlit tool aggregates ensemble scoring, LLM‑as‑a‑Judge and black‑box scoring to compute hallucination probabilities based on agreement, confidence and factual consistency metrics [8]. Post‑hoc split‑point analysis provides a single‑forward‑pass framework that derives a self‑consistency discrepancy score to jointly capture aleatoric and epistemic uncertainty, enabling calibration of predictions and more fine‑grained hallucination estimation [9]. The Financial Hallucination Reliability Index combines grounding, numerical consistency, temporal validity, citation quality and entropy‑based confidence with NLI‑based contradiction detection, using scenario‑specific thresholds to achieve high accuracy on financial queries [10].  \n\nFactual consistency evaluation benchmarks quantify how well LLMs distinguish correct from fabricated continuations. The FIB benchmark measures accuracy by asking models to prefer factually consistent over inconsistent summaries of news articles, revealing sensitivity to verbatim inconsistencies [11]. Machine Bullshit introduces a Bullshit Index that captures indifference to truth and a taxonomy of rhetorical forms, showing that reinforcement‑learning fine‑tuning and chain‑of‑thought prompting can amplify such behaviors [12]. SBERTScore offers a zero‑shot similarity metric that aligns sentences between summary and source, outperforming embedding‑based scores and complementing NLI or QA approaches [13]. SRLScore constructs semantic‑role‑label tuples from source and summary texts to produce a reference‑free factuality score that correlates with human judgments across datasets [14]. Peer‑prediction evaluation rewards mutual predictability without ground‑truth labels, providing theoretical guarantees against deceptive answers and enabling training that restores truthfulness even under weak supervision [15].  \n\nDedicated datasets enable systematic measurement of hallucination across modalities and domains. PhD provides a large‑scale visual‑hallucination evaluation set with multiple question modes and synthetic counter‑common‑sense images, exposing variability in multimodal LLM performance [16]. HaloQuest adds a visual question‑answering benchmark that includes false premises and insufficient context, showing that fine‑tuning on the dataset reduces hallucination while preserving reasoning ability [17]. AutoHall automatically builds model‑specific factuality datasets from existing fact‑checking resources and introduces a zero‑resource self‑contradiction detector that outperforms baselines, highlighting the link between dataset creation and detection capability [18]. TreeCut generates synthetic unanswerable math word problems to provoke confident yet unfounded answers, identifying factors such as tree depth that increase hallucination likelihood [19]. Poly‑FEVER extends fact‑verification to eleven languages, supplying multilingual claim labels that support cross‑lingual assessment of hallucination frequencies and language‑specific biases [20].",
+    "first_draft": "Hallucinations—plausible but factually incorrect generations—are a central reliability challenge for large language models (LLMs), prompting a rapidly growing body of work on detection and measurement.  \n\nFoundational research introduced several zero‑resource and uncertainty‑based strategies. SelfCheckGPT leverages stochastic sampling, assuming that truthful statements produce consistent outputs while hallucinated facts diverge, and demonstrates sentence‑level detection and passage‑level ranking without external databases [1]. INSIDE exploits dense internal representations, using an EigenScore on the covariance of hidden‑state embeddings to gauge semantic consistency and proposes feature clipping to temper overconfident generations [2]. Semantic Entropy Probes approximate semantic entropy directly from a single generation’s hidden states, offering cheap yet high‑performing hallucination detection that generalises across out‑of‑distribution data [3]. Earlier work framed token‑wise hallucination prediction as a classification task, training on synthetic data with inserted errors and reporting average F1≈0.6 on translation and summarisation benchmarks [4]. More recently, Claim Conditioned Probability quantifies token‑level uncertainty by isolating claim‑specific probability mass, showing strong improvements in biography generation fact‑checking across multiple LLMs and languages [5].  \n\nParallel surveys established a systematic understanding of hallucination phenomena. A 2023 survey proposes an innovative taxonomy that distinguishes hallucination types and outlines detection challenges for open‑ended LLMs [6]. In the medical domain, a clinical safety framework introduces an error taxonomy for summarisation, reporting hallucination and omission rates and providing a GUI for iterative evaluation [7]. A 2025 comprehensive survey expands the taxonomy across the LLM lifecycle, categorising detection approaches and summarising benchmark metrics [8]. Code‑generation‑specific work identifies code‑level hallucinations, presenting benchmarks and mitigation directions for CodeLLMs [9]. Building on these taxonomies, the HAD model integrates detection, span‑level identification, and correction, trained on a synthetic dataset covering 11 hallucination categories and evaluated on the HADTest suite [10].  \n\nDetection techniques have since diversified beyond sampling and uncertainty. MetaQA applies metamorphic relations and prompt mutation, showing higher precision, recall, and F1 than SelfCheckGPT across several open‑ and closed‑source LLMs [13]. The Truthfulness Separator Vector reshapes latent representations with a steering vector to create well‑separated truthful and hallucinated clusters, achieving strong generalisation with minimal labeled data [11]. ICR Probe tracks cross‑layer hidden‑state dynamics, introducing the ICR Score to capture information contribution to the residual stream and attaining superior detection with fewer parameters [12]. Spectral analysis of attention maps extracts Laplacian eigenvalues (LapEigvals) as features for hallucination probes, reporting state‑of‑the‑art performance among attention‑based methods [14]. Pre‑trained uncertainty‑quantification heads augment LLMs with supervised auxiliary modules that leverage attention‑derived features, delivering robust claim‑level detection across languages and domains [15].  \n\nEvaluation relies on curated benchmarks and metric frameworks. HaluEval provides a large, human‑annotated collection of hallucinated samples generated via a ChatGPT sampling‑then‑filtering pipeline, revealing that roughly 19.5 % of responses contain unverifiable content and that external knowledge improves detection [16]. AMBER offers an LLM‑free, multi‑dimensional benchmark for multimodal LLMs, covering existence, attribute, and relation hallucinations through an efficient evaluation pipeline [17]. LYNX, an open‑source detection LLM, is assessed on the 15k‑sample HaluBench suite and outperforms leading closed‑ and open‑source judges, demonstrating advanced reasoning on real‑world hallucination cases [18]. GraphEval frames evaluation as knowledge‑graph triple verification, coupling graph‑based checks with natural‑language inference to boost balanced accuracy and enabling correction via GraphCorrect [19]. SimpleQA Verified refines a short‑form factuality benchmark through de‑duplication and topic balancing, offering a higher‑fidelity measure of parametric knowledge for tracking hallucination mitigation progress [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

@@ -1,61 +1,61 @@
 {
   "system": "pipeline",
   "question": "q15",
-  "seconds": 54.1,
-  "tokens_in": 94306,
-  "tokens_out": 8780,
-  "cost_usd": 0.019414,
+  "seconds": 47.0,
+  "tokens_in": 90414,
+  "tokens_out": 8147,
+  "cost_usd": 0.01845,
   "answer": {
-    "review": "Language model agents can harness feedback they generate themselves to iteratively refine their outputs, produce higher‑quality critiques, and align their behavior without relying on external supervision.  \n\nFoundational work establishes that a single LLM can act as generator, critic, and refiner, improving initial answers through self‑feedback loops such as Self‑Refine, which “does not require any supervised training data, additional training, or reinforcement learning” and yields human‑preferred results across diverse tasks [1].  Constitutional AI demonstrates “self‑improvement…without any human labels” by having the model generate self‑critiques and revisions that are then finetuned and reinforced via AI‑derived preferences [2].  Self‑critiquing models show that “larger models write more helpful critiques” and can integrate those critiques to refine summaries [3].  Agent Q combines guided Monte‑Carlo Tree Search with a self‑critique mechanism and off‑policy preference optimization to learn from successful and unsuccessful trajectories [4].  Conversely, studies on self‑verification reveal that naïve self‑critique can cause performance collapse, while external verification restores gains [5].  \n\nBuilding the feedback itself has become a research focus.  Agent‑R constructs step‑level critique data on the fly by splicing erroneous trajectories with correct alternatives, enabling “timely error correction” and continuous performance gains [6].  ChatGLM‑Math tailors a self‑critique pipeline where a “Math‑Critique model…provides feedback signals” that are used for rejective fine‑tuning and direct preference optimization, improving both mathematics and language ability [7].  SR‑NLE extends this idea to natural‑language explanations, using “natural language self‑feedback and…feature attribution” to reduce unfaithfulness rates [8].  Debate‑Train‑Evolve introduces a multi‑agent “debate” trace and a Reflect‑Critique‑Refine prompting strategy that “evolve[s] a single language model” and achieves notable accuracy gains on reasoning benchmarks [9].  SCRIT further evolves critique abilities by synthesizing self‑generated data with a contrastive‑critic approach and a self‑validation scheme, leading to consistent improvements in error‑identification and correction [10].  \n\nLearning algorithms translate self‑feedback into parameter updates.  RAGEN’s StarPO framework reveals that “trajectory‑level agent RL” benefits from filtered rollouts and reasoning‑aware rewards, highlighting the need for fine‑grained signals [11].  SIRLC treats the model as both student and teacher, using its own quality assessments as rewards for reinforcement learning and reporting accuracy increases on reasoning and translation tasks [12].  RISE augments RL with on‑policy self‑verification, showing that “online verification…consistently improves…problem‑solving accuracy while fostering strong self‑verification skills” [13].  Reflect‑Retry‑Reward rewards tokens generated during self‑reflection when a subsequent attempt succeeds, producing large gains on math equation writing and function calling [14].  RLSF generates multiple chain‑of‑thought beams, ranks them by intrinsic confidence, and fine‑tunes with preference optimisation, thereby “refines the model's probability estimates…and strengthens step‑by‑step reasoning” without any external labels [15].  \n\nEvaluation and safety research measures how well self‑feedback loops actually improve agents.  Meta‑Rewarding adds a “Meta‑Rewarding step” where the model judges its own judgments, reporting win‑rate improvements on AlpacaEval 2 and Arena‑Hard, thereby “improve[s] the model's ability to judge and follow instructions” [16].  I‑SHEEP iterates self‑enhancement from scratch, achieving large relative improvements on Alpaca Eval, MT Bench, and IFEval, and showing gains across code generation, QA, and SQuAD [17].  RealCritic provides a closed‑loop benchmark that evaluates the “quality of corrections generated from critiques,” revealing gaps between classical LLMs and advanced reasoning models [19].  RCO trains a critic using a “critique utility” that rewards critiques leading to better refinements, demonstrating significant superiority over traditional methods across dialogue, summarisation, QA, math, and code tasks [20].  Together, these studies illustrate that language‑model agents can progressively enhance performance, alignment, and reliability by generating, evaluating, and learning from their own feedback.",
+    "review": "Language model agents can leverage feedback they generate themselves to iteratively enhance their reasoning, planning, and alignment.  \n\nFoundational work shows that self‑produced linguistic signals can replace costly weight updates.  Reflexion agents “verbally reflect on task feedback signals, then maintain their own reflective text in an episodic memory buffer” to guide later decisions [1].  Self‑Refine generates an initial answer, lets the same model critique it, and repeats the cycle without any external data or fine‑tuning [2].  Self‑RAG adds on‑demand retrieval and special “reflection tokens” that let a single model both fetch evidence and comment on its generations [3].  AlphaLLM couples Monte Carlo Tree Search with LLM prompting and a trio of critics to form a self‑improving loop for complex reasoning [4].  Self‑Contrast further improves reflection by “adaptively explores diverse solving perspectives… summarizes these discrepancies into a checklist” that mitigates over‑confidence and unstable self‑evaluation [5].  \n\nSelf‑generated feedback mechanisms exploit multiple candidate traces to select more reliable outcomes.  Self‑Consistency samples diverse chain‑of‑thought paths and chooses the answer that appears most repeatedly, boosting arithmetic and commonsense benchmarks [6].  Agent‑R builds “model‑guided critique construction” by splicing erroneous steps with correct sibling trajectories using MCTS, enabling timely on‑the‑fly revision and continual error‑correction gains [7].  SR‑NLE iteratively critiques and refines natural‑language explanations, using both textual self‑feedback and feature‑attribution signals to lower unfaithfulness rates [8].  Debate‑Train‑Evolve (DTE) creates multi‑agent debate traces and a “Reflect‑Critique‑Refine” prompting strategy to evolve a single model’s reasoning without ground‑truth data [9].  SCRIT synthesizes self‑generated training data, applies a contrastive‑critic approach with reference solutions, and validates the data to evolve critique abilities, achieving consistent gains on mathematical and scientific benchmarks [10].  \n\nTraining frameworks have formalised these loops with reinforcement‑learning signals derived from the model’s own outputs.  RISE combines solution generation and on‑policy self‑verification, using verifiable rewards to improve both problem‑solving and verification behaviours [11].  Reflect‑Retry‑Reward rewards tokens produced during a self‑reflection phase when a subsequent attempt succeeds, yielding large gains on math equation writing and function‑calling tasks even with only binary feedback [12].  Afterburner closes the loop between code execution and policy updates, showing that Group Relative Policy Optimization can continuously optimise code efficiency through sandbox feedback [13].  RLSF extracts confidence from multiple chain‑of‑thought beams, ranks them as synthetic preferences, and fine‑tunes the model via standard preference optimisation, improving calibration and reasoning without external labels [14].  PivoARL identifies “pivotal erroneous turn” through structured reflection and locally retries from that state, concentrating experience signals and raising Pass@2/3 across diverse agent tasks [15].  \n\nEvaluation and safety studies reveal both the promise and the limits of autonomous self‑improvement.  E2CL leverages exploration‑induced errors and environmental feedback to teach embodied agents to self‑correct, outperforming baseline methods in a VirtualHome setting [16].  The “self‑evolution trilemma” paper demonstrates that isolated self‑evolution inevitably erodes safety alignment, arguing for external oversight or novel safeguards [17].  TriPlay‑RL orchestrates attacker, defender, and evaluator roles in a closed‑loop RL system, achieving substantial improvements in adversarial effectiveness and safety performance without manual annotation [18].  The Self‑Correction Illusion work shows that merely relabeling the role of an erroneous claim can dramatically increase explicit correction rates, suggesting that many failures stem from prompt‑template artifacts rather than pure cognitive deficits [19].  SAHOO introduces a Goal Drift Index and constraint‑preservation checks to monitor alignment drift during recursive self‑improvement, delivering quality gains while keeping safety violations low [20].",
     "sources": [
       {
         "n": 1,
+        "id": "arXiv:2303.11366",
+        "title": "Reflexion: language agents with verbal reinforcement learning",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/0671fd553dd670a4e820553a974bc48040ba0819"
+      },
+      {
+        "n": 2,
         "id": "arXiv:2303.17651",
         "title": "Self-Refine: Iterative Refinement with Self-Feedback",
         "year": 2023,
         "url": "https://www.semanticscholar.org/paper/3aaf6a2cbad5850ad81ab5c163599cb3d523436f"
       },
       {
-        "n": 2,
-        "id": "arXiv:2212.08073",
-        "title": "Constitutional AI: Harmlessness from AI Feedback",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/3936fd3c6187f606c6e4e2e20b196dbc41cc4654"
-      },
-      {
         "n": 3,
-        "id": "arXiv:2206.05802",
-        "title": "Self-critiquing models for assisting human evaluators",
-        "year": 2022,
-        "url": "https://www.semanticscholar.org/paper/29acc890e521f7a6415666ab9eb3432c49b4587a"
+        "id": "arXiv:2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/ddbd8fe782ac98e9c64dd98710687a962195dd9b"
       },
       {
         "n": 4,
-        "id": "arXiv:2408.07199",
-        "title": "Agent Q: Advanced Reasoning and Learning for Autonomous AI Agents",
+        "id": "arXiv:2404.12253",
+        "title": "Toward Self-Improvement of LLMs via Imagination, Searching, and Criticizing",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/b393f619a87c5b6aa63c7abc7118263205b6aa62"
+        "url": "https://www.semanticscholar.org/paper/6c17de3e719c0f4d1df6a16f770c2a9a5f18206f"
       },
       {
         "n": 5,
-        "id": "arXiv:2402.08115",
-        "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
+        "id": "arXiv:2401.02009",
+        "title": "Self-Contrast: Better Reflection Through Inconsistent Solving Perspectives",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/112e0260c960c02a808cbf191420b13ef824da1c"
+        "url": "https://www.semanticscholar.org/paper/4bebe389dfa85423e5cc089edf20b2c3f572f38c"
       },
       {
         "n": 6,
+        "id": "arXiv:2203.11171",
+        "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/5f19ae1135a9500940978104ec15a5b8751bc7d2"
+      },
+      {
+        "n": 7,
         "id": "arXiv:2501.11425",
         "title": "Agent-R: Training Language Model Agents to Reflect via Iterative Self-Training",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/8fa5cbc7344d8c2b73f223884ce2a4213b3822d7"
-      },
-      {
-        "n": 7,
-        "id": "arXiv:2404.02893",
-        "title": "ChatGLM-Math: Improving Math Problem-Solving in Large Language Models with a Self-Critique Pipeline",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/3fb1818b9ab3f8d36ed3f8329087058f561c05da"
       },
       {
         "n": 8,
@@ -80,70 +80,77 @@
       },
       {
         "n": 11,
-        "id": "arXiv:2504.20073",
-        "title": "RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/1d03586baa32b3d6ff657a180053821543e11abb"
-      },
-      {
-        "n": 12,
-        "id": "arXiv:2305.14483",
-        "title": "Language Model Self-improvement by Reinforcement Learning Contemplation",
-        "year": 2023,
-        "url": "https://www.semanticscholar.org/paper/c226a4acb42912054d498bcf771023b0ba2da001"
-      },
-      {
-        "n": 13,
         "id": "arXiv:2505.13445",
         "title": "Trust, But Verify: A Self-Verification Approach to Reinforcement Learning with Verifiable Rewards",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/fde0ffe77186561497ce15e4faca82db11dacd64"
       },
       {
-        "n": 14,
+        "n": 12,
         "id": "arXiv:2505.24726",
         "title": "Reflect, Retry, Reward: Self-Improving LLMs via Reinforcement Learning",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/ee69f177c234ca34e1eaab8fcc3ae3c035e7e47f"
       },
       {
-        "n": 15,
+        "n": 13,
+        "id": "arXiv:2505.23387",
+        "title": "Afterburner: Reinforcement Learning Facilitates Self-Improving Code Efficiency Optimization",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/2d3b5a90976b89ebd16efda15801df999f0a6599"
+      },
+      {
+        "n": 14,
         "id": "arXiv:2507.21931",
         "title": "Post-Training Large Language Models via Reinforcement Learning from Self-Feedback",
         "year": 2025,
         "url": "https://www.semanticscholar.org/paper/d38c397873c4e93125a3be97ec645d01e9e4a1e1"
       },
       {
+        "n": 15,
+        "id": "arXiv:2607.03702",
+        "title": "Agent Reinforcement Learning via Pivotal-Aware Self-Feedback Retry",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/079a4d25b8686473b6456b65629dea9774cccb74"
+      },
+      {
         "n": 16,
-        "id": "arXiv:2407.19594",
-        "title": "Meta-Rewarding Language Models: Self-Improving Alignment with LLM-as-a-Meta-Judge",
+        "id": "arXiv:2409.03256",
+        "title": "E2CL: Exploration-based Error Correction Learning for Embodied Agents",
         "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/df90ee11ed6378635f22e6d0061cf67dd0bacd13"
+        "url": "https://www.semanticscholar.org/paper/a3d177f1ac6984d305b0a0af89f6bab4c17cf817"
       },
       {
         "n": 17,
-        "id": "arXiv:2408.08072",
-        "title": "I-SHEEP: Self-Alignment of LLM from Scratch through an Iterative Self-Enhancement Paradigm",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/13065291b871cade87cd3a0a793729cbc57e69ec"
+        "id": "arXiv:2602.09877",
+        "title": "The Devil Behind Moltbook: Anthropic Safety is Always Vanishing in Self-Evolving AI Societies",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/6a7baf3beb4486c0e35bf698b5725fcd66ef2b1f"
+      },
+      {
+        "n": 18,
+        "id": "arXiv:2601.18292",
+        "title": "TriPlay-RL: Tri-Role Self-Play Reinforcement Learning for LLM Safety Alignment",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/e626ad127e8c69b3123bd5d1621fab6b358e7367"
       },
       {
         "n": 19,
-        "id": "arXiv:2501.14492",
-        "title": "RealCritic: Towards Effectiveness-Driven Evaluation of Language Model Critiques",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/8c40c453c4148e9081e97851094063000c3be731"
+        "id": "arXiv:2606.05976",
+        "title": "The Self-Correction Illusion: Role Relabeling Gates Explicit Error Flagging in Large Language Models",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/10b81442e7f4a0e5ed9cd210b1b5e0a46d452957"
       },
       {
         "n": 20,
-        "id": "arXiv:2506.22157",
-        "title": "Training Language Model to Critique for Better Refinement",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/e853e824dce1a56cdb16dc8148dd0ff4e9b40428"
+        "id": "arXiv:2603.06333",
+        "title": "SAHOO: Safeguarded Alignment for High-Order Optimization Objectives in Recursive Self-Improvement",
+        "year": 2026,
+        "url": "https://www.semanticscholar.org/paper/314d382faabf30e4f95d2b5cde04f4e1509a08c1"
       }
     ],
-    "words": 540,
-    "papers_cited": 19,
+    "words": 526,
+    "papers_cited": 20,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -152,7 +159,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "Language model agents can harness feedback they generate themselves to iteratively refine their outputs, produce higher‑quality critiques, and align their behavior without relying on external supervision.  \n\nFoundational work establishes that a single LLM can act as generator, critic, and refiner, improving initial answers through self‑feedback loops such as Self‑Refine, which “does not require any supervised training data, additional training, or reinforcement learning” and yields human‑preferred results across diverse tasks [1].  Constitutional AI demonstrates “self‑improvement…without any human labels” by having the model generate self‑critiques and revisions that are then finetuned and reinforced via AI‑derived preferences [2].  Self‑critiquing models show that “larger models write more helpful critiques” and can integrate those critiques to refine summaries [3].  Agent Q combines guided Monte‑Carlo Tree Search with a self‑critique mechanism and off‑policy preference optimization to learn from successful and unsuccessful trajectories [4].  Conversely, studies on self‑verification reveal that naïve self‑critique can cause performance collapse, while external verification restores gains [5].  \n\nBuilding the feedback itself has become a research focus.  Agent‑R constructs step‑level critique data on the fly by splicing erroneous trajectories with correct alternatives, enabling “timely error correction” and continuous performance gains [6].  ChatGLM‑Math tailors a self‑critique pipeline where a “Math‑Critique model…provides feedback signals” that are used for rejective fine‑tuning and direct preference optimization, improving both mathematics and language ability [7].  SR‑NLE extends this idea to natural‑language explanations, using “natural language self‑feedback and…feature attribution” to reduce unfaithfulness rates [8].  Debate‑Train‑Evolve introduces a multi‑agent “debate” trace and a Reflect‑Critique‑Refine prompting strategy that “evolve[s] a single language model” and achieves notable accuracy gains on reasoning benchmarks [9].  SCRIT further evolves critique abilities by synthesizing self‑generated data with a contrastive‑critic approach and a self‑validation scheme, leading to consistent improvements in error‑identification and correction [10].  \n\nLearning algorithms translate self‑feedback into parameter updates.  RAGEN’s StarPO framework reveals that “trajectory‑level agent RL” benefits from filtered rollouts and reasoning‑aware rewards, highlighting the need for fine‑grained signals [11].  SIRLC treats the model as both student and teacher, using its own quality assessments as rewards for reinforcement learning and reporting accuracy increases on reasoning and translation tasks [12].  RISE augments RL with on‑policy self‑verification, showing that “online verification…consistently improves…problem‑solving accuracy while fostering strong self‑verification skills” [13].  Reflect‑Retry‑Reward rewards tokens generated during self‑reflection when a subsequent attempt succeeds, producing large gains on math equation writing and function calling [14].  RLSF generates multiple chain‑of‑thought beams, ranks them by intrinsic confidence, and fine‑tunes with preference optimisation, thereby “refines the model's probability estimates…and strengthens step‑by‑step reasoning” without any external labels [15].  \n\nEvaluation and safety research measures how well self‑feedback loops actually improve agents.  Meta‑Rewarding adds a “Meta‑Rewarding step” where the model judges its own judgments, reporting win‑rate improvements on AlpacaEval 2 and Arena‑Hard, thereby “improve[s] the model's ability to judge and follow instructions” [16].  I‑SHEEP iterates self‑enhancement from scratch, achieving large relative improvements on Alpaca Eval, MT Bench, and IFEval, and showing gains across code generation, QA, and SQuAD [17].  RealCritic provides a closed‑loop benchmark that evaluates the “quality of corrections generated from critiques,” revealing gaps between classical LLMs and advanced reasoning models [19].  RCO trains a critic using a “critique utility” that rewards critiques leading to better refinements, demonstrating significant superiority over traditional methods across dialogue, summarisation, QA, math, and code tasks [20].  Together, these studies illustrate that language‑model agents can progressively enhance performance, alignment, and reliability by generating, evaluating, and learning from their own feedback.",
+    "first_draft": "Language model agents can leverage feedback they generate themselves to iteratively enhance their reasoning, planning, and alignment.  \n\nFoundational work shows that self‑produced linguistic signals can replace costly weight updates.  Reflexion agents “verbally reflect on task feedback signals, then maintain their own reflective text in an episodic memory buffer” to guide later decisions [1].  Self‑Refine generates an initial answer, lets the same model critique it, and repeats the cycle without any external data or fine‑tuning [2].  Self‑RAG adds on‑demand retrieval and special “reflection tokens” that let a single model both fetch evidence and comment on its generations [3].  AlphaLLM couples Monte Carlo Tree Search with LLM prompting and a trio of critics to form a self‑improving loop for complex reasoning [4].  Self‑Contrast further improves reflection by “adaptively explores diverse solving perspectives… summarizes these discrepancies into a checklist” that mitigates over‑confidence and unstable self‑evaluation [5].  \n\nSelf‑generated feedback mechanisms exploit multiple candidate traces to select more reliable outcomes.  Self‑Consistency samples diverse chain‑of‑thought paths and chooses the answer that appears most repeatedly, boosting arithmetic and commonsense benchmarks [6].  Agent‑R builds “model‑guided critique construction” by splicing erroneous steps with correct sibling trajectories using MCTS, enabling timely on‑the‑fly revision and continual error‑correction gains [7].  SR‑NLE iteratively critiques and refines natural‑language explanations, using both textual self‑feedback and feature‑attribution signals to lower unfaithfulness rates [8].  Debate‑Train‑Evolve (DTE) creates multi‑agent debate traces and a “Reflect‑Critique‑Refine” prompting strategy to evolve a single model’s reasoning without ground‑truth data [9].  SCRIT synthesizes self‑generated training data, applies a contrastive‑critic approach with reference solutions, and validates the data to evolve critique abilities, achieving consistent gains on mathematical and scientific benchmarks [10].  \n\nTraining frameworks have formalised these loops with reinforcement‑learning signals derived from the model’s own outputs.  RISE combines solution generation and on‑policy self‑verification, using verifiable rewards to improve both problem‑solving and verification behaviours [11].  Reflect‑Retry‑Reward rewards tokens produced during a self‑reflection phase when a subsequent attempt succeeds, yielding large gains on math equation writing and function‑calling tasks even with only binary feedback [12].  Afterburner closes the loop between code execution and policy updates, showing that Group Relative Policy Optimization can continuously optimise code efficiency through sandbox feedback [13].  RLSF extracts confidence from multiple chain‑of‑thought beams, ranks them as synthetic preferences, and fine‑tunes the model via standard preference optimisation, improving calibration and reasoning without external labels [14].  PivoARL identifies “pivotal erroneous turn” through structured reflection and locally retries from that state, concentrating experience signals and raising Pass@2/3 across diverse agent tasks [15].  \n\nEvaluation and safety studies reveal both the promise and the limits of autonomous self‑improvement.  E2CL leverages exploration‑induced errors and environmental feedback to teach embodied agents to self‑correct, outperforming baseline methods in a VirtualHome setting [16].  The “self‑evolution trilemma” paper demonstrates that isolated self‑evolution inevitably erodes safety alignment, arguing for external oversight or novel safeguards [17].  TriPlay‑RL orchestrates attacker, defender, and evaluator roles in a closed‑loop RL system, achieving substantial improvements in adversarial effectiveness and safety performance without manual annotation [18].  The Self‑Correction Illusion work shows that merely relabeling the role of an erroneous claim can dramatically increase explicit correction rates, suggesting that many failures stem from prompt‑template artifacts rather than pure cognitive deficits [19].  SAHOO introduces a Goal Drift Index and constraint‑preservation checks to monitor alignment drift during recursive self‑improvement, delivering quality gains while keeping safety violations low [20].",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,

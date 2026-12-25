@@ -1,12 +1,12 @@
 {
   "system": "pipeline",
   "question": "q25",
-  "seconds": 65.6,
-  "tokens_in": 229588,
-  "tokens_out": 14307,
-  "cost_usd": 0.043022,
+  "seconds": 59.2,
+  "tokens_in": 327009,
+  "tokens_out": 14504,
+  "cost_usd": 0.057754,
   "answer": {
-    "review": "The transformer family of models constitutes the technical backbone of today’s large language systems.  \n\nThe original Transformer architecture eliminated recurrence and convolution in favor of stacked self‑attention layers, achieving superior translation quality while being more parallelizable and faster to train [1]. Building on this, BERT introduced deep bidirectional encoder representations learned from unlabeled text and demonstrated that a single fine‑tuning layer can adapt the model to diverse downstream tasks [2]. A replication study later showed that the original BERT training was under‑trained and that careful hyper‑parameter scaling can match or surpass subsequent models [3]. BART framed pre‑training as a denoising sequence‑to‑sequence objective, unifying the bidirectional encoder of BERT with the left‑to‑right decoder of GPT within a standard Transformer encoder‑decoder framework [4].  \n\nEarly scaling efforts expanded the Transformer to larger, more controllable generations. CTRL released a 1.63 billion‑parameter conditional Transformer that uses control codes derived from naturally co‑occurring text structure to steer style, content and task behavior [5]. An analysis of GPT‑2 small revealed that attention heads specialize across layers, aligning with parts of speech, syntactic dependencies, and long‑distance relationships [6]. Transformer‑XL introduced a recurrence mechanism that allows language modeling across longer segments, addressing the limited context length of the vanilla Transformer [7].  \n\nParallel advances in pre‑training paradigms shaped language understanding. The GLUE benchmark gathered nine heterogeneous NLU tasks to evaluate unified models and highlighted the challenge of sample‑efficient transfer [8]. mT5 extended the Text‑to‑Text Transfer Transformer to 101 languages, pre‑training on a massive multilingual corpus and attaining state‑of‑the‑art results on multilingual benchmarks [9]. Sentence‑T5 explored how to derive sentence embeddings from T5, showing that scaling to billions of parameters consistently improves performance on SentGLUE and STS tasks [10]. STILTs demonstrated that supplementary training on intermediate labeled tasks boosts GLUE scores for BERT and other encoders [11]. A systematic comparison of 19 pre‑training tasks affirmed language modeling, especially when combined with additional supervised objectives, while noting that intermediate fine‑tuning can sometimes degrade transfer [12].  \n\nLarge‑scale autoregressive models and scaling laws elucidated the limits of growth. The “universal” language‑modeling objective was presented as an unsupervised multitask learner that can be adapted to many downstream problems [13]. Empirical scaling laws identified power‑law relationships between loss, model size, data volume and compute, providing equations for optimal resource allocation and showing that larger models are more sample‑efficient [14]. Knowledge‑capacity scaling estimated that models store roughly two bits of factual knowledge per parameter and compared GPT‑2‑style and LLaMA/Mistral architectures in this regard [15]. Research on sparse Mixture‑of‑Experts revealed optimal sparsity levels that allow parameter scaling without proportionally increasing FLOPs, improving training efficiency [16]. A later revisitation emphasized data quality and training strategies, documenting sub‑scaling effects at high data density and proposing a revised law for large‑model performance [17].",
+    "review": "The development of today’s large language models can be traced through a sequence of transformer‑based innovations that introduced attention‑only architectures, bidirectional pre‑training, scaling‑driven few‑shot abilities, and decoder‑only generative designs.\n\nThe breakthrough began with the proposal of a purely attention‑based network that eliminated recurrence and convolution, showing superior translation quality and fast training while also generalizing to parsing tasks [1]. Building on this architecture, a bidirectional encoder‑only model was introduced to pre‑train deep representations by jointly conditioning on left and right contexts, enabling a single fine‑tuning layer to achieve state‑of‑the‑art results on numerous benchmarks [2]. A subsequent line of work demonstrated that scaling autoregressive language models to hundreds of billions of parameters yielded strong task‑agnostic few‑shot performance without any gradient updates [3], while earlier studies framed language models as unsupervised multitask learners [4] and introduced generative pre‑training as a means to improve language understanding [5].\n\nThe original transformer design was further refined by modifying the attention mechanism: the Weighted Transformer replaces multi‑head attention with multiple self‑attention branches that the model learns to combine, achieving higher BLEU scores and converging 15–40 % faster than the baseline [6]. This variation preserved the core self‑attention and feed‑forward structure while improving efficiency and training dynamics.\n\nEncoder‑only pretrained transformers extended the original concept to specialized domains and resource‑constrained settings. A scientific‑text model trained on a large multi‑domain corpus demonstrated statistically significant gains over the generic bidirectional encoder on tasks such as tagging and parsing [7]. A compact variant compressed the larger encoder while preserving self‑attention balance, resulting in a model that is several times smaller and faster yet retains competitive benchmark scores [8]. Further work combined a robustly optimized bidirectional encoder with external word‑embedding features to excel at cyberbullying detection, illustrating the adaptability of the encoder‑only framework to downstream applications [11]. A controlled comparison of newer encoder designs showed that architectural advances can improve efficiency and support longer contexts, even when pre‑training data are held constant [12].\n\nDecoder‑only generative transformers cemented the transformer’s role in large‑scale language modeling. Analyses of a small autoregressive model uncovered circuits of attention heads that implement a natural‑language task, providing evidence that mechanistic understanding of generation is possible [13]. A separate study identified a distinct computational subgraph responsible for simple arithmetic reasoning, highlighting how pretrained decoders acquire and deploy mathematical abilities [15]. Feature‑based detectors demonstrated that intrinsic differences between human‑written and machine‑generated text can be captured without resorting to costly language models, offering an accessible first line of defense against misuse [16]. Comprehensive surveys of the GPT‑3 family emphasized that scaling model size, data, and compute together produce emergent capabilities that enable strong performance across tasks without task‑specific training [14], and recent retrieval‑augmented approaches showed that augmenting large generative models with domain‑specific knowledge can improve accuracy and relevance on biomedical queries [17]. Together, these encoder‑only and decoder‑only milestones constitute the architectural and methodological foundation of contemporary large language models.",
     "sources": [
       {
         "n": 1,
@@ -24,112 +24,98 @@
       },
       {
         "n": 3,
-        "id": "arXiv:1907.11692",
-        "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/077f8329a7b6fa3b7c877a57b81eb6c18b5f87de"
+        "id": "arXiv:2005.14165",
+        "title": "Language Models are Few-Shot Learners",
+        "year": 2020,
+        "url": "https://www.semanticscholar.org/paper/90abbc2cf38462b954ae1b772fac9532e2ccd8b0"
       },
       {
         "n": 4,
-        "id": "arXiv:1910.13461",
-        "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/395de0bd3837fdf4b4b5e5f04835bcc69c279481"
-      },
-      {
-        "n": 5,
-        "id": "arXiv:1909.05858",
-        "title": "CTRL: A Conditional Transformer Language Model for Controllable Generation",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/75acc731bdd2b626edc74672a30da3bc51010ae8"
-      },
-      {
-        "n": 6,
-        "id": "arXiv:1906.04284",
-        "title": "Analyzing the Structure of Attention in a Transformer Language Model",
-        "year": 2019,
-        "url": "https://www.semanticscholar.org/paper/a039ea239e37f53a2cb60c68e0a1967994353166"
-      },
-      {
-        "n": 7,
-        "id": "CorpusId:69621227",
-        "title": "Transformer-XL: Language Modeling with Longer-Term Dependency",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/5dc62bdeb879e030a05d1d1bdab9a04de9d23b32"
-      },
-      {
-        "n": 8,
-        "id": "arXiv:1804.07461",
-        "title": "GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/451d4a16e425ecbf38c4b1cca0dcf5d9bec8255c"
-      },
-      {
-        "n": 9,
-        "id": "arXiv:2010.11934",
-        "title": "mT5: A Massively Multilingual Pre-trained Text-to-Text Transformer",
-        "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/74276a37bfa50f90dfae37f767b2b67784bd402a"
-      },
-      {
-        "n": 10,
-        "id": "arXiv:2108.08877",
-        "title": "Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models",
-        "year": 2021,
-        "url": "https://www.semanticscholar.org/paper/dbe87b171bfb789e1d22a047aeeee69105e6fd02"
-      },
-      {
-        "n": 11,
-        "id": "arXiv:1811.01088",
-        "title": "Sentence Encoders on STILTs: Supplementary Training on Intermediate Labeled-data Tasks",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/b47381e04739ea3f392ba6c8faaf64105493c196"
-      },
-      {
-        "n": 12,
-        "id": "DOI:10.18653/v1/p19-1439",
-        "title": "Can You Tell Me How to Get Past Sesame Street? Sentence-Level Pretraining Beyond Language Modeling",
-        "year": 2018,
-        "url": "https://www.semanticscholar.org/paper/06a1bf4a7333bbc78dbd7470666b33bd9e26882b"
-      },
-      {
-        "n": 13,
         "id": "CorpusId:160025533",
         "title": "Language Models are Unsupervised Multitask Learners",
         "year": 2019,
         "url": "https://www.semanticscholar.org/paper/9405cc0d6169988371b2755e573cc28650d14dfe"
       },
       {
-        "n": 14,
-        "id": "arXiv:2001.08361",
-        "title": "Scaling Laws for Neural Language Models",
+        "n": 5,
+        "id": "CorpusId:49313245",
+        "title": "Improving Language Understanding by Generative Pre-Training",
+        "year": 2018,
+        "url": "https://www.semanticscholar.org/paper/cd18800a0fe0b668a1cc19f2ec95b5003d0a5035"
+      },
+      {
+        "n": 6,
+        "id": "arXiv:1711.02132",
+        "title": "Weighted Transformer Network for Machine Translation",
+        "year": 2017,
+        "url": "https://www.semanticscholar.org/paper/3861ae2a6bdd2a759c2d901a6583e63a216bc2fc"
+      },
+      {
+        "n": 7,
+        "id": "arXiv:1903.10676",
+        "title": "SciBERT: A Pretrained Language Model for Scientific Text",
+        "year": 2019,
+        "url": "https://www.semanticscholar.org/paper/156d217b0a911af97fa1b5a71dc909ccef7a8028"
+      },
+      {
+        "n": 8,
+        "id": "arXiv:2004.02984",
+        "title": "MobileBERT: a Compact Task-Agnostic BERT for Resource-Limited Devices",
         "year": 2020,
-        "url": "https://www.semanticscholar.org/paper/e6c561d02500b2596a230b341a8eb8b921ca5bf2"
+        "url": "https://www.semanticscholar.org/paper/2573af4e13d9a5dddb257d22cd38a600528d9a8b"
+      },
+      {
+        "n": 11,
+        "id": "DOI:10.1109/access.2024.3386637",
+        "title": "RoBERTaNET: Enhanced RoBERTa Transformer Based Model for Cyberbullying Detection With GloVe Features",
+        "year": 2024,
+        "url": "https://www.semanticscholar.org/paper/c88587bcb06edf229238fadccb69214b7c79deb0"
+      },
+      {
+        "n": 12,
+        "id": "arXiv:2504.08716",
+        "title": "ModernBERT or DeBERTaV3? Examining Architecture and Data Influence on Transformer Encoder Models Performance",
+        "year": 2025,
+        "url": "https://www.semanticscholar.org/paper/eb588eb7e12ade208d1b66e643af7b97147d66a5"
+      },
+      {
+        "n": 13,
+        "id": "arXiv:2211.00593",
+        "title": "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
+        "year": 2022,
+        "url": "https://www.semanticscholar.org/paper/6edd112383ad494f5f2eba72b6f4ffae122ce61f"
+      },
+      {
+        "n": 14,
+        "id": "arXiv:2310.12321",
+        "title": "A Survey of GPT-3 Family Large Language Models Including ChatGPT and GPT-4",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/fa874e7b66a5b936469872054986c8f340701146"
       },
       {
         "n": 15,
-        "id": "arXiv:2404.05405",
-        "title": "Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws",
-        "year": 2024,
-        "url": "https://www.semanticscholar.org/paper/544f2bb75294ced19fc0f80d50c3f4f7bc7b327a"
+        "id": "arXiv:2305.00586",
+        "title": "How does GPT-2 compute greater-than?: Interpreting mathematical abilities in a pre-trained language model",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/aec826ff336ca442697d5f908ab1668f1ea18987"
       },
       {
         "n": 16,
-        "id": "arXiv:2501.12370",
-        "title": "Parameters vs FLOPs: Scaling Laws for Optimal Sparsity for Mixture-of-Experts Language Models",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/2559ddde36d4a861ab54b881bbd15eb40918b159"
+        "id": "DOI:10.7287/peerj-cs.443v0.1/reviews/1",
+        "title": "Feature-based detection of automated language models: tackling GPT-2, GPT-3 and Grover",
+        "year": 2021,
+        "url": "https://www.semanticscholar.org/paper/b3192d43d09972a9d012ac6178dc0670eaad8780"
       },
       {
         "n": 17,
-        "id": "DOI:10.18653/v1/2025.acl-long.1163",
-        "title": "Revisiting Scaling Laws for Language Models: The Role of Data Quality and Training Strategies",
-        "year": 2025,
-        "url": "https://www.semanticscholar.org/paper/e3626313dfbca5a8ca7739f5411bd999414a953a"
+        "id": "arXiv:2305.17116",
+        "title": "Improving accuracy of GPT-3/4 results on biomedical data using a retrieval-augmented language model",
+        "year": 2023,
+        "url": "https://www.semanticscholar.org/paper/a33c02803eed966eb135bc5179c42dd752d29c2b"
       }
     ],
-    "words": 435,
-    "papers_cited": 17,
+    "words": 462,
+    "papers_cited": 15,
     "unknown_citations": [],
     "checks": {
       "400-600 words": true,
@@ -138,7 +124,7 @@
       "every citation checked by the checker": false,
       "no rejected paper still cited": true
     },
-    "first_draft": "The transformer family of models constitutes the technical backbone of today’s large language systems.  \n\nThe original Transformer architecture eliminated recurrence and convolution in favor of stacked self‑attention layers, achieving superior translation quality while being more parallelizable and faster to train [1]. Building on this, BERT introduced deep bidirectional encoder representations learned from unlabeled text and demonstrated that a single fine‑tuning layer can adapt the model to diverse downstream tasks [2]. A replication study later showed that the original BERT training was under‑trained and that careful hyper‑parameter scaling can match or surpass subsequent models [3]. BART framed pre‑training as a denoising sequence‑to‑sequence objective, unifying the bidirectional encoder of BERT with the left‑to‑right decoder of GPT within a standard Transformer encoder‑decoder framework [4].  \n\nEarly scaling efforts expanded the Transformer to larger, more controllable generations. CTRL released a 1.63 billion‑parameter conditional Transformer that uses control codes derived from naturally co‑occurring text structure to steer style, content and task behavior [5]. An analysis of GPT‑2 small revealed that attention heads specialize across layers, aligning with parts of speech, syntactic dependencies, and long‑distance relationships [6]. Transformer‑XL introduced a recurrence mechanism that allows language modeling across longer segments, addressing the limited context length of the vanilla Transformer [7].  \n\nParallel advances in pre‑training paradigms shaped language understanding. The GLUE benchmark gathered nine heterogeneous NLU tasks to evaluate unified models and highlighted the challenge of sample‑efficient transfer [8]. mT5 extended the Text‑to‑Text Transfer Transformer to 101 languages, pre‑training on a massive multilingual corpus and attaining state‑of‑the‑art results on multilingual benchmarks [9]. Sentence‑T5 explored how to derive sentence embeddings from T5, showing that scaling to billions of parameters consistently improves performance on SentGLUE and STS tasks [10]. STILTs demonstrated that supplementary training on intermediate labeled tasks boosts GLUE scores for BERT and other encoders [11]. A systematic comparison of 19 pre‑training tasks affirmed language modeling, especially when combined with additional supervised objectives, while noting that intermediate fine‑tuning can sometimes degrade transfer [12].  \n\nLarge‑scale autoregressive models and scaling laws elucidated the limits of growth. The “universal” language‑modeling objective was presented as an unsupervised multitask learner that can be adapted to many downstream problems [13]. Empirical scaling laws identified power‑law relationships between loss, model size, data volume and compute, providing equations for optimal resource allocation and showing that larger models are more sample‑efficient [14]. Knowledge‑capacity scaling estimated that models store roughly two bits of factual knowledge per parameter and compared GPT‑2‑style and LLaMA/Mistral architectures in this regard [15]. Research on sparse Mixture‑of‑Experts revealed optimal sparsity levels that allow parameter scaling without proportionally increasing FLOPs, improving training efficiency [16]. A later revisitation emphasized data quality and training strategies, documenting sub‑scaling effects at high data density and proposing a revised law for large‑model performance [17].",
+    "first_draft": "The development of today’s large language models can be traced through a sequence of transformer‑based innovations that introduced attention‑only architectures, bidirectional pre‑training, scaling‑driven few‑shot abilities, and decoder‑only generative designs.\n\nThe breakthrough began with the proposal of a purely attention‑based network that eliminated recurrence and convolution, showing superior translation quality and fast training while also generalizing to parsing tasks [1]. Building on this architecture, a bidirectional encoder‑only model was introduced to pre‑train deep representations by jointly conditioning on left and right contexts, enabling a single fine‑tuning layer to achieve state‑of‑the‑art results on numerous benchmarks [2]. A subsequent line of work demonstrated that scaling autoregressive language models to hundreds of billions of parameters yielded strong task‑agnostic few‑shot performance without any gradient updates [3], while earlier studies framed language models as unsupervised multitask learners [4] and introduced generative pre‑training as a means to improve language understanding [5].\n\nThe original transformer design was further refined by modifying the attention mechanism: the Weighted Transformer replaces multi‑head attention with multiple self‑attention branches that the model learns to combine, achieving higher BLEU scores and converging 15–40 % faster than the baseline [6]. This variation preserved the core self‑attention and feed‑forward structure while improving efficiency and training dynamics.\n\nEncoder‑only pretrained transformers extended the original concept to specialized domains and resource‑constrained settings. A scientific‑text model trained on a large multi‑domain corpus demonstrated statistically significant gains over the generic bidirectional encoder on tasks such as tagging and parsing [7]. A compact variant compressed the larger encoder while preserving self‑attention balance, resulting in a model that is several times smaller and faster yet retains competitive benchmark scores [8]. Further work combined a robustly optimized bidirectional encoder with external word‑embedding features to excel at cyberbullying detection, illustrating the adaptability of the encoder‑only framework to downstream applications [11]. A controlled comparison of newer encoder designs showed that architectural advances can improve efficiency and support longer contexts, even when pre‑training data are held constant [12].\n\nDecoder‑only generative transformers cemented the transformer’s role in large‑scale language modeling. Analyses of a small autoregressive model uncovered circuits of attention heads that implement a natural‑language task, providing evidence that mechanistic understanding of generation is possible [13]. A separate study identified a distinct computational subgraph responsible for simple arithmetic reasoning, highlighting how pretrained decoders acquire and deploy mathematical abilities [15]. Feature‑based detectors demonstrated that intrinsic differences between human‑written and machine‑generated text can be captured without resorting to costly language models, offering an accessible first line of defense against misuse [16]. Comprehensive surveys of the GPT‑3 family emphasized that scaling model size, data, and compute together produce emergent capabilities that enable strong performance across tasks without task‑specific training [14], and recent retrieval‑augmented approaches showed that augmenting large generative models with domain‑specific knowledge can improve accuracy and relevance on biomedical queries [17]. Together, these encoder‑only and decoder‑only milestones constitute the architectural and methodological foundation of contemporary large language models.",
     "rejected_but_still_cited": [],
     "checker": {
       "verdicts": null,
@@ -146,5 +132,6 @@
       "is_error": true,
       "reply": "The checker sent no reply. Is its server running at http://localhost:9000? Start it with: uv run --env-file .env python -m checker.server"
     }
-  }
+  },
+  "attempts": 1
 }
