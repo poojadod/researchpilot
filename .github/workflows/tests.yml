@@ -1,6 +1,10 @@
 # Step 6.1: lint and the offline tests on every push and pull request.
 # No secrets, no models, no internet calls from the tests: fake HTTP replies,
 # MCP's in-memory client and fake models only, so this costs nothing.
+#
+# Step 6.3: on pull requests only, once those pass, the eval job runs the real
+# pipeline on the recorded questions (about 2 minutes, $0.07) and fails the
+# pull request if a citation rule breaks.
 name: tests
 
 on:
@@ -35,3 +39,51 @@ jobs:
       - run: uv run ruff check .
 
       - run: uv run pytest -q
+
+  eval:
+    needs: test
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Lets the job ask GitHub for a short-lived ID card (OIDC), which AWS
+      # trades for keys to the researchpilot-github-ci role. No AWS key is stored.
+      id-token: write
+    env:
+      # Model ids aren't secret. The same ones as in .env.
+      PLANNER_MODEL: openai.gpt-oss-120b-1:0
+      SEARCH_MODEL: openai.gpt-oss-120b-1:0
+      WRITER_MODEL: openai.gpt-oss-120b-1:0
+      REVISER_MODEL: openai.gpt-oss-120b-1:0
+      JUDGE_MODEL: deepseek.v3.2
+      AWS_REGION_NAME: us-east-1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      # The role may only call the two models above, in us-east-1.
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: researchpilot-ci-eval
+          aws-region: us-east-1
+
+      # Semantic Scholar searches come from tests/fixtures/recorded (the script
+      # sets SCHOLAR_REPLAY=1); exits 1 if any rule breaks.
+      - run: uv run python -m benchmark.ci_eval --report ci_report.json
+
+      # Scores and the model's own sentences, no paper abstracts. Kept even
+      # when the eval fails, to see why.
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: ci-eval-report
+          path: ci_report.json
+          if-no-files-found: ignore
+          retention-days: 30

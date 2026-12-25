@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 import respx
+import yaml
 from mcp import Client
 
 from benchmark import ci_eval
@@ -114,3 +115,16 @@ def test_the_scholar_toolset_hands_scholar_replay_to_its_server() -> None:
     """A stdio server gets only the settings it's given, so tools.py must pass SCHOLAR_REPLAY on."""
     source = Path("agents/researchpilot/tools.py").read_text()
     assert '"SCHOLAR_REPLAY"' in source
+
+
+def test_the_github_eval_job_runs_on_pull_requests_after_the_tests_with_no_stored_keys() -> None:
+    """The paid eval runs only on pull requests, only once lint and tests pass, through OIDC."""
+    text = Path(".github/workflows/tests.yml").read_text()
+    job = yaml.safe_load(text)["jobs"]["eval"]
+    assert job["needs"] == "test"
+    assert job["if"] == "github.event_name == 'pull_request'"
+    assert job["permissions"] == {"contents": "read", "id-token": "write"}
+    assert "benchmark.ci_eval" in text
+    assert "secrets.AWS_ROLE_ARN" in text
+    assert "AWS_ACCESS_KEY_ID" not in text and "aws-secret-access-key" not in text
+
