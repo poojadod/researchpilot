@@ -8,6 +8,7 @@ The file lives in .cache/, which is git-ignored, because it holds Semantic Schol
 abstracts, which must not be published.
 """
 
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -18,8 +19,9 @@ from pydantic import TypeAdapter
 from servers.paper import Paper
 
 # researchpilot/.cache/papers.sqlite, found from this file's own location, so it's the same
-# file whichever folder the server is started from.
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / ".cache" / "papers.sqlite"
+# file whichever folder the server is started from. PAPER_CACHE moves it, for places where
+# the code's folder is read-only, such as AgentCore Runtime (step 7.2).
+DEFAULT_PATH = Path(os.environ.get("PAPER_CACHE") or Path(__file__).resolve().parent.parent / ".cache" / "papers.sqlite")
 
 WEEK_SECONDS = 7 * 24 * 3600  # how long a paper or a search result is kept
 DAY_SECONDS = 24 * 3600  # how long "not found" is kept: a new paper may appear soon

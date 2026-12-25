@@ -27,3 +27,13 @@ docs/DECISIONS.md
 
 # Semantic Scholar abstracts kept for local use only (they must not be published)
 *.local.json
+
+# AgentCore deploy (step 7.2): code copied in by deploy/stage.sh, and the CLI's local state.
+deploy/app/agents/
+deploy/app/servers/
+deploy/app/benchmark/
+deploy/agentcore/.cache/
+deploy/agentcore/.cli/
+deploy/agentcore/.env*.local
+deploy/agentcore/cdk/node_modules/
+deploy/agentcore/cdk/cdk.out/
