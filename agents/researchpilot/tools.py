@@ -66,8 +66,9 @@ arxiv_tools = server_toolset("servers.arxiv_server")
 
 # search_scholar and get_scholar_papers. Without S2_API_KEY the server still works,
 # through Semantic Scholar's slower shared pool, and logs a warning. SCHOLAR_REPLAY=1
-# makes it answer from recorded papers instead (the CI eval, step 6.3).
-scholar_tools = server_toolset("servers.scholar_server", env_names=("S2_API_KEY", "SCHOLAR_REPLAY"))
+# makes it answer from recorded papers instead (the CI eval, step 6.3). PAPER_CACHE moves
+# its cache file where the code's folder is read-only (AgentCore Runtime, step 7.2).
+scholar_tools = server_toolset("servers.scholar_server", env_names=("S2_API_KEY", "SCHOLAR_REPLAY", "PAPER_CACHE"))
 
 
 class OnlyTheseTools(BaseToolset):

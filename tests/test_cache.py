@@ -74,3 +74,23 @@ def test_search_keys_tidy_spaces_but_keep_capitals(cache: PaperCache) -> None:
     assert cache.get_search("arxiv", "  ti:rag   AND au:smith ", 5) == [PAPER]  # same after tidying
     assert cache.get_search("arxiv", "ti:rag and au:smith", 5) is None  # 'and' isn't arXiv's AND
     assert cache.get_search("arxiv", "ti:rag AND au:smith", 10) is None  # a different count
+
+
+def test_paper_cache_moves_the_cache_file(tmp_path: Path) -> None:
+    """AgentCore's code folder is read-only, so PAPER_CACHE puts the file somewhere writable."""
+    import importlib
+    import os
+    import subprocess
+    import sys
+
+    target = tmp_path / "elsewhere" / "papers.sqlite"
+    code = "from servers.cache import DEFAULT_PATH; print(DEFAULT_PATH)"
+    moved = subprocess.run([sys.executable, "-c", code], env=os.environ | {"PAPER_CACHE": str(target)},
+                           capture_output=True, text=True, check=True).stdout.strip()
+    assert moved == str(target)
+    importlib.import_module("servers.cache")  # the default still loads in this process
+
+
+def test_the_scholar_toolset_hands_paper_cache_to_its_server() -> None:
+    assert '"PAPER_CACHE"' in Path("agents/researchpilot/tools.py").read_text()
+
