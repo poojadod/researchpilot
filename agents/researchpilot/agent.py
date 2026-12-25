@@ -809,8 +809,8 @@ The papers are in the message below, numbered and grouped: foundational work fir
 one group per subtopic.
 - Write 450 to 550 words in total, never more: one opening sentence, then one paragraph
   per group, the paragraphs of about equal length.
-- Cite a paper as [n], using its number. If an important paper is missing from the
-  list, cite it too, numbering it after the last paper in the list.
+- Cite a paper as [n], where n is its position in the list counting from 0, so the
+  first paper is [0] and the second is [1].
 - Cite at least 8 different papers.
 - Claim only what a paper's title or abstract says, in its own terms. Don't add praise
   or rankings it doesn't make ("dominant", "state of the art", "strong performance"),
