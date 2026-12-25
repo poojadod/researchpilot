@@ -812,7 +812,9 @@ one group per subtopic.
 - Cite a paper as [n], using its number. If an important paper is missing from the
   list, cite it too, numbering it after the last paper in the list.
 - Cite at least 8 different papers.
-- Summarise each paper's contribution and how it compares with the others.
+- Claim only what a paper's title or abstract says, in its own terms. Don't add praise
+  or rankings it doesn't make ("dominant", "state of the art", "strong performance"),
+  or numbers it doesn't give.
 - Put each [n] right after the words that paper supports, so no paper is credited with
   another paper's findings.
 """
