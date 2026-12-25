@@ -65,8 +65,9 @@ def server_toolset(module: str, env_names: tuple[str, ...] = ()) -> McpToolset:
 arxiv_tools = server_toolset("servers.arxiv_server")
 
 # search_scholar and get_scholar_papers. Without S2_API_KEY the server still works,
-# through Semantic Scholar's slower shared pool, and logs a warning.
-scholar_tools = server_toolset("servers.scholar_server", env_names=("S2_API_KEY",))
+# through Semantic Scholar's slower shared pool, and logs a warning. SCHOLAR_REPLAY=1
+# makes it answer from recorded papers instead (the CI eval, step 6.3).
+scholar_tools = server_toolset("servers.scholar_server", env_names=("S2_API_KEY", "SCHOLAR_REPLAY"))
 
 
 class OnlyTheseTools(BaseToolset):

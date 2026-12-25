@@ -105,6 +105,14 @@ class ReplayScholarClient:
         found.sort(key=lambda pid: (-self._citations(pid), pid))
         return [self.papers[pid] for pid in found[:max_results]]
 
+    async def resolve(self, ids: list[str]) -> dict[str, Paper | None]:
+        """Each id as given, with its recorded paper or None, like ScholarClient.resolve.
+
+        The CI eval scores with this lookup, so a cited id outside the recordings counts as
+        made up: the pipeline could only have found it in a recorded search result.
+        """
+        return {raw: self.papers.get(lookup_id(raw)) for raw in dict.fromkeys(ids)}
+
     async def get_papers(self, ids: list[str]) -> PaperLookup:
         """Look recorded papers up by id; ids that match none are reported in not_found."""
         papers: dict[str, Paper] = {}

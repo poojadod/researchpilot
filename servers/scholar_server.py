@@ -9,6 +9,7 @@ explicitly (step 2.3 does this for ADK). Run by hand, it just waits for an MCP c
 """
 
 import logging
+import os
 import sys
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
@@ -25,6 +26,7 @@ from servers.cache import PaperCache
 from servers.paper import Paper, PaperLookup
 from servers.retry import RETRY_STATUSES
 from servers.scholar_client import ScholarClient
+from servers.scholar_replay import ReplayScholarClient
 
 # stdout carries the MCP messages, so a stray print() would corrupt them.
 # Every log line goes to stderr instead.
@@ -38,13 +40,25 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("scholar_server")
 
 
+def replaying() -> bool:
+    """Whether SCHOLAR_REPLAY asks for recorded papers instead of the live site (step 6.3)."""
+    return os.environ.get("SCHOLAR_REPLAY", "").strip().lower() in {"1", "true", "yes"}
+
+
 @asynccontextmanager
-async def lifespan(server: MCPServer) -> AsyncIterator[ScholarClient]:
+async def lifespan(server: MCPServer) -> AsyncIterator[ScholarClient | ReplayScholarClient]:
     """Create one ScholarClient (with the paper cache) when the server starts; close both when it stops.
 
     Every tool call shares this one client, so they also share its rate limiter:
     all calls together stay at one request per second.
+
+    With SCHOLAR_REPLAY=1 the tools answer from recorded papers instead
+    (servers/scholar_replay.py), with no network: the CI eval.
     """
+    if replaying():
+        log.info("answering from recorded papers (SCHOLAR_REPLAY)")
+        yield ReplayScholarClient()
+        return
     # The cache is opened once too, and closed when the server stops.
     with PaperCache() as cache:
         async with ScholarClient(cache=cache) as client:
@@ -67,7 +81,7 @@ server = MCPServer(
 READ_ONLY_WEB = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 
 
-def _client(ctx: Context) -> ScholarClient:
+def _client(ctx: Context) -> ScholarClient | ReplayScholarClient:
     """Return the shared ScholarClient that lifespan() created."""
     return ctx.request_context.lifespan_context
 
