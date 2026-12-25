@@ -1,0 +1,103 @@
+# Step 6.4: the full benchmark, started by hand (Actions → benchmark → Run workflow).
+# Both systems answer the questions at the same time on two machines, live Semantic
+# Scholar searches included, then one job scores every answer with the judge and saves
+# the answers and scores as a workflow artifact. About $2 for all 30 questions.
+name: benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      questions:
+        description: "Question ids, such as q05,q08, or all"
+        default: all
+        required: true
+
+permissions:
+  contents: read
+  # The ID card AWS trades for the researchpilot-github-ci role (runs on main only).
+  id-token: write
+
+# One benchmark at a time.
+concurrency:
+  group: benchmark
+  cancel-in-progress: false
+
+env:
+  PLANNER_MODEL: openai.gpt-oss-120b-1:0
+  SEARCH_MODEL: openai.gpt-oss-120b-1:0
+  WRITER_MODEL: openai.gpt-oss-120b-1:0
+  REVISER_MODEL: openai.gpt-oss-120b-1:0
+  BASELINE_MODEL: openai.gpt-oss-120b-1:0
+  JUDGE_MODEL: deepseek.v3.2
+  AWS_REGION_NAME: us-east-1
+  # Optional: without it Semantic Scholar answers 429 more often and our retries wait longer.
+  S2_API_KEY: ${{ secrets.S2_API_KEY }}
+  # Passed as a variable, never pasted into a command, so typed text can't run as code.
+  QUESTIONS: ${{ inputs.questions }}
+
+jobs:
+  answer:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [pipeline, baseline]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: researchpilot-benchmark-${{ matrix.system }}
+          aws-region: us-east-1
+      - run: uv run python -m benchmark.run ${{ matrix.system }} "$QUESTIONS"
+      # The systems' own text and paper ids and titles, never abstracts.
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: results-${{ matrix.system }}
+          path: benchmark/results/${{ matrix.system }}/
+          retention-days: 90
+
+  score:
+    needs: answer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: researchpilot-benchmark-score
+          aws-region: us-east-1
+      # The fresh answers replace the saved ones for the same questions.
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: results-*
+          path: downloaded
+      - run: |
+          cp downloaded/results-pipeline/*.json benchmark/results/pipeline/
+          cp downloaded/results-baseline/*.json benchmark/results/baseline/
+      - name: Score with the judge
+        run: |
+          if [ "$QUESTIONS" = "all" ]; then
+            uv run python -m benchmark.evaluate | tee benchmark_report.txt
+          else
+            uv run python -m benchmark.evaluate "$QUESTIONS" | tee benchmark_report.txt
+          fi
+      # Scores keep verdicts and claims, never abstracts (checked by test_evaluate).
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: benchmark
+          path: |
+            benchmark_report.txt
+            benchmark/results/
+            benchmark/scores/
+          retention-days: 90

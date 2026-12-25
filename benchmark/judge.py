@@ -201,6 +201,8 @@ async def judge_answer(answer: dict[str, Any], resolved: dict[str, Paper | None]
     return {
         "pairs": len(pairs),
         "judged": len(judged),
+        # Pairs with an abstract whose batch the judge couldn't answer (see `problem`).
+        "unjudged": len(items) - len(judged),
         "no_abstract": sum(1 for pair in pairs if pair["id"] in papers and not papers[pair["id"]].abstract),
         "unresolved": sum(1 for pair in pairs if pair["id"] not in papers),
         "citation_accuracy": len(supported) / len(judged) if judged else None,

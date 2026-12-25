@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 import respx
+import yaml
 from mcp import Client
 
 from benchmark import ci_eval
@@ -19,10 +20,12 @@ def run(question: str, words: int = 520, papers: int = 15, unknown: list[int] | 
     return {"question": question, "answer": answer, "error": error, "cost_usd": 0.02, "attempts": 1}
 
 
-def score(question: str, accuracy: float | None = 0.95, invalid: list[str] | None = None, words: int = 520) -> dict[str, Any]:
+def score(question: str, accuracy: float | None = 0.95, invalid: list[str] | None = None, words: int = 520,
+          judged: int = 18, unjudged: int = 0) -> dict[str, Any]:
     """evaluate()'s score for one answer."""
     return {"question": question, "words": words, "papers_cited": 15, "citation_validity": 0.9 if invalid else 1.0,
-            "invalid_ids": invalid or [], "coverage": 0.5, "citation_accuracy": accuracy, "faithfulness": 0.95}
+            "invalid_ids": invalid or [], "coverage": 0.5, "citation_accuracy": accuracy, "faithfulness": 0.95,
+            "pairs_judged": judged, "pairs_unjudged": unjudged}
 
 
 def test_good_reviews_pass() -> None:
@@ -57,6 +60,21 @@ def test_low_average_accuracy_fails_but_one_low_question_alone_need_not() -> Non
     assert ci_eval.problems([run("q08"), run("q17"), run("q24")], fine) == []
     low = [score("q08", 0.60), score("q17", 0.70), score("q24", 0.80)]
     assert ci_eval.problems([run("q08"), run("q17"), run("q24")], low) == ["citation accuracy 70% on average, below 85%"]
+
+
+def test_more_than_a_quarter_of_claims_unread_by_the_judge_fails() -> None:
+    # The first GitHub run: 8 of q17's 18 claims unread, 100% on the other 10.
+    broken = ci_eval.problems([run("q17")], [score("q17", accuracy=1.0, judged=10, unjudged=8)])
+    assert broken == [("q17: the judge couldn't read 8 of 18 claims, so its accuracy says too little "
+                       "(judge trouble, not necessarily our code: see judge_problem)")]
+    # A quarter or less still passes: 4 of 16, 3 of 18.
+    assert ci_eval.problems([run("q17")], [score("q17", judged=12, unjudged=4)]) == []
+    assert ci_eval.problems([run("q17")], [score("q17", judged=15, unjudged=3)]) == []
+
+
+def test_the_table_shows_unread_claims() -> None:
+    lines = ci_eval.table([run("q17")], [score("q17", judged=10, unjudged=8)]).splitlines()
+    assert "unjudged" in lines[0] and "8/18" in lines[1]
 
 
 def test_an_answer_the_judge_couldnt_score_fails() -> None:
@@ -114,3 +132,16 @@ def test_the_scholar_toolset_hands_scholar_replay_to_its_server() -> None:
     """A stdio server gets only the settings it's given, so tools.py must pass SCHOLAR_REPLAY on."""
     source = Path("agents/researchpilot/tools.py").read_text()
     assert '"SCHOLAR_REPLAY"' in source
+
+
+def test_the_github_eval_job_runs_on_pull_requests_after_the_tests_with_no_stored_keys() -> None:
+    """The paid eval runs only on pull requests, only once lint and tests pass, through OIDC."""
+    text = Path(".github/workflows/tests.yml").read_text()
+    job = yaml.safe_load(text)["jobs"]["eval"]
+    assert job["needs"] == "test"
+    assert job["if"] == "github.event_name == 'pull_request'"
+    assert job["permissions"] == {"contents": "read", "id-token": "write"}
+    assert "benchmark.ci_eval" in text
+    assert "secrets.AWS_ROLE_ARN" in text
+    assert "AWS_ACCESS_KEY_ID" not in text and "aws-secret-access-key" not in text
+

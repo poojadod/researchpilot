@@ -58,7 +58,7 @@ async def evaluate(runs: list[dict[str, Any]], resolver: Resolver, ask: judge.As
             "citation_validity": model_free["citation_validity"], "coverage": model_free["coverage"],
             "missed_must_cite": model_free["missed"], "invalid_ids": model_free["invalid_ids"],
             "citation_accuracy": judged["citation_accuracy"], "faithfulness": judged["faithfulness"],
-            "pairs_judged": judged["judged"], "no_abstract": judged["no_abstract"],
+            "pairs_judged": judged["judged"], "pairs_unjudged": judged["unjudged"], "no_abstract": judged["no_abstract"],
             "unsupported": [{k: v[k] for k in ("n", "id", "claim")} for v in judged["verdicts"] if v["verdict"] != "supported"],
             "judge_problem": judged["problem"], "judge_cost_usd": judged["cost_usd"],
         })

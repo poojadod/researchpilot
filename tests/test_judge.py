@@ -180,5 +180,5 @@ async def test_a_failed_batch_leaves_the_others_judged(judge: ModuleType, monkey
         return verdicts("supported", "supported"), 0.001
 
     result = await judge.judge_answer(ANSWER, RESOLVED, second_fails)
-    assert result["judged"] == 2 and result["citation_accuracy"] == 1.0
+    assert result["judged"] == 2 and result["unjudged"] == 1 and result["citation_accuracy"] == 1.0
     assert result["problem"] == "pairs 3-3: the judge call failed: ConnectionError"
